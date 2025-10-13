@@ -1,10 +1,10 @@
 === Migrate Import Export WooCommerce Store with Excel ===
-Contributors: wpcodefactory, algoritmika, anbinder, karzin, omardabbas
+Contributors: wpcodefactory, anbinder, karzin, omardabbas
 Tags: excel, migrate, import orders, product export, order export
 Requires at least: 3.0.1
 Requires PHP: 8.1
 Tested up to: 6.8
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,11 @@ This feature is available in the [PRO Version](https://extend-wp.com/product/pro
 4. Export Field Selection
 
 == Changelog ==
+
+= 3.0.3 - 13/10/2025 =
+* WPFactory Admin Menu - Library updated (to v1.0.8).
+* WPFactory Recommendations - Library updated (to v1.0.6).
+* WC tested up to: 10.2.
 
 = 3.0.2 - 10/06/2025 =
 * Fix - Fix plugin icon.
