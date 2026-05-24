@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Migrate Import Export WooCommerce Store with Excel
  * Description: Migrate - import and/or export - your Products, Reviews, Customers, Orders to WooCommerce with Excel.
- * Version: 3.0.3
+ * Version: 3.0.4
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  *
  * WC requires at least: 2.2
- * WC tested up to: 10.2
+ * WC tested up to: 10.7
  *
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -16,7 +16,7 @@
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  *
  * Created On: 09-09-2020
- * Updated On: 16-05-2025
+ * Updated On: 24-05-2026
  *
  * Text Domain: store-migration-products-orders-import-export-with-excel
  * Domain Path: /langs
@@ -24,7 +24,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-defined( 'WPFACTORY_WC_PROCM_VERSION' ) || define( 'WPFACTORY_WC_PROCM_VERSION', '3.0.3' );
+defined( 'WPFACTORY_WC_PROCM_VERSION' ) || define( 'WPFACTORY_WC_PROCM_VERSION', '3.0.4' );
 
 defined( 'WPFACTORY_WC_PROCM_FILE' ) || define( 'WPFACTORY_WC_PROCM_FILE', __FILE__ );
 
