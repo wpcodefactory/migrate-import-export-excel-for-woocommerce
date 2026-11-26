@@ -54,6 +54,8 @@ require_once plugin_dir_path( __FILE__ ) . '/includes/orders.php';
 require_once plugin_dir_path( __FILE__ ) . '/includes/coupons.php';
 require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-uploads.php';
 WPFactory_WC_PROCM_Uploads::init();
+require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-jobs.php';
+WPFactory_WC_PROCM_Jobs::init();
 register_deactivation_hook( __FILE__, array( 'WPFactory_WC_PROCM_Uploads', 'unschedule' ) );
 
 /**
@@ -112,6 +114,12 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 		add_action( 'wp_ajax_nopriv_importCoupons_process', array( $coupons, 'importCoupons_process' ) );
 
 		add_action( 'wp_ajax_importOrders_process',        array( $orders, 'importOrders_process' ) );
+
+		// The same row handlers run imports in the background (WPFactory_WC_PROCM_Jobs).
+		WPFactory_WC_PROCM_Jobs::register( 'import_process', array( $products, 'import_process' ), 'products', 'importfinalupload' );
+		WPFactory_WC_PROCM_Jobs::register( 'importCustomers_process', array( $users, 'importCustomers_process' ), 'customers', 'customersfinalupload' );
+		WPFactory_WC_PROCM_Jobs::register( 'importOrders_process', array( $orders, 'importOrders_process' ), 'orders', 'ordersfinalupload' );
+		WPFactory_WC_PROCM_Jobs::register( 'importCoupons_process', array( $coupons, 'importCoupons_process' ), 'coupons', 'couponsfinalupload' );
 		add_action( 'wp_ajax_nopriv_importOrders_process', array( $orders, 'importOrders_process' ) );
 
 		add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', array( $this, 'handle_custom_query_var' ), 10, 2 );

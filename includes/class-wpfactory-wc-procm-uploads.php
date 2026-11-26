@@ -3,7 +3,9 @@
  * Migrate Import Export WooCommerce Store with Excel - Uploaded sheets.
  *
  * Uploaded sheets are kept in a private folder under uploads, one random name per upload, and removed after the
- * import (or by a daily clean-up when an import is left unfinished). The same class ships in the Pro plugin.
+ * import (or by a daily clean-up when an import is left unfinished). The sheet is read once, when it is uploaded; every
+ * row request then reads its row from a cached copy instead of opening the whole file again. Accepted: .xlsx, .xls,
+ * .ods and .csv (comma, semicolon or tab, any common encoding). The same class ships in the Pro plugin.
  *
  * @author  WPFactory
  */
@@ -23,6 +25,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		 * Daily clean-up event.
 		 */
 		const CRON = 'wpfactory_wc_procm_clean_uploads';
+
+		/**
+		 * File types the importer reads, by extension, with their PhpSpreadsheet reader.
+		 */
+		const READERS = array(
+			'xlsx' => 'Xlsx',
+			'xls'  => 'Xls',
+			'ods'  => 'Ods',
+			'csv'  => 'Csv',
+		);
 
 		/**
 		 * File names earlier versions left inside the plugin folders.
@@ -63,23 +75,103 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
-		 * Moves the uploaded sheet into the private folder under its token.
+		 * Extension of an uploaded file when the importer can read it, else ''.
+		 *
+		 * @param array $file Entry of $_FILES.
+		 */
+		public static function accepted( $file ) {
+			$ext = strtolower( pathinfo( isset( $file['name'] ) ? (string) $file['name'] : '', PATHINFO_EXTENSION ) );
+			return isset( self::READERS[ $ext ] ) ? $ext : '';
+		}
+
+		/**
+		 * Moves the uploaded sheet into the private folder under its token; returns its path, or '' on failure.
 		 *
 		 * @param string $tmp_name Uploaded temp file.
 		 * @param string $kind     products, customers, orders, coupons...
 		 * @param string $token    From token().
+		 * @param string $ext      From accepted().
 		 */
-		public static function save( $tmp_name, $kind, $token ) {
-			return move_uploaded_file( $tmp_name, self::file( $kind, $token ) );
+		public static function store( $tmp_name, $kind, $token, $ext ) {
+			$path = self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.' . $ext;
+			return move_uploaded_file( $tmp_name, $path ) ? $path : '';
 		}
 
 		/**
-		 * Hidden field for the mapping form.
+		 * Opens a stored sheet with the reader for its type (CSV: separator and encoding detected).
+		 *
+		 * @param string $path Path from store() or path().
+		 * @return \PhpOffice\PhpSpreadsheet\Spreadsheet
+		 */
+		public static function load( $path ) {
+			$ext    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+			$reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader( isset( self::READERS[ $ext ] ) ? self::READERS[ $ext ] : 'Xlsx' );
+			if ( $reader instanceof \PhpOffice\PhpSpreadsheet\Reader\Csv ) {
+				$reader->setDelimiter( null );
+				$reader->setInputEncoding( \PhpOffice\PhpSpreadsheet\Reader\Csv::GUESS_ENCODING );
+			}
+			return $reader->load( $path );
+		}
+
+		/**
+		 * Keeps the rows of a sheet next to it, so row requests do not open the whole file again.
+		 *
+		 * @param string $path Sheet path.
+		 * @param array  $rows Rows as toArray( null, true, true, true ) returns them.
+		 */
+		public static function cache( $path, $rows ) {
+			$json = wp_json_encode( $rows );
+			if ( false !== $json ) {
+				file_put_contents( self::cache_file( $path ), $json ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			}
+		}
+
+		/**
+		 * Rows of a stored sheet: from the cached copy, or read from the sheet when there is none.
+		 *
+		 * @param string $path Sheet path.
+		 * @return array
+		 */
+		public static function rows( $path ) {
+			$cache = self::cache_file( $path );
+			if ( file_exists( $cache ) ) {
+				$rows = json_decode( (string) file_get_contents( $cache ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				if ( is_array( $rows ) ) {
+					return $rows;
+				}
+			}
+			$rows = self::load( $path )->getActiveSheet()->toArray( null, true, true, true );
+			self::cache( $path, $rows );
+			return $rows;
+		}
+
+		/**
+		 * Deletes a stored sheet and its cached rows.
+		 *
+		 * @param string $path Sheet path.
+		 */
+		public static function delete( $path ) {
+			wp_delete_file( $path );
+			wp_delete_file( self::cache_file( $path ) );
+		}
+
+		/**
+		 * Hidden fields for the mapping form: the upload token and the file name the merchant uploaded.
 		 *
 		 * @param string $token From token().
 		 */
 		public static function field( $token ) {
+			$name = isset( $_FILES['file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- the upload form checks the nonce.
 			echo "<input type='hidden' name='" . esc_attr( self::FIELD ) . "' value='" . esc_attr( $token ) . "' />";
+			echo "<input type='hidden' name='smx_file_name' value='" . esc_attr( $name ) . "' />";
+		}
+
+		/**
+		 * The upload token of the current request, or ''.
+		 */
+		public static function request_token() {
+			$token = isset( $_POST[ self::FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
+			return preg_match( '/^[a-z0-9]{32}$/', $token ) ? $token : '';
 		}
 
 		/**
@@ -88,12 +180,17 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		 * @param string $kind products, customers, orders, coupons...
 		 */
 		public static function path( $kind ) {
-			$token = isset( $_POST[ self::FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checks the nonce.
-			if ( ! preg_match( '/^[a-z0-9]{32}$/', $token ) ) {
+			$token = self::request_token();
+			if ( '' === $token ) {
 				return '';
 			}
-			$path = self::file( $kind, $token );
-			return file_exists( $path ) ? $path : '';
+			foreach ( array_keys( self::READERS ) as $ext ) {
+				$path = self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.' . $ext;
+				if ( file_exists( $path ) ) {
+					return $path;
+				}
+			}
+			return '';
 		}
 
 		/**
@@ -104,13 +201,19 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
-		 * Full path for a kind and token.
-		 *
-		 * @param string $kind  products, customers, orders, coupons...
-		 * @param string $token From token().
+		 * Message for a file that cannot be read.
 		 */
-		private static function file( $kind, $token ) {
-			return self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.xlsx';
+		public static function unreadable() {
+			return "<p class='error'>" . esc_html__( 'We could not read this file. Use .xlsx, .xls, .ods or .csv (comma or semicolon), with the column names in the first row.', 'store-migration-products-orders-import-export-with-excel' ) . '</p>';
+		}
+
+		/**
+		 * Cached rows file of a sheet.
+		 *
+		 * @param string $path Sheet path.
+		 */
+		private static function cache_file( $path ) {
+			return preg_replace( '/\.[a-z]+$/', '', $path ) . '.json';
 		}
 
 		/**
@@ -131,13 +234,17 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
-		 * Deletes sheets of imports left unfinished for more than a day.
+		 * Deletes sheets and cached rows of imports left unfinished for more than two days.
 		 */
 		public static function clean() {
 			$up  = wp_upload_dir( null, false );
 			$dir = trailingslashit( $up['basedir'] ) . 'store-migration-excel';
-			foreach ( (array) glob( $dir . '/*.xlsx' ) as $f ) {
-				if ( is_file( $f ) && filemtime( $f ) < time() - DAY_IN_SECONDS ) {
+			foreach ( (array) glob( $dir . '/*-*.*' ) as $f ) {
+				// Sheets of imports that are running or paused in the background stay.
+				if ( preg_match( '/-([a-z0-9]{32})\.[a-z]+$/', $f, $m ) && class_exists( 'WPFactory_WC_PROCM_Jobs' ) && WPFactory_WC_PROCM_Jobs::keeps( $m[1] ) ) {
+					continue;
+				}
+				if ( is_file( $f ) && filemtime( $f ) < time() - 2 * DAY_IN_SECONDS ) {
 					wp_delete_file( $f );
 				}
 			}

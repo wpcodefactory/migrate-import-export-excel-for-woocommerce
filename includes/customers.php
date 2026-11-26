@@ -325,13 +325,22 @@ class StoreMigrationWooCommerce_Customers {
 			$filename = $_FILES['file']['tmp_name'];
 
 			if ( $_FILES['file']['size'] > 0 ) {
-				if ( $_FILES['file']['type'] === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ) {
+				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $_FILES['file'] );
+				if ( '' !== $smx_ext ) {
 
 					$smx_token = WPFactory_WC_PROCM_Uploads::token();
+					$filename  = WPFactory_WC_PROCM_Uploads::store( $_FILES['file']['tmp_name'], 'customers', $smx_token, $smx_ext );
 
-					$objPHPExcel = IOFactory::load( $filename );
+					try {
+						$objPHPExcel = WPFactory_WC_PROCM_Uploads::load( $filename );
+					} catch ( \Throwable $e ) {
+						print WPFactory_WC_PROCM_Uploads::unreadable(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in unreadable().
+						WPFactory_WC_PROCM_Uploads::delete( $filename );
+						return;
+					}
 
 					$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
+					WPFactory_WC_PROCM_Uploads::cache( $filename, $allDataInSheet );
 					$data           = count( $allDataInSheet );  // Here get total count of row in that Excel sheet
 					$total          = $data;
 					$totals         = $total - 1;
@@ -428,7 +437,6 @@ class StoreMigrationWooCommerce_Customers {
 					</div>
 
 					<?php
-					WPFactory_WC_PROCM_Uploads::save( $_FILES['file']['tmp_name'], 'customers', $smx_token );
 
 				} else {
 					'<h3>' . _e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
@@ -443,8 +451,12 @@ class StoreMigrationWooCommerce_Customers {
 
 			$time_start = microtime( true );
 
-			check_admin_referer( 'excel_process', 'secNonce' );
-			check_ajax_referer( 'excel_process', 'secNonce' );
+			// A background import (the job runner) has no browser nonce; it was checked when the import started.
+			$smx_bg = class_exists( 'WPFactory_WC_PROCM_Jobs' ) && WPFactory_WC_PROCM_Jobs::$active;
+			if ( ! $smx_bg ) {
+				check_admin_referer( 'excel_process', 'secNonce' );
+				check_ajax_referer( 'excel_process', 'secNonce' );
+			}
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -452,11 +464,14 @@ class StoreMigrationWooCommerce_Customers {
 			$filename = WPFactory_WC_PROCM_Uploads::path( 'customers' );
 			if ( '' === $filename ) {
 				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
+				if ( $smx_bg ) {
+					return;
+				}
 				die;
 			}
 
-			$objPHPExcel    = IOFactory::load( $filename );
-			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
+			// The rows were read once when the sheet was uploaded.
+			$allDataInSheet = WPFactory_WC_PROCM_Uploads::rows( $filename );
 			$data           = count( $allDataInSheet );  // Here get total count of row in that Excel sheet
 
 			// parameters for running with ajax - no php timeouts
@@ -535,7 +550,7 @@ class StoreMigrationWooCommerce_Customers {
 				$tota = $_REQUEST['customersfinalupload'] - 1;
 				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['customersfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'users.php?role=customer' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Customers', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
 
-				unlink( $filename );
+				WPFactory_WC_PROCM_Uploads::delete( $filename );
 			} else {
 
 				print "<div class='importMessage'>
@@ -544,6 +559,9 @@ class StoreMigrationWooCommerce_Customers {
 									<img  src='" . esc_url( plugins_url( '../images/loading.gif', __FILE__ ) ) . "' />
 								</p>
 						</div>";
+			}
+			if ( $smx_bg ) {
+				return; // The runner imports the next row in the same request.
 			}
 			die;
 		}
