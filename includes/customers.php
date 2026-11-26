@@ -327,6 +327,8 @@ class StoreMigrationWooCommerce_Customers {
 			if ( $_FILES['file']['size'] > 0 ) {
 				if ( $_FILES['file']['type'] === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ) {
 
+					$smx_token = WPFactory_WC_PROCM_Uploads::token();
+
 					$objPHPExcel = IOFactory::load( $filename );
 
 					$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -370,12 +372,13 @@ class StoreMigrationWooCommerce_Customers {
 								<p>
 									<?php
 									foreach ( $cellIterator as $cell ) {
-										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . sanitize_text_field( $cell->getColumn() ) . "' value='" . sanitize_text_field( $cell->getValue() ) . "' />  <br/>";
+										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . esc_attr( $cell->getColumn() ) . "' value='" . esc_attr( $cell->getValue() ) . "' />  <br/>";
 									}
 									?>
 																	</p>
 
 								<input type='hidden' name='customersfinalupload' value='<?php print esc_attr( $total ); ?>' />
+								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
 								<input type='hidden' name='action' value='importCustomers_process' />
 								<?php
@@ -425,7 +428,7 @@ class StoreMigrationWooCommerce_Customers {
 					</div>
 
 					<?php
-					move_uploaded_file( $_FILES['file']['tmp_name'], plugin_dir_path( __FILE__ ) . 'import_customers.xlsx' );
+					WPFactory_WC_PROCM_Uploads::save( $_FILES['file']['tmp_name'], 'customers', $smx_token );
 
 				} else {
 					'<h3>' . _e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
@@ -446,7 +449,11 @@ class StoreMigrationWooCommerce_Customers {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 
-			$filename = plugin_dir_path( __FILE__ ) . 'import_customers.xlsx';
+			$filename = WPFactory_WC_PROCM_Uploads::path( 'customers' );
+			if ( '' === $filename ) {
+				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
+				die;
+			}
 
 			$objPHPExcel    = IOFactory::load( $filename );
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );

@@ -71,6 +71,8 @@ class StoreMigrationWooCommerce_Coupons {
 			if ( $_FILES['file']['size'] > 0 ) {
 				if ( $_FILES['file']['type'] === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ) {
 
+					$smx_token = WPFactory_WC_PROCM_Uploads::token();
+
 					$objPHPExcel = IOFactory::load( $filename );
 
 					$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -108,12 +110,13 @@ class StoreMigrationWooCommerce_Coupons {
 								<p>
 									<?php
 									foreach ( $cellIterator as $cell ) {
-										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . sanitize_text_field( $cell->getColumn() ) . "' value='" . sanitize_text_field( $cell->getValue() ) . "' />  <br/>";
+										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . esc_attr( $cell->getColumn() ) . "' value='" . esc_attr( $cell->getValue() ) . "' />  <br/>";
 									}
 									?>
 																	</p>
 
 								<input type='hidden' name='couponsfinalupload' value='<?php print esc_attr( $total ); ?>' />
+								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
 								<input type='hidden' name='action' value='importCoupons_process' />
 								<?php
@@ -166,7 +169,7 @@ class StoreMigrationWooCommerce_Coupons {
 					</div>
 
 					<?php
-					move_uploaded_file( $_FILES['file']['tmp_name'], plugin_dir_path( __FILE__ ) . 'import_coupons.xlsx' );
+					WPFactory_WC_PROCM_Uploads::save( $_FILES['file']['tmp_name'], 'coupons', $smx_token );
 
 				} else {
 					'<h3>' . esc_html__( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
@@ -187,7 +190,11 @@ class StoreMigrationWooCommerce_Coupons {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 
-			$filename = plugin_dir_path( __FILE__ ) . 'import_coupons.xlsx';
+			$filename = WPFactory_WC_PROCM_Uploads::path( 'coupons' );
+			if ( '' === $filename ) {
+				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
+				die;
+			}
 
 			$objPHPExcel    = IOFactory::load( $filename );
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -212,7 +219,8 @@ class StoreMigrationWooCommerce_Coupons {
 			}
 
 			$coupon_code         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['coupon_code'] ] );
-			$coupon_amount       = (int) $allDataInSheet[ $i ][ $_POST['coupon_amount'] ];
+			$coupon_amount_cell  = isset( $allDataInSheet[ $i ][ $_POST['coupon_amount'] ] ) ? trim( (string) $allDataInSheet[ $i ][ $_POST['coupon_amount'] ] ) : '';
+			$coupon_amount       = '' === $coupon_amount_cell ? '' : wc_format_decimal( str_replace( ',', '.', $coupon_amount_cell ) );
 			$discount_type       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['discount_type'] ] );
 			$individual_use      = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['individual_use'] ] );
 			$product_ids         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['product_ids'] ] );
@@ -221,9 +229,10 @@ class StoreMigrationWooCommerce_Coupons {
 			$apply_before_tax    = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['apply_before_tax'] ] );
 			$free_shipping       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['free_shipping'] ] );
 			// $expiry_date = date('Y-m-d H:i:s',strtotime(sanitize_text_field($allDataInSheet[$i][$_POST['expiry_date']])) );
-			$expiry_date = date( 'Y-m-d', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ) );
+			$expiry_cell = isset( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ? trim( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ) : '';
+			$expiry_date = '' !== $expiry_cell && false !== strtotime( $expiry_cell ) ? gmdate( 'Y-m-d', strtotime( $expiry_cell ) ) : '';
 
-			if ( ! empty( $coupon_code ) && ! empty( $coupon_amount ) ) {
+			if ( ! empty( $coupon_code ) && '' !== $coupon_amount ) {
 
 				$coupon = array(
 					'post_title'   => $coupon_code,
@@ -239,9 +248,7 @@ class StoreMigrationWooCommerce_Coupons {
 				if ( ! empty( $discount_type ) ) {
 					update_post_meta( $new_coupon_id, 'discount_type', $discount_type );
 				}
-				if ( ! empty( $coupon_amount ) ) {
-					update_post_meta( $new_coupon_id, 'coupon_amount', $coupon_amount );
-				}
+				update_post_meta( $new_coupon_id, 'coupon_amount', $coupon_amount );
 				if ( ! empty( $individual_use ) ) {
 					update_post_meta( $new_coupon_id, 'individual_use', $individual_use );
 				}
@@ -255,7 +262,9 @@ class StoreMigrationWooCommerce_Coupons {
 					update_post_meta( $new_coupon_id, 'usage_limit', $usage_limit );
 				}
 				if ( ! empty( $expiry_date ) ) {
-					update_post_meta( $new_coupon_id, 'expiry_date', $expiry_date );
+					$smx_coupon = new WC_Coupon( $new_coupon_id );
+					$smx_coupon->set_date_expires( $expiry_date );
+					$smx_coupon->save();
 				}
 				if ( ! empty( $apply_before_tax ) ) {
 					update_post_meta( $new_coupon_id, 'apply_before_tax', $apply_before_tax );

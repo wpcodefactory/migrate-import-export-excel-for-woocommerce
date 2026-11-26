@@ -52,6 +52,9 @@ require_once plugin_dir_path( __FILE__ ) . '/includes/products.php';
 require_once plugin_dir_path( __FILE__ ) . '/includes/customers.php';
 require_once plugin_dir_path( __FILE__ ) . '/includes/orders.php';
 require_once plugin_dir_path( __FILE__ ) . '/includes/coupons.php';
+require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-uploads.php';
+WPFactory_WC_PROCM_Uploads::init();
+register_deactivation_hook( __FILE__, array( 'WPFactory_WC_PROCM_Uploads', 'unschedule' ) );
 
 /**
  * StoreMigrationWooCommerce class.
@@ -275,6 +278,8 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 				'nonce'          => wp_create_nonce( 'wp_rest' ),
 				'plugin_wrapper' => $this->plugin,
 				'exportfile'     => plugins_url( '/js/tableexport.js', __FILE__ ),
+				/* translators: %s: HTTP status code */
+				'stopped'        => __( 'Stopped: the server returned an error (HTTP %s). Rows before this point were saved; nothing after it was processed.', 'store-migration-products-orders-import-export-with-excel' ),
 			)
 		);
 

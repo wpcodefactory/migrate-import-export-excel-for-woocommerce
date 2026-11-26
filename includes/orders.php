@@ -337,6 +337,8 @@ class StoreMigrationWooCommerce_Orders {
 			if ( $_FILES['file']['size'] > 0 ) {
 				if ( $_FILES['file']['type'] === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ) {
 
+					$smx_token = WPFactory_WC_PROCM_Uploads::token();
+
 					$objPHPExcel = IOFactory::load( $filename );
 
 					$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -390,12 +392,13 @@ class StoreMigrationWooCommerce_Orders {
 								<p>
 									<?php
 									foreach ( $cellIterator as $cell ) {
-										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . sanitize_text_field( $cell->getColumn() ) . "' value='" . sanitize_text_field( $cell->getValue() ) . "' />  <br/>";
+										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . esc_attr( $cell->getColumn() ) . "' value='" . esc_attr( $cell->getValue() ) . "' />  <br/>";
 									}
 									?>
 																	</p>
 
 								<input type='hidden' name='ordersfinalupload' value='<?php print esc_attr( $total ); ?>' />
+								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
 								<input type='hidden' name='action' value='importOrders_process' />
 								<?php
@@ -439,7 +442,7 @@ class StoreMigrationWooCommerce_Orders {
 					</div>
 
 					<?php
-					move_uploaded_file( $_FILES['file']['tmp_name'], plugin_dir_path( __FILE__ ) . 'import_orders.xlsx' );
+					WPFactory_WC_PROCM_Uploads::save( $_FILES['file']['tmp_name'], 'orders', $smx_token );
 
 				} else {
 					'<h3>' . _e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
@@ -454,13 +457,24 @@ class StoreMigrationWooCommerce_Orders {
 
 			$time_start = microtime( true );
 
+			// Imported orders are history: no emails to customers or the store, and no stock change.
+			foreach ( WC()->mailer()->get_emails() as $smx_email ) {
+				add_filter( 'woocommerce_email_enabled_' . $smx_email->id, '__return_false', 999 );
+			}
+			add_filter( 'woocommerce_can_reduce_order_stock', '__return_false', 999 );
+			add_filter( 'woocommerce_payment_complete_reduce_order_stock', '__return_false', 999 );
+
 			check_admin_referer( 'excel_process', 'secNonce' );
 			check_ajax_referer( 'excel_process', 'secNonce' );
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 
-			$filename = plugin_dir_path( __FILE__ ) . 'import_orders.xlsx';
+			$filename = WPFactory_WC_PROCM_Uploads::path( 'orders' );
+			if ( '' === $filename ) {
+				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
+				die;
+			}
 
 			$objPHPExcel    = IOFactory::load( $filename );
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -624,7 +638,8 @@ class StoreMigrationWooCommerce_Orders {
 				if ( $_POST['product_by'] == 'sku' ) {
 					$products[ $x ] = $this->get_product_by_sku( $products[ $x ] );
 				} elseif ( $_POST['product_by'] == 'title' ) {
-					$products[ $x ] = post_exists( sanitize_text_field( $products[ $x ] ) );
+					$found          = get_posts( array( 'post_type' => 'product', 'title' => sanitize_text_field( $products[ $x ] ), 'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future' ), 'fields' => 'ids', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC' ) );
+					$products[ $x ] = $found ? (int) $found[0] : 0;
 				} elseif ( $_POST['product_by'] == 'id' ) {
 					$products[ $x ] = (int) $products[ $x ];
 				}
@@ -679,15 +694,13 @@ class StoreMigrationWooCommerce_Orders {
 
 				$order->update_status( $status, 'Imported order', true );
 
-				wp_update_post(
-					array(
-						'ID'            => $order->get_id(),
-						'post_date'     => $date,
-						'post_date_gmt' => get_gmt_from_date( $date ),
-					)
-				);
-
-				$order->set_date_paid( $order_pay_date );
+				// The order keeps the date from the sheet (also with HPOS order storage).
+				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $_POST['order_date'] ] ) ? $allDataInSheet[ $i ][ $_POST['order_date'] ] : '' ) ) ) {
+					$order->set_date_created( $date );
+				}
+				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] ) ? $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] : '' ) ) ) {
+					$order->set_date_paid( $order_pay_date );
+				}
 
 				$order->calculate_totals();
 
@@ -696,11 +709,11 @@ class StoreMigrationWooCommerce_Orders {
 			if ( $productss == '' ) {
 				print "<p class='warning'>" . esc_html__( 'No Simple product found for creating an order - add your products first', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 				if ( $order ) {
-					wp_delete_post( $order->id, true );
+					$order->delete( true );
 				}
 			} else {
 				print "<p class='success'>
-				<a href='" . admin_url( '/post.php?post=' . $order->id . '&action=edit' ) . "' target='_blank'>Order " . $order->id . ' </a> ' . esc_html__( 'created', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
+				<a href='" . esc_url( $order->get_edit_order_url() ) . "' target='_blank'>Order " . esc_html( $order->get_order_number() ) . ' </a> ' . esc_html__( 'created', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 			}
 
 			if ( $i === $_REQUEST['ordersfinalupload'] ) {

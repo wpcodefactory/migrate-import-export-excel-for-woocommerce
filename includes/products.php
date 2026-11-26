@@ -508,7 +508,7 @@ class StoreMigrationWooCommerce_Products {
 									} elseif ( $meta === '_upsell_ids' || $meta === '_crosssell_ids' ) {
 											$ids = get_post_meta( get_the_ID(), $meta, true );
 										if ( ! empty( $ids ) ) {
-											$ids = implode( ',', $ids );
+											$ids = implode( ',', (array) $ids );
 										}
 										?>
 											<td><?php print esc_html( $ids ); ?></td>
@@ -541,6 +541,9 @@ class StoreMigrationWooCommerce_Products {
 							$terms = get_post_taxonomies( get_the_ID() );
 							foreach ( $terms as $tax ) {
 								$term = get_the_terms( get_the_ID(), $tax );
+								if ( ! is_array( $term ) ) {
+									$term = array();
+								}
 								if ( isset( $_REQUEST[ 'toShow' . $tax ] ) ) {// show columns according to what is checked
 									if ( ! strstr( $tax, 'pa_' ) ) {
 										$countTerms = count( $term );
@@ -671,6 +674,8 @@ class StoreMigrationWooCommerce_Products {
 			if ( $_FILES['file']['size'] > 0 ) {
 				if ( $_FILES['file']['type'] === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ) {
 
+					$smx_token = WPFactory_WC_PROCM_Uploads::token();
+
 					$objPHPExcel = IOFactory::load( $filename );
 
 					$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray( null, true, true, true );
@@ -750,12 +755,13 @@ class StoreMigrationWooCommerce_Products {
 								<p>
 									<?php
 									foreach ( $cellIterator as $cell ) {
-										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . sanitize_text_field( $cell->getColumn() ) . "' value='" . sanitize_text_field( $cell->getValue() ) . "' />  <br/>";
+										echo "<input type='button' class='draggable' style='min-width:100px;background:#000;color:#fff' key ='" . esc_attr( $cell->getColumn() ) . "' value='" . esc_attr( $cell->getValue() ) . "' />  <br/>";
 									}
 									?>
 																	</p>
 
 								<input type='hidden' name='importfinalupload' value='<?php print esc_attr( $total ); ?>' />
+								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
 								<input type='hidden' name='action' value='import_process' />
 								<?php
@@ -846,13 +852,52 @@ class StoreMigrationWooCommerce_Products {
 					</div>
 
 					<?php
-					move_uploaded_file( $_FILES['file']['tmp_name'], plugin_dir_path( __FILE__ ) . 'importProducts.xlsx' );
+					WPFactory_WC_PROCM_Uploads::save( $_FILES['file']['tmp_name'], 'products', $smx_token );
 
 				} else {
 					'<h3>' . esc_html__( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
 				}
 			}
 		}
+	}
+
+	/**
+	 * Product with this exact title (products only, any status except trash), or 0.
+	 *
+	 * @param string $title Title from the sheet.
+	 */
+	public function smx_product_by_title( $title ) {
+		if ( '' === (string) $title ) {
+			return 0;
+		}
+		$ids = get_posts(
+			array(
+				'post_type'        => 'product',
+				'title'            => $title,
+				'post_status'      => array( 'publish', 'private', 'draft', 'pending', 'future' ),
+				'fields'           => 'ids',
+				'numberposts'      => 1,
+				'orderby'          => 'ID',
+				'order'            => 'ASC',
+				'suppress_filters' => true,
+			)
+		);
+		return $ids ? (int) $ids[0] : 0;
+	}
+
+	/**
+	 * Drops post fields whose column is not mapped, so an update does not reset them (status, author, short
+	 * description, slug, title).
+	 *
+	 * @param array $post Post array for wp_update_post().
+	 */
+	public function smx_only_mapped( $post ) {
+		foreach ( array( 'post_status', 'post_author', 'post_excerpt', 'post_name', 'post_title' ) as $field ) {
+			if ( empty( $_POST[ $field ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in import_process().
+				unset( $post[ $field ] );
+			}
+		}
+		return $post;
 	}
 
 	public function greeklish( $Name ) {
@@ -867,6 +912,7 @@ class StoreMigrationWooCommerce_Products {
 		if ( isset( $_POST['importfinalupload'] ) && current_user_can( 'administrator' ) ) {
 
 			$time_start = microtime( true );
+			$smx_new    = false;
 
 			check_admin_referer( 'excel_process', 'secNonce' );
 			check_ajax_referer( 'excel_process', 'secNonce' );
@@ -874,7 +920,11 @@ class StoreMigrationWooCommerce_Products {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 
-			$filename = plugin_dir_path( __FILE__ ) . 'importProducts.xlsx';
+			$filename = WPFactory_WC_PROCM_Uploads::path( 'products' );
+			if ( '' === $filename ) {
+				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
+				die;
+			}
 
 			$objPHPExcel = IOFactory::load( $filename );
 
@@ -910,14 +960,14 @@ class StoreMigrationWooCommerce_Products {
 
 			if ( ! empty( $_POST['update_only'] ) && ! empty( $_POST['updateby'] ) ) {
 				if ( $_POST['updateby'] == 'title' ) {
-					$post_id = post_exists( $title );
+					$post_id = $this->smx_product_by_title( $title );
 				} elseif ( $_POST['updateby'] == 'id' ) {
 					$post_id = (int) $allDataInSheet[ $i ][ $_POST['ID'] ];
 				}
 			} elseif ( $post_id === 0 && empty( $_POST['update_only'] ) ) {
 
 				if ( $sku == '' && $title !== '' ) {
-					$post_id = post_exists( $title );
+					$post_id = $this->smx_product_by_title( $title );
 				}
 			} else {
 				$post_id = (int) $allDataInSheet[ $i ][ $_POST['ID'] ];
@@ -1073,7 +1123,7 @@ class StoreMigrationWooCommerce_Products {
 			if ( $post_id === 0 ) { // POST ID NOT USED
 
 				// check if post exists
-				if ( ( post_exists( $title ) === 0 || ! empty( $_POST['add_always_new'] ) ) && empty( $_POST['update_only'] ) ) {
+				if ( ( $this->smx_product_by_title( $title ) === 0 || ! empty( $_POST['add_always_new'] ) ) && empty( $_POST['update_only'] ) ) {
 					$post = array(
 						'post_author'  => $author,
 						'post_title'   => $title,
@@ -1085,7 +1135,8 @@ class StoreMigrationWooCommerce_Products {
 					);
 
 					// create
-					$id = wp_insert_post( $post, $wp_error );
+					$id      = wp_insert_post( $post, $wp_error );
+					$smx_new = true;
 					print "<p class='success'>
 								<a href='" . esc_url( get_permalink( $id ) ) . "' target='_blank'>" . esc_html( $title ) . '</a>
 								' . esc_html__( 'created', 'store-migration-products-orders-import-export-with-excel' ) . '
@@ -1098,7 +1149,7 @@ class StoreMigrationWooCommerce_Products {
 						array_push( $idsArray, $id );
 					}
 				} else {
-					$id  = post_exists( $title );
+					$id  = $this->smx_product_by_title( $title );
 					$pid = wp_get_post_parent_id( $id );
 
 					if ( in_array( $id, $idsArray ) ) {
@@ -1127,6 +1178,8 @@ class StoreMigrationWooCommerce_Products {
 								'post_excerpt' => $excerpt,
 							);
 						}
+						// An update writes only the post fields whose column is mapped.
+						$post = $this->smx_only_mapped( $post );
 						wp_update_post( $post, $wp_error );
 					}
 
@@ -1182,6 +1235,8 @@ class StoreMigrationWooCommerce_Products {
 						);
 				}
 
+						// An update writes only the post fields whose column is mapped.
+						$post = $this->smx_only_mapped( $post );
 						wp_update_post( $post, $wp_error );
 						print "<p class='warning'><a href='" . esc_url( get_permalink( $post_id ) ) . "' target='_blank'>" . esc_html( $post_id ) . '</a> ' . esc_html__( 'already exists. Updated', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 
@@ -1224,7 +1279,7 @@ class StoreMigrationWooCommerce_Products {
 						update_post_meta( $id, '_stock_status', 'instock' );
 					}
 					update_post_meta( $id, '_manage_stock', 'yes' );
-				} else {
+				} elseif ( $smx_new ) {
 					update_post_meta( $id, '_stock_status', 'instock' );
 				}
 				if ( $length !== '' ) {
@@ -1248,8 +1303,8 @@ class StoreMigrationWooCommerce_Products {
 				if ( $virtual !== '' ) {
 					update_post_meta( $id, '_virtual', $virtual );
 				}
-				if ( $downdloadArray !== '' ) {
-					update_post_meta( $id, '_downloadable_files', $_file_paths );
+				if ( '' !== $downdloadArray['file'] ) {
+					update_post_meta( $id, '_downloadable_files', array( md5( $downdloadArray['file'] ) => $downdloadArray ) );
 				}
 				if ( $taxstatus !== '' ) {
 					update_post_meta( $id, '_tax_status', $taxstatus );
@@ -1315,15 +1370,25 @@ class StoreMigrationWooCommerce_Products {
 			}// end for each taxonomy
 
 			$product = wc_get_product( $id );
-			$product->set_stock_quantity( get_post_meta( $id, '_stock', true ) );
-			$product->set_stock_status( 'instock' );
-			if ( get_post_meta( $id, '_stock', true ) == '0' ) {
-				$product->set_stock_status( 'outofstock' );
+			if ( $product ) {
+				$product->set_stock_quantity( get_post_meta( $id, '_stock', true ) );
+				// The stock status changes only with a stock column, or on a new product.
+				if ( $smx_new || $stock !== '' ) {
+					$product->set_stock_status( 'instock' );
+					if ( get_post_meta( $id, '_stock', true ) == '0' ) {
+						$product->set_stock_status( 'outofstock' );
+					}
+				}
+				$product->set_price( get_post_meta( $id, '_price', true ) );
+				$product->set_sale_price( get_post_meta( $id, '_sale_price', true ) );
+				$product->set_regular_price( get_post_meta( $id, '_regular_price', true ) );
+				$product->save();
+				if ( ! $smx_new && $stock === '' ) {
+					// Prices above were written straight to the database; refresh WooCommerce's price lookup row (3.0.4 did
+					// this by forcing "in stock"). Adding 0 sales leaves the sales count as it is.
+					WC_Data_Store::load( 'product' )->update_product_sales( $id, 0, 'increase' );
+				}
 			}
-			$product->set_price( get_post_meta( $id, '_price', true ) );
-			$product->set_sale_price( get_post_meta( $id, '_sale_price', true ) );
-			$product->set_regular_price( get_post_meta( $id, '_regular_price', true ) );
-			$product->save();
 
 			if ( $i === $_REQUEST['importfinalupload'] ) {
 				$tota = $_REQUEST['importfinalupload'] - 1;

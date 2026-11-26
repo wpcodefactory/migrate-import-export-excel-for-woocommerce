@@ -6,6 +6,14 @@
 
 (function( $ ) {
 
+	// A failed request stops the loop and says so, instead of sending the same request again forever.
+	function procsmeproStopped( xhr ) {
+		var msg = ( eshopMigrationWooCommerce.stopped || '' ).replace( '%s', xhr && xhr.status ? xhr.status : '?' );
+		$( '.eshopMigrationWooCommerce' ).removeClass( 'loading' );
+		$( '.eshopMigrationWooCommerce .importMessage' ).show().html( $( '<p class="error"></p>' ).text( msg ) );
+		$( '.eshopMigrationWooCommerce .message' ).text( msg ).addClass( 'error' ).removeClass( 'success' );
+	}
+
  		$("#eshopMigrationWooCommerce_signup").on('submit',function(e){
 			e.preventDefault();
 			var dat = $(this).serialize();
@@ -200,7 +208,8 @@
 													$(".eshopMigrationWooCommerce input[name='start']").val(i + 1 );
 													i++;
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													$('.eshopMigrationWooCommerce').removeClass('loading');
 													procsmeproImportProducts();
 											}
@@ -310,7 +319,8 @@
 												$(".eshopMigrationWooCommerce  input[name='offset']").val(start);
 
 												var offset = $(".eshopMigrationWooCommerce  input[name='offset']").val();
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 
 												procsmeproExportProducts();
 																								}
@@ -403,7 +413,8 @@
 													$(".eshopMigrationWooCommerce input[name='start']").val(i + 1 );
 													i++;
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													$('.eshopMigrationWooCommerce').removeClass('loading');
 													wpeiImportUsers();
 											}
@@ -481,7 +492,8 @@
 													$(".eshopMigrationWooCommerce input[name='start']").val(i + 1 );
 													i++;
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													$('.eshopMigrationWooCommerce').removeClass('loading');
 													ordersImport();
 											}
@@ -559,7 +571,8 @@
 													$(".eshopMigrationWooCommerce input[name='start']").val(i + 1 );
 													i++;
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													$('.eshopMigrationWooCommerce').removeClass('loading');
 													couponsImport();
 											}
@@ -666,7 +679,8 @@
 												$(".eshopMigrationWooCommerce  input[name='offset']").val(start);
 												var offset = $(".eshopMigrationWooCommerce  input[name='offset']").val();
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													wpeiDataExportUsers();
 											}
 										});
@@ -763,7 +777,8 @@
 												$(".eshopMigrationWooCommerce  input[name='offset']").val(start);
 												var offset = $(".eshopMigrationWooCommerce  input[name='offset']").val();
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													wpeiDataExportCoupons();
 											}
 										});
@@ -860,7 +875,8 @@
 												$(".eshopMigrationWooCommerce  input[name='offset']").val(start);
 												var offset = $(".eshopMigrationWooCommerce  input[name='offset']").val();
 
-											},complete: function(response){
+											},complete: function(response, status){
+												if ( 'success' !== status && 'notmodified' !== status ) { procsmeproStopped( response ); return; }
 													wpeiDataExportOrders();
 											}
 										});
