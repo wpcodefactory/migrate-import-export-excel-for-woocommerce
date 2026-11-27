@@ -1,0 +1,266 @@
+<?php
+/**
+ * Migrate Import Export WooCommerce Store with Excel - Coupons processor.
+ *
+ * Coupons through WC_Coupon with every setting: amount (0 for free shipping), expiry, spend limits, usage limits,
+ * products, categories, allowed emails. Existing coupons are found by code, so a second import updates instead of
+ * creating the same code again.
+ *
+ * @author  WPFactory
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
+
+	class WPFactory_WC_PROCM_Processor_Coupons extends WPFactory_WC_PROCM_Processor {
+
+		/**
+		 * Data type key.
+		 *
+		 * @var string
+		 */
+		public $kind = 'coupons';
+
+		/**
+		 * Fields.
+		 */
+		public function fields() {
+			return array(
+				'code'                        => array( 'label' => __( 'Code', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ),
+				'description'                 => array( 'label' => __( 'Description', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ),
+				'discount_type'               => array(
+					'label'   => __( 'Discount type', 'store-migration-products-orders-import-export-with-excel' ),
+					'type'    => 'enum',
+					'options' => array(
+						'percent'       => array( 'percentage', 'percentage discount', '%' ),
+						'fixed_cart'    => array( 'fixed cart', 'fixed cart discount', 'cart' ),
+						'fixed_product' => array( 'fixed product', 'fixed product discount', 'product' ),
+					),
+				),
+				'amount'                      => array( 'label' => __( 'Amount', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'price' ),
+				'date_expires'                => array( 'label' => __( 'Expiry date', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'date' ),
+				'free_shipping'               => array( 'label' => __( 'Free shipping', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'bool' ),
+				'individual_use'              => array( 'label' => __( 'Individual use only', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'bool' ),
+				'exclude_sale_items'          => array( 'label' => __( 'Exclude sale items', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'bool' ),
+				'minimum_amount'              => array( 'label' => __( 'Minimum spend', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'price' ),
+				'maximum_amount'              => array( 'label' => __( 'Maximum spend', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'price' ),
+				'product_ids'                 => array( 'label' => __( 'Products', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'products' ),
+				'excluded_product_ids'        => array( 'label' => __( 'Exclude products', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'products' ),
+				'product_categories'          => array( 'label' => __( 'Product categories', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'terms', 'taxonomy' => 'product_cat' ),
+				'excluded_product_categories' => array( 'label' => __( 'Exclude categories', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'terms', 'taxonomy' => 'product_cat' ),
+				'email_restrictions'          => array( 'label' => __( 'Allowed emails', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'list' ),
+				'usage_limit'                 => array( 'label' => __( 'Usage limit per coupon', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'int' ),
+				'usage_limit_per_user'        => array( 'label' => __( 'Usage limit per customer', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'int' ),
+				'limit_usage_to_x_items'      => array( 'label' => __( 'Limit to X items', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'int' ),
+				'status'                      => array(
+					'label'   => __( 'Status', 'store-migration-products-orders-import-export-with-excel' ),
+					'type'    => 'enum',
+					'options' => array(
+						'publish' => array( 'published', 'active' ),
+						'draft'   => array(),
+						'pending' => array(),
+						'private' => array(),
+					),
+				),
+			);
+		}
+
+		/**
+		 * Match keys.
+		 */
+		public function match_keys() {
+			return array( 'code' => __( 'Code', 'store-migration-products-orders-import-export-with-excel' ) );
+		}
+
+		/**
+		 * A new coupon needs a code.
+		 */
+		public function required_for_new() {
+			return array( 'code' => __( 'Code', 'store-migration-products-orders-import-export-with-excel' ) );
+		}
+
+		/**
+		 * Existing coupon by code (WooCommerce codes ignore case).
+		 *
+		 * @param string $key   Match key.
+		 * @param mixed  $value Value.
+		 */
+		protected function find_by( $key, $value ) {
+			return (int) wc_get_coupon_id_by_code( wc_format_coupon_code( (string) $value ) );
+		}
+
+		/**
+		 * Coupon object.
+		 *
+		 * @param int $id Id.
+		 */
+		protected function load( $id ) {
+			$c = new WC_Coupon( $id );
+			return $c->get_id() ? $c : null;
+		}
+
+		/**
+		 * New coupon.
+		 *
+		 * @param array $values Values.
+		 */
+		protected function blank( $values ) {
+			return new WC_Coupon();
+		}
+
+		/**
+		 * Coupon code.
+		 *
+		 * @param WC_Coupon $c Coupon.
+		 */
+		protected function label( $c ) {
+			return $c->get_code();
+		}
+
+		/**
+		 * Current value.
+		 *
+		 * @param WC_Coupon $c     Coupon.
+		 * @param string    $field Field.
+		 */
+		protected function current( $c, $field ) {
+			switch ( $field ) {
+				case 'date_expires':
+					$dt = $c->get_date_expires( 'edit' );
+					return $dt ? $dt->date( 'Y-m-d' ) : '';
+				case 'product_categories':
+				case 'excluded_product_categories':
+					$ids = call_user_func( array( $c, 'get_' . $field ), 'edit' );
+					return array_map(
+						function ( $id ) {
+							$t = get_term( $id );
+							return $t && ! is_wp_error( $t ) ? strtolower( $t->name ) : (string) $id;
+						},
+						$ids
+					);
+				case 'product_ids':
+				case 'excluded_product_ids':
+					return array_map( 'strval', call_user_func( array( $c, 'get_' . $field ), 'edit' ) );
+				case 'status':
+					return get_post_status( $c->get_id() );
+				default:
+					$getter = 'get_' . $field;
+					return is_callable( array( $c, $getter ) ) ? $c->$getter( 'edit' ) : '';
+			}
+		}
+
+		/**
+		 * Categories compare by name, products by product.
+		 *
+		 * @param mixed $old   Current value.
+		 * @param mixed $new   New value.
+		 * @param array $field Field definition.
+		 */
+		protected function same( $old, $new, $field ) {
+			if ( 'terms' === $field['type'] && is_array( $new ) ) {
+				$new = array_map( 'strtolower', $new );
+			}
+			if ( 'products' === $field['type'] && is_array( $new ) ) {
+				$new = array_map( 'strval', $this->product_ids( $new ) );
+			}
+			if ( 'date' === $field['type'] && null !== $new && '' !== (string) $old ) {
+				return gmdate( 'Y-m-d', strtotime( (string) $new ) ) === (string) $old;
+			}
+			return parent::same( $old, $new, $field );
+		}
+
+		/**
+		 * Sets a field.
+		 *
+		 * @param WC_Coupon $c     Coupon.
+		 * @param string    $field Field.
+		 * @param mixed     $value Value or null to clear.
+		 */
+		protected function assign( $c, $field, $value ) {
+			switch ( $field ) {
+				case 'status':
+					return; // Written after saving.
+				case 'product_ids':
+				case 'excluded_product_ids':
+					$setter = 'set_' . $field;
+					$c->$setter( null === $value ? array() : $this->product_ids( $value ) );
+					return;
+				case 'product_categories':
+				case 'excluded_product_categories':
+					$ids = array();
+					foreach ( null === $value ? array() : $value as $name ) {
+						$t = get_term_by( 'name', $name, 'product_cat' );
+						$t = $t ? $t : get_term_by( 'slug', sanitize_title( $name ), 'product_cat' );
+						if ( $t ) {
+							$ids[] = (int) $t->term_id;
+						}
+					}
+					$setter = 'set_' . $field;
+					$c->$setter( $ids );
+					return;
+				case 'date_expires':
+					$c->set_date_expires( null === $value ? null : $value );
+					return;
+				case 'discount_type':
+					if ( null !== $value ) {
+						$c->set_discount_type( $value );
+					}
+					return;
+				case 'amount':
+					$c->set_amount( null === $value ? 0 : $value );
+					return;
+				case 'email_restrictions':
+					$c->set_email_restrictions( null === $value ? array() : array_map( 'sanitize_email', $value ) );
+					return;
+				default:
+					$setter = 'set_' . $field;
+					if ( is_callable( array( $c, $setter ) ) ) {
+						$c->$setter( null === $value ? '' : $value );
+					}
+			}
+		}
+
+		/**
+		 * Saves the coupon, then its status.
+		 *
+		 * @param WC_Coupon $c      Coupon.
+		 * @param array     $values Values.
+		 */
+		protected function save( $c, $values ) {
+			$id = $c->save();
+			if ( ! $id ) {
+				return new WP_Error( 'smx_coupon', __( 'The coupon could not be saved.', 'store-migration-products-orders-import-export-with-excel' ) );
+			}
+			if ( ! empty( $values['status'] ) && get_post_status( $id ) !== $values['status'] ) {
+				wp_update_post(
+					array(
+						'ID'          => $id,
+						'post_status' => $values['status'],
+					)
+				);
+			}
+			return $id;
+		}
+
+		/**
+		 * Product ids for SKUs or ids.
+		 *
+		 * @param array $refs SKUs or ids.
+		 */
+		protected function product_ids( $refs ) {
+			$ids = array();
+			foreach ( (array) $refs as $ref ) {
+				$id = wc_get_product_id_by_sku( $ref );
+				if ( ! $id && ctype_digit( (string) $ref ) && wc_get_product( (int) $ref ) ) {
+					$id = (int) $ref;
+				}
+				if ( $id ) {
+					$ids[] = (int) $id;
+				}
+			}
+			return array_values( array_unique( $ids ) );
+		}
+	}
+
+endif;

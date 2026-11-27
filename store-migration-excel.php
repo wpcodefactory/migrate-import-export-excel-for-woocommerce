@@ -56,6 +56,10 @@ require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-u
 WPFactory_WC_PROCM_Uploads::init();
 require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-jobs.php';
 WPFactory_WC_PROCM_Jobs::init();
+foreach ( array( 'processor', 'processor-products', 'processor-customers', 'processor-coupons', 'engine' ) as $wpfactory_wc_procm_part ) {
+	require_once plugin_dir_path( __FILE__ ) . '/includes/engine/class-wpfactory-wc-procm-' . $wpfactory_wc_procm_part . '.php';
+}
+WPFactory_WC_PROCM_Engine::init();
 register_deactivation_hook( __FILE__, array( 'WPFactory_WC_PROCM_Uploads', 'unschedule' ) );
 
 /**

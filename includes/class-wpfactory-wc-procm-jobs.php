@@ -27,6 +27,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 		public static $active = false;
 
 		/**
+		 * Result of the last row from the import engine (WPFactory_WC_PROCM_Engine), when the handler is the engine.
+		 *
+		 * @var array|null
+		 */
+		public static $result = null;
+
+		/**
 		 * Row handlers by AJAX action, filled by the plugin: action => array( callable, kind, total field ).
 		 *
 		 * @var array
@@ -293,10 +300,12 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 						if ( $transaction ) {
 							$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 						}
+						self::$result = null;
 						try {
 							call_user_func( $handler );
 							if ( $transaction ) {
-								$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+								$failed = is_array( self::$result ) && 'failed' === self::$result['result'];
+								$wpdb->query( $failed ? 'ROLLBACK' : 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 							}
 						} catch ( \Throwable $e ) {
 							if ( $transaction ) {
@@ -306,7 +315,19 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 						}
 						$html = (string) ob_get_clean();
 					}
-					$result = self::row_result( $row, $html );
+					if ( is_array( self::$result ) ) {
+						$result = array(
+							'row'    => $row,
+							'result' => self::$result['result'],
+							'text'   => mb_substr( trim( self::$result['label'] . ' ' . self::$result['message'] ), 0, 200 ),
+						);
+						if ( ! empty( self::$result['missing'] ) ) {
+							$html = WPFactory_WC_PROCM_Uploads::missing();
+						}
+						self::$result = null;
+					} else {
+						$result = self::row_result( $row, $html );
+					}
 					$job['counts'][ $result['result'] ] = ( isset( $job['counts'][ $result['result'] ] ) ? $job['counts'][ $result['result'] ] : 0 ) + 1;
 					$job['last'][] = $result;
 					$job['last']   = array_slice( $job['last'], -8 );
@@ -376,6 +397,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 				wp_send_json_error( array( 'message' => __( 'This kind of import cannot run in the background.', 'store-migration-products-orders-import-export-with-excel' ) ) );
 			}
 			list( , $kind, $total_field ) = self::$handlers[ $action ];
+			if ( '*' === $kind ) {
+				// The import engine handles every data type; the request names it.
+				$kind = isset( $request['smx_kind'] ) ? sanitize_key( wp_unslash( $request['smx_kind'] ) ) : '';
+				if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) || ! WPFactory_WC_PROCM_Engine::processor( $kind ) ) {
+					wp_send_json_error( array( 'message' => __( 'This kind of import is not available.', 'store-migration-products-orders-import-export-with-excel' ) ) );
+				}
+			}
 			if ( '' === $token || '' === WPFactory_WC_PROCM_Uploads::path( $kind ) ) {
 				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::missing() ) ) );
 			}

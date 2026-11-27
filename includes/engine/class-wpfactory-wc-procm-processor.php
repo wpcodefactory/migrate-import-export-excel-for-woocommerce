@@ -1,0 +1,515 @@
+<?php
+/**
+ * Migrate Import Export WooCommerce Store with Excel - Row processor base.
+ *
+ * One processor per data type (products, customers, coupons...). A row goes through prepare(), which finds the
+ * existing record by the chosen key, decides what to do in the chosen mode and lists every change without saving,
+ * then apply(), which saves through WooCommerce's own objects. Unmapped fields never change. Modes:
+ * - add: create new records; rows that match an existing record are skipped.
+ * - update: change existing records; rows that match nothing are skipped.
+ * - upsert: add and update.
+ * - overwrite: add and update; an empty cell in a mapped column clears that field.
+ * In add, update and upsert an empty cell leaves the field as it is. A row with an unreadable value saves nothing.
+ * The same files ship in the Pro plugin (qa/sync-engine.py).
+ *
+ * @author  WPFactory
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
+
+	abstract class WPFactory_WC_PROCM_Processor {
+
+		/**
+		 * Modes.
+		 */
+		const MODES = array( 'add', 'update', 'upsert', 'overwrite' );
+
+		/**
+		 * Data type key (products, customers...).
+		 *
+		 * @var string
+		 */
+		public $kind = '';
+
+		/**
+		 * Fields: key => array( label, type, [options], [match] ). Types: text, html, int, decimal, price, bool, date,
+		 * email, enum, list, terms, products, country, password.
+		 *
+		 * @return array
+		 */
+		abstract public function fields();
+
+		/**
+		 * Keys an existing record can be found by: field key => label. The first one is the default.
+		 *
+		 * @return array
+		 */
+		abstract public function match_keys();
+
+		/**
+		 * Existing record id for a key value, 0 when none, or WP_Error when the value matches more than one.
+		 *
+		 * @param string $key   Match key.
+		 * @param mixed  $value Parsed value.
+		 * @return int|WP_Error
+		 */
+		abstract protected function find_by( $key, $value );
+
+		/**
+		 * The record object for an id, or null.
+		 *
+		 * @param int $id Id.
+		 */
+		abstract protected function load( $id );
+
+		/**
+		 * A new, unsaved record object for the parsed values.
+		 *
+		 * @param array $values Parsed values.
+		 */
+		abstract protected function blank( $values );
+
+		/**
+		 * Current value of a field, for the change list (scalar or array).
+		 *
+		 * @param object $object Record.
+		 * @param string $field  Field key.
+		 */
+		abstract protected function current( $object, $field );
+
+		/**
+		 * Sets a field on the record (null clears it).
+		 *
+		 * @param object $object Record.
+		 * @param string $field  Field key.
+		 * @param mixed  $value  Parsed value or null.
+		 */
+		abstract protected function assign( $object, $field, $value );
+
+		/**
+		 * Saves the record; returns its id or a WP_Error.
+		 *
+		 * @param object $object Record.
+		 * @param array  $values Parsed values (some types need them after saving).
+		 * @return int|WP_Error
+		 */
+		abstract protected function save( $object, $values );
+
+		/**
+		 * Name of a record for messages.
+		 *
+		 * @param object $object Record.
+		 */
+		abstract protected function label( $object );
+
+		/**
+		 * Fields a new record needs (key => label); a row without them is skipped.
+		 *
+		 * @return array
+		 */
+		public function required_for_new() {
+			return array();
+		}
+
+		/**
+		 * What a row would do, without saving anything.
+		 *
+		 * @param array $row  Row as toArray() returns it (column letter => cell).
+		 * @param array $map  Field key => column letter.
+		 * @param array $opts mode, match.
+		 * @return array { action: create|update|skip|fail, id, label, values, changes, errors, message }
+		 */
+		public function prepare( array $row, array $map, array $opts ) {
+			$fields = $this->fields();
+			$keys   = $this->match_keys();
+			$mode   = isset( $opts['mode'] ) && in_array( $opts['mode'], self::MODES, true ) ? $opts['mode'] : 'upsert';
+			$match  = isset( $opts['match'] ) && isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
+			$values = array();
+			$errors = array();
+			foreach ( $map as $field => $col ) {
+				if ( ! isset( $fields[ $field ] ) || '' === (string) $col ) {
+					continue;
+				}
+				$raw = isset( $row[ $col ] ) ? $row[ $col ] : null;
+				$raw = is_string( $raw ) ? trim( $raw ) : $raw;
+				if ( null === $raw || '' === $raw ) {
+					if ( 'overwrite' === $mode && ! isset( $keys[ $field ] ) ) {
+						$values[ $field ] = null; // Clears the field on an existing record.
+					}
+					continue;
+				}
+				$parsed = $this->parse( $field, $raw, $fields[ $field ] );
+				if ( is_wp_error( $parsed ) ) {
+					$errors[ $field ] = $fields[ $field ]['label'] . ': ' . $parsed->get_error_message();
+				} else {
+					$values[ $field ] = $parsed;
+				}
+			}
+			$plan = array(
+				'action'  => 'skip',
+				'id'      => 0,
+				'label'   => '',
+				'values'  => $values,
+				'changes' => array(),
+				'errors'  => $errors,
+				'message' => '',
+				'mode'    => $mode,
+			);
+			if ( $errors ) {
+				$plan['action']  = 'fail';
+				$plan['message'] = implode( '; ', $errors );
+				return $plan;
+			}
+			$id = 0;
+			if ( isset( $values[ $match ] ) && '' !== $values[ $match ] ) {
+				$found = $this->find_by( $match, $values[ $match ] );
+				if ( is_wp_error( $found ) ) {
+					$plan['action']  = 'fail';
+					$plan['message'] = $found->get_error_message();
+					return $plan;
+				}
+				$id = (int) $found;
+			}
+			if ( $id ) {
+				$object        = $this->load( $id );
+				$plan['id']    = $id;
+				$plan['label'] = $object ? $this->label( $object ) : (string) $id;
+				if ( 'add' === $mode ) {
+					$plan['message'] = __( 'Already in your store; skipped (mode: add only).', 'store-migration-products-orders-import-export-with-excel' );
+					return $plan;
+				}
+				foreach ( $values as $field => $value ) {
+					if ( isset( $keys[ $field ] ) && $field === $match ) {
+						continue; // The key found the record; it is not a change.
+					}
+					$old = $object ? $this->current( $object, $field ) : null;
+					if ( ! $this->same( $old, $value, $fields[ $field ] ) ) {
+						$plan['changes'][ $field ] = array( $old, $value );
+					}
+				}
+				$plan['changes'] = $this->mask( $plan['changes'] );
+				$plan['action'] = 'update';
+				if ( ! $plan['changes'] ) {
+					$plan['action']  = 'skip';
+					$plan['message'] = __( 'No change.', 'store-migration-products-orders-import-export-with-excel' );
+				}
+				return $plan;
+			}
+			if ( 'update' === $mode ) {
+				$plan['message'] = isset( $values[ $match ] )
+					/* translators: %s: name of the column used to find existing records, for example SKU */
+					? sprintf( __( 'No record with this %s; skipped (mode: update only).', 'store-migration-products-orders-import-export-with-excel' ), $keys[ $match ] )
+					/* translators: %s: name of the column used to find existing records, for example SKU */
+					: sprintf( __( 'The %s cell is empty; skipped (mode: update only).', 'store-migration-products-orders-import-export-with-excel' ), $keys[ $match ] );
+				return $plan;
+			}
+			foreach ( $this->required_for_new() as $field => $label ) {
+				if ( ! isset( $values[ $field ] ) || '' === $values[ $field ] || null === $values[ $field ] ) {
+					/* translators: %s: column name */
+					$plan['message'] = sprintf( __( 'A new record needs %s; skipped.', 'store-migration-products-orders-import-export-with-excel' ), $label );
+					return $plan;
+				}
+			}
+			$plan['values']  = array_filter(
+				$values,
+				function ( $v ) {
+					return null !== $v;
+				}
+			);
+			$plan['changes'] = array_map(
+				function ( $v ) {
+					return array( null, $v );
+				},
+				$plan['values']
+			);
+			$plan['changes'] = $this->mask( $plan['changes'] );
+			$plan['action']  = 'create';
+			$plan['label']   = $this->label_for_new( $plan['values'] );
+			return $plan;
+		}
+
+		/**
+		 * Saves a prepared row.
+		 *
+		 * @param array $plan From prepare().
+		 * @return array { result: created|updated|skipped|failed, id, label, message, changes }
+		 */
+		public function apply( array $plan ) {
+			$out = array(
+				'result'  => 'skipped',
+				'id'      => $plan['id'],
+				'label'   => $plan['label'],
+				'message' => $plan['message'],
+				'changes' => $plan['changes'],
+			);
+			if ( 'fail' === $plan['action'] ) {
+				$out['result'] = 'failed';
+				return $out;
+			}
+			if ( 'skip' === $plan['action'] ) {
+				return $out;
+			}
+			$object = 'create' === $plan['action'] ? $this->blank( $plan['values'] ) : $this->load( $plan['id'] );
+			if ( ! $object ) {
+				$out['result']  = 'failed';
+				$out['message'] = __( 'The record could not be opened.', 'store-migration-products-orders-import-export-with-excel' );
+				return $out;
+			}
+			try {
+				$values = 'create' === $plan['action'] ? $plan['values'] : array_intersect_key( $plan['values'], $plan['changes'] );
+				foreach ( $values as $field => $value ) {
+					$this->assign( $object, $field, $value );
+				}
+				$id = $this->save( $object, $values );
+			} catch ( \Throwable $e ) {
+				$id = new WP_Error( 'smx_save', $e->getMessage() );
+			}
+			if ( is_wp_error( $id ) ) {
+				$out['result']  = 'failed';
+				$out['message'] = $id->get_error_message();
+				return $out;
+			}
+			$out['id']     = (int) $id;
+			$out['result'] = 'create' === $plan['action'] ? 'created' : 'updated';
+			$fresh         = $this->load( $id );
+			$out['label']  = $fresh ? $this->label( $fresh ) : $plan['label'];
+			return $out;
+		}
+
+		/**
+		 * Prepares and saves a row.
+		 *
+		 * @param array $row  Row.
+		 * @param array $map  Field key => column letter.
+		 * @param array $opts mode, match.
+		 * @return array From apply().
+		 */
+		public function run( array $row, array $map, array $opts ) {
+			return $this->apply( $this->prepare( $row, $map, $opts ) );
+		}
+
+		/**
+		 * Change list without secrets: a password shows as set, never its value.
+		 *
+		 * @param array $changes Field => array( old, new ).
+		 */
+		protected function mask( $changes ) {
+			$fields = $this->fields();
+			foreach ( $changes as $field => $pair ) {
+				if ( isset( $fields[ $field ] ) && 'password' === $fields[ $field ]['type'] ) {
+					$changes[ $field ] = array( null, __( '(new password)', 'store-migration-products-orders-import-export-with-excel' ) );
+				}
+			}
+			return $changes;
+		}
+
+		/**
+		 * Name of a record that does not exist yet.
+		 *
+		 * @param array $values Parsed values.
+		 */
+		protected function label_for_new( $values ) {
+			foreach ( array( 'name', 'code', 'email', 'username', 'sku' ) as $f ) {
+				if ( ! empty( $values[ $f ] ) && is_scalar( $values[ $f ] ) ) {
+					return (string) $values[ $f ];
+				}
+			}
+			return __( 'New record', 'store-migration-products-orders-import-export-with-excel' );
+		}
+
+		/**
+		 * Whether an old and a new value are the same for the change list.
+		 *
+		 * @param mixed $old   Current value.
+		 * @param mixed $new   New value (null clears).
+		 * @param array $field Field definition.
+		 */
+		protected function same( $old, $new, $field ) {
+			if ( null === $new ) {
+				return '' === $old || null === $old || array() === $old || false === $old;
+			}
+			if ( is_array( $new ) || is_array( $old ) ) {
+				$a = array_map( 'strval', (array) $old );
+				$b = array_map( 'strval', (array) $new );
+				sort( $a );
+				sort( $b );
+				return $a === $b;
+			}
+			if ( in_array( $field['type'], array( 'price', 'decimal', 'int' ), true ) ) {
+				return '' !== (string) $old && is_numeric( $old ) && is_numeric( $new ) && abs( (float) $old - (float) $new ) < 0.000001;
+			}
+			if ( 'bool' === $field['type'] ) {
+				return (bool) $old === (bool) $new;
+			}
+			if ( 'date' === $field['type'] ) {
+				$o = $old instanceof DateTimeInterface ? $old->getTimestamp() : ( '' === (string) $old ? null : strtotime( (string) $old ) );
+				$n = $new instanceof DateTimeInterface ? $new->getTimestamp() : strtotime( (string) $new );
+				return $o === $n;
+			}
+			return (string) $old === (string) $new;
+		}
+
+		/**
+		 * Reads a cell for a field type; returns the value or a WP_Error with a plain message.
+		 *
+		 * @param string $key   Field key.
+		 * @param mixed  $raw   Cell (trimmed, not empty).
+		 * @param array  $field Field definition.
+		 * @return mixed|WP_Error
+		 */
+		protected function parse( $key, $raw, $field ) {
+			$s = is_scalar( $raw ) ? (string) $raw : '';
+			switch ( $field['type'] ) {
+				case 'html':
+					return wp_kses_post( $s );
+				case 'int':
+					$n = str_replace( array( ' ', ',' ), array( '', '.' ), $s );
+					if ( ! is_numeric( $n ) || floor( (float) $n ) != (float) $n ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual
+						return new WP_Error( 'smx_int', __( 'needs a whole number', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return (int) $n;
+				case 'decimal':
+				case 'price':
+					$n = self::number( $s );
+					if ( null === $n ) {
+						return new WP_Error( 'smx_number', __( 'needs a number', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					if ( 'price' === $field['type'] && $n < 0 ) {
+						return new WP_Error( 'smx_price', __( 'cannot be below 0', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return wc_format_decimal( $n );
+				case 'bool':
+					$b = self::boolean( $s );
+					if ( null === $b ) {
+						return new WP_Error( 'smx_bool', __( 'needs yes or no', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return $b;
+				case 'date':
+					$t = is_numeric( $s ) && (float) $s > 20000 && (float) $s < 80000 ? (int) round( ( (float) $s - 25569 ) * 86400 ) : strtotime( $s ); // Excel serial date or text.
+					if ( false === $t || null === $t ) {
+						return new WP_Error( 'smx_date', __( 'needs a date', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return is_numeric( $s ) ? gmdate( 'Y-m-d H:i:s', $t ) : $s;
+				case 'email':
+					$e = sanitize_email( $s );
+					if ( ! is_email( $e ) ) {
+						return new WP_Error( 'smx_email', __( 'needs an email address', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return $e;
+				case 'enum':
+					$v = self::enum( $s, $field['options'] );
+					if ( null === $v ) {
+						/* translators: %s: allowed values */
+						return new WP_Error( 'smx_enum', sprintf( __( 'needs one of: %s', 'store-migration-products-orders-import-export-with-excel' ), implode( ', ', array_keys( $field['options'] ) ) ) );
+					}
+					return $v;
+				case 'list':
+				case 'terms':
+				case 'products':
+					return array_values( array_filter( array_map( 'trim', preg_split( '/[|,;]/', $s ) ), 'strlen' ) );
+				case 'country':
+					$c = self::country( $s );
+					if ( null === $c ) {
+						return new WP_Error( 'smx_country', __( 'needs a country code or name', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return $c;
+				case 'password':
+					return $s;
+				default:
+					return sanitize_text_field( $s );
+			}
+		}
+
+		/**
+		 * A number from a cell: "1 234,50", "1.234,50", "1,234.50", "$12", "12 EUR"; null when it is not one.
+		 *
+		 * @param string $s Cell.
+		 * @return float|null
+		 */
+		public static function number( $s ) {
+			$s = preg_replace( '/[^\d,.\-]/u', '', (string) $s );
+			if ( '' === $s || '-' === $s ) {
+				return null;
+			}
+			$last_comma = strrpos( $s, ',' );
+			$last_dot   = strrpos( $s, '.' );
+			if ( false !== $last_comma && false !== $last_dot ) {
+				$s = $last_comma > $last_dot ? str_replace( array( '.', ',' ), array( '', '.' ), $s ) : str_replace( ',', '', $s );
+			} elseif ( false !== $last_comma ) {
+				$s = ( 3 === strlen( $s ) - $last_comma - 1 && substr_count( $s, ',' ) > 1 ) ? str_replace( ',', '', $s ) : str_replace( ',', '.', $s );
+			}
+			return is_numeric( $s ) ? (float) $s : null;
+		}
+
+		/**
+		 * Yes or no from a cell; null when it is neither.
+		 *
+		 * @param string $s Cell.
+		 * @return bool|null
+		 */
+		public static function boolean( $s ) {
+			$s = strtolower( trim( (string) $s ) );
+			if ( in_array( $s, array( 'yes', 'y', '1', 'true', 'on', 'x' ), true ) ) {
+				return true;
+			}
+			if ( in_array( $s, array( 'no', 'n', '0', 'false', 'off' ), true ) ) {
+				return false;
+			}
+			return null;
+		}
+
+		/**
+		 * An allowed value from a cell (key, label or synonym, case blind); null when none fits.
+		 *
+		 * @param string $s       Cell.
+		 * @param array  $options Key => array of labels and synonyms.
+		 * @return string|null
+		 */
+		public static function enum( $s, $options ) {
+			$n = strtolower( trim( preg_replace( '/[\s_-]+/', ' ', (string) $s ) ) );
+			foreach ( $options as $key => $names ) {
+				foreach ( array_merge( array( $key ), (array) $names ) as $name ) {
+					if ( strtolower( trim( preg_replace( '/[\s_-]+/', ' ', (string) $name ) ) ) === $n ) {
+						return (string) $key;
+					}
+				}
+			}
+			return null;
+		}
+
+		/**
+		 * A two-letter country code from a code or an English or local name; null when unknown.
+		 *
+		 * @param string $s Cell.
+		 * @return string|null
+		 */
+		public static function country( $s ) {
+			$s         = trim( (string) $s );
+			$countries = WC()->countries->get_countries();
+			if ( 2 === strlen( $s ) && isset( $countries[ strtoupper( $s ) ] ) ) {
+				return strtoupper( $s );
+			}
+			$n = strtolower( remove_accents( $s ) );
+			foreach ( $countries as $code => $name ) {
+				$plain = strtolower( remove_accents( wp_strip_all_tags( html_entity_decode( $name ) ) ) );
+				if ( $plain === $n || preg_replace( '/\s*\(.*\)$/', '', $plain ) === $n ) {
+					return $code;
+				}
+			}
+			$aliases = array(
+				'usa'            => 'US',
+				'united states'  => 'US',
+				'uk'             => 'GB',
+				'great britain'  => 'GB',
+				'england'        => 'GB',
+				'deutschland'    => 'DE',
+				'holland'        => 'NL',
+				'the netherlands' => 'NL',
+			);
+			return isset( $aliases[ $n ] ) ? $aliases[ $n ] : null;
+		}
+	}
+
+endif;
