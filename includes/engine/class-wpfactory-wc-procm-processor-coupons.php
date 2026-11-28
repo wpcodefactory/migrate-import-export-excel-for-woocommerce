@@ -76,7 +76,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		/**
 		 * A new coupon needs a code.
 		 */
-		public function required_for_new() {
+		public function required_for_new( $values = array() ) {
 			return array( 'code' => __( 'Code', 'store-migration-products-orders-import-export-with-excel' ) );
 		}
 

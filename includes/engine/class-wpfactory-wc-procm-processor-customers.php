@@ -89,7 +89,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 		/**
 		 * A new customer needs an email address.
 		 */
-		public function required_for_new() {
+		public function required_for_new( $values = array() ) {
 			return array( 'email' => __( 'Email', 'store-migration-products-orders-import-export-with-excel' ) );
 		}
 

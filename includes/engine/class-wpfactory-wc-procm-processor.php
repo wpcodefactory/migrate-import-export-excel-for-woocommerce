@@ -34,8 +34,30 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		public $kind = '';
 
 		/**
+		 * Parsed values of the row being prepared (after adjust()).
+		 *
+		 * @var array
+		 */
+		protected $values = array();
+
+		/**
+		 * Options of the row being prepared: mode, match, and from the engine rows (the whole sheet), row (number),
+		 * map, token, dry.
+		 *
+		 * @var array
+		 */
+		protected $opts = array();
+
+		/**
+		 * Notes added while saving (an image that could not be downloaded...), reported as warnings.
+		 *
+		 * @var array
+		 */
+		protected $notes = array();
+
+		/**
 		 * Fields: key => array( label, type, [options], [match] ). Types: text, html, int, decimal, price, bool, date,
-		 * email, enum, list, terms, products, country, password.
+		 * email, enum, list, terms, products, images, url, slug, title, country, password.
 		 *
 		 * @return array
 		 */
@@ -109,8 +131,83 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		 *
 		 * @return array
 		 */
-		public function required_for_new() {
+		public function required_for_new( $values = array() ) {
 			return array();
+		}
+
+		/**
+		 * Changes the parsed values of a row before it is matched (a variation row drops the fields variations do not
+		 * have...). Returns the values, or a WP_Error that fails the row.
+		 *
+		 * @param array $values Parsed values.
+		 * @return array|WP_Error
+		 */
+		protected function adjust( $values ) {
+			return $values;
+		}
+
+		/**
+		 * The existing record a row is about: id, 0, or a WP_Error. Default: by the match key.
+		 *
+		 * @param string $match  Match key.
+		 * @param array  $values Parsed values.
+		 * @return int|WP_Error
+		 */
+		protected function find( $match, $values ) {
+			return ( isset( $values[ $match ] ) && '' !== $values[ $match ] ) ? $this->find_by( $match, $values[ $match ] ) : 0;
+		}
+
+		/**
+		 * Records to export, in order (empty when this data type has no export yet).
+		 *
+		 * @param array $args Filters.
+		 * @return array
+		 */
+		public function records( $args = array() ) {
+			return array();
+		}
+
+		/**
+		 * Fields written by the export, in column order (every field the import reads back).
+		 *
+		 * @param array $records Records being exported.
+		 * @return array
+		 */
+		public function export_fields( $records = array() ) {
+			return array_keys( $this->fields() );
+		}
+
+		/**
+		 * A field of a record as the export writes it, in the form the import reads back.
+		 *
+		 * @param object $object Record.
+		 * @param string $field  Field.
+		 * @return string
+		 */
+		public function export_value( $object, $field ) {
+			return self::format( $this->current( $object, $field ) );
+		}
+
+		/**
+		 * A value as text for a sheet: yes or no, lists joined with " | ", dates as Y-m-d H:i:s.
+		 *
+		 * @param mixed $value Value.
+		 * @return string
+		 */
+		public static function format( $value ) {
+			if ( null === $value ) {
+				return '';
+			}
+			if ( is_bool( $value ) ) {
+				return $value ? 'yes' : 'no';
+			}
+			if ( $value instanceof DateTimeInterface ) {
+				return $value->format( 'Y-m-d H:i:s' );
+			}
+			if ( is_array( $value ) ) {
+				return self::join( array_map( array( __CLASS__, 'format' ), $value ) );
+			}
+			return (string) $value;
 		}
 
 		/**
@@ -145,8 +242,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$keys   = $this->match_keys();
 			$mode   = isset( $opts['mode'] ) && in_array( $opts['mode'], self::MODES, true ) ? $opts['mode'] : 'upsert';
 			$match  = isset( $opts['match'] ) && isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
-			$values = array();
-			$errors = array();
+			$values     = array();
+			$errors     = array();
+			$this->opts = $opts;
 			foreach ( $map as $field => $col ) {
 				if ( ! isset( $fields[ $field ] ) || '' === (string) $col ) {
 					continue;
@@ -166,7 +264,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 					$values[ $field ] = $parsed;
 				}
 			}
-			$plan = array(
+			if ( ! $errors ) {
+				$adjusted = $this->adjust( $values );
+				if ( is_wp_error( $adjusted ) ) {
+					$errors['row'] = $adjusted->get_error_message();
+				} else {
+					$values = $adjusted;
+				}
+			}
+			$this->values = $values;
+			$plan         = array(
 				'action'  => 'skip',
 				'id'      => 0,
 				'label'   => '',
@@ -182,16 +289,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				$plan['message'] = implode( '; ', $errors );
 				return $plan;
 			}
-			$id = 0;
-			if ( isset( $values[ $match ] ) && '' !== $values[ $match ] ) {
-				$found = $this->find_by( $match, $values[ $match ] );
-				if ( is_wp_error( $found ) ) {
-					$plan['action']  = 'fail';
-					$plan['message'] = $found->get_error_message();
-					return $plan;
-				}
-				$id = (int) $found;
+			$found = $this->find( $match, $values );
+			if ( is_wp_error( $found ) ) {
+				$plan['action']  = 'fail';
+				$plan['message'] = $found->get_error_message();
+				return $plan;
 			}
+			$id = (int) $found;
 			if ( $id ) {
 				$object        = $this->load( $id );
 				$plan['id']    = $id;
@@ -227,7 +331,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 					: sprintf( __( 'The %s cell is empty; skipped (mode: update only).', 'store-migration-products-orders-import-export-with-excel' ), $keys[ $match ] );
 				return $plan;
 			}
-			foreach ( $this->required_for_new() as $field => $label ) {
+			foreach ( $this->required_for_new( $values ) as $field => $label ) {
 				if ( ! isset( $values[ $field ] ) || '' === $values[ $field ] || null === $values[ $field ] ) {
 					/* translators: %s: column name */
 					$plan['message'] = sprintf( __( 'A new record needs %s; skipped.', 'store-migration-products-orders-import-export-with-excel' ), $label );
@@ -275,7 +379,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			if ( 'skip' === $plan['action'] ) {
 				return $out;
 			}
-			$object = 'create' === $plan['action'] ? $this->blank( $plan['values'] ) : $this->load( $plan['id'] );
+			$this->notes = array();
+			$object      = 'create' === $plan['action'] ? $this->blank( $plan['values'] ) : $this->load( $plan['id'] );
 			if ( ! $object ) {
 				$out['result']  = 'failed';
 				$out['message'] = __( 'The record could not be opened.', 'store-migration-products-orders-import-export-with-excel' );
@@ -299,6 +404,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$out['result'] = 'create' === $plan['action'] ? 'created' : 'updated';
 			$fresh         = $this->load( $id );
 			$out['label']  = $fresh ? $this->label( $fresh ) : $plan['label'];
+			if ( $this->notes ) {
+				$out['warnings'] = array_merge( $out['warnings'], $this->notes );
+				$out['message']  = trim( $out['message'] . ' ' . implode( '; ', $this->notes ) );
+			}
 			return $out;
 		}
 
@@ -390,6 +499,12 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			if ( null === $new ) {
 				return '' === $old || null === $old || array() === $old || false === $old;
 			}
+			if ( in_array( $field['type'], array( 'title', 'html' ), true ) && is_string( $old ) && '' !== $old ) {
+				// Read the current text the way a cell is read, so text that only differs by what the import cleans
+				// (invisible characters, HTML this user may not post) is not rewritten.
+				$read = $this->parse( '', $old, $field );
+				$old  = is_wp_error( $read ) ? $old : $read;
+			}
 			if ( is_array( $new ) || is_array( $old ) ) {
 				$a = array_map( 'strval', (array) $old );
 				$b = array_map( 'strval', (array) $new );
@@ -423,7 +538,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$s = is_scalar( $raw ) ? (string) $raw : '';
 			switch ( $field['type'] ) {
 				case 'html':
-					return wp_kses_post( $s );
+					// As in the editor: kept as written for users who may post any HTML, cleaned for everyone else.
+					return current_user_can( 'unfiltered_html' ) ? $s : wp_kses_post( $s );
+				case 'title':
+					return current_user_can( 'unfiltered_html' ) ? trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', wp_check_invalid_utf8( $s ) ) ) : sanitize_text_field( $s );
 				case 'int':
 					$n = str_replace( array( ' ', ',' ), array( '', '.' ), $s );
 					if ( ! is_numeric( $n ) || floor( (float) $n ) != (float) $n ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual
@@ -468,7 +586,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				case 'list':
 				case 'terms':
 				case 'products':
-					return array_values( array_filter( array_map( 'trim', preg_split( '/[|,;]/', $s ) ), 'strlen' ) );
+				case 'images':
+					return self::split( $s );
 				case 'country':
 					$c = self::country( $s );
 					if ( null === $c ) {
@@ -477,9 +596,52 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 					return $c;
 				case 'password':
 					return $s;
+				case 'slug':
+					$slug = sanitize_title( $s );
+					if ( '' === $slug ) {
+						return new WP_Error( 'smx_slug', __( 'needs letters or numbers', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return $slug;
+				case 'url':
+					$u = esc_url_raw( $s, array( 'http', 'https' ) );
+					if ( '' === $u ) {
+						return new WP_Error( 'smx_url', __( 'needs a web address starting with http:// or https://', 'store-migration-products-orders-import-export-with-excel' ) );
+					}
+					return $u;
 				default:
 					return sanitize_text_field( $s );
 			}
+		}
+
+		/**
+		 * A list for a cell, read back by split(): items joined with " | "; a single item keeps its commas as "\,".
+		 *
+		 * @param array $items Items.
+		 * @return string
+		 */
+		public static function join( $items ) {
+			$items = array_values( array_map( 'strval', (array) $items ) );
+			if ( 1 === count( $items ) ) {
+				return str_replace( array( ',', ';' ), array( '\,', '\;' ), $items[0] );
+			}
+			return implode( ' | ', $items );
+		}
+
+		/**
+		 * A list from a cell: split on "|" when the cell has one, else on commas and semicolons ("\," keeps a comma).
+		 *
+		 * @param string $s Cell.
+		 * @return array
+		 */
+		public static function split( $s ) {
+			$parts = false !== strpos( $s, '|' ) ? explode( '|', $s ) : preg_split( '/(?<!\\\\)[,;]/', $s );
+			$parts = array_map(
+				function ( $part ) {
+					return trim( str_replace( array( '\,', '\;' ), array( ',', ';' ), $part ) );
+				},
+				$parts
+			);
+			return array_values( array_filter( $parts, 'strlen' ) );
 		}
 
 		/**

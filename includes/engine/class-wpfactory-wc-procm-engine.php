@@ -31,6 +31,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			add_action( 'wp_ajax_wpfactory_wc_procm_fields', array( __CLASS__, 'ajax_fields' ) );
 			WPFactory_WC_PROCM_Report::init();
 			WPFactory_WC_PROCM_Matcher::init();
+			WPFactory_WC_PROCM_Export::init();
 			WPFactory_WC_PROCM_Jobs::register( self::ACTION, array( __CLASS__, 'row' ), '*', 'smx_total' );
 		}
 
@@ -204,6 +205,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				$opts = array(
 					'mode'  => isset( $_POST['smx_mode'] ) ? sanitize_key( wp_unslash( $_POST['smx_mode'] ) ) : 'upsert',
 					'match' => isset( $_POST['smx_match'] ) ? sanitize_key( wp_unslash( $_POST['smx_match'] ) ) : '',
+					'rows'  => $rows,
+					'row'   => $i,
+					'map'   => $map,
+					'token' => WPFactory_WC_PROCM_Uploads::request_token(),
+					'dry'   => $dry,
 				);
 				if ( property_exists( $proc, 'emails' ) ) {
 					$proc->emails = ! empty( $_POST['smx_emails'] );
@@ -280,7 +286,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 		}
 
 		/**
-		 * AJAX: fields and match keys of every data type, for the column matching screen.
+		 * AJAX: fields, match keys and the export download (the same columns) of every data type.
 		 */
 		public static function ajax_fields() {
 			if ( ! WPFactory_WC_PROCM_Jobs::allowed() ) {
@@ -294,6 +300,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 					$out[ $kind ] = array(
 						'fields' => $p->fields(),
 						'match'  => $p->match_keys(),
+						'export' => WPFactory_WC_PROCM_Export::url( $kind ),
 					);
 				}
 			}
