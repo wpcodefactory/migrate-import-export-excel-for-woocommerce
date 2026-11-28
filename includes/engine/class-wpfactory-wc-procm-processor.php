@@ -114,6 +114,25 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		}
 
 		/**
+		 * Other names of the fields as column headers (our own exports, WooCommerce's CSV export, other shops), for the
+		 * column matching. Field key => list of names; compared without case, accents, punctuation or text in brackets.
+		 *
+		 * @return array
+		 */
+		public function synonyms() {
+			return array();
+		}
+
+		/**
+		 * Columns our earlier exports wrote that this import does not take; the column matching skips them.
+		 *
+		 * @return array
+		 */
+		public function not_imported() {
+			return array();
+		}
+
+		/**
 		 * What a row would do, without saving anything.
 		 *
 		 * @param array $row  Row as toArray() returns it (column letter => cell).

@@ -134,6 +134,55 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		}
 
 		/**
+		 * Other column names: our exports (3.0 and earlier), WooCommerce's CSV export, Shopify and other shops.
+		 *
+		 * @return array
+		 */
+		public function synonyms() {
+			return array(
+				'id'                 => array( 'post id' ),
+				'sku'                => array( 'product sku', 'variant sku', 'item sku', 'article number', 'item number', 'part number', 'product code', 'item code', 'reference' ),
+				'name'               => array( 'title', 'product name', 'product title', 'post title', 'item name' ),
+				'slug'               => array( 'post name', 'handle', 'permalink' ),
+				'status'             => array( 'post status', 'product status' ),
+				'description'        => array( 'content', 'post content', 'long description', 'body', 'body html', 'product description', 'full description' ),
+				'short_description'  => array( 'excerpt', 'post excerpt', 'summary', 'short desc' ),
+				'regular_price'      => array( 'price', 'list price', 'retail price', 'normal price', 'variant price' ),
+				'sale_price'         => array( 'special price', 'discount price', 'discounted price', 'offer price', 'promo price' ),
+				'date_on_sale_from'  => array( 'sale starts', 'date sale price starts', 'sale price dates from', 'sale start', 'sale from', 'special price from', 'special from date' ),
+				'date_on_sale_to'    => array( 'sale ends', 'date sale price ends', 'sale price dates to', 'sale end', 'sale to', 'special price to', 'special to date' ),
+				'manage_stock'       => array( 'track stock', 'track inventory', 'manage inventory' ),
+				'stock_quantity'     => array( 'stock', 'stock qty', 'quantity', 'qty', 'inventory', 'inventory quantity', 'variant inventory qty', 'quantity in stock', 'stock level', 'on hand' ),
+				'stock_status'       => array( 'in stock', 'is in stock', 'availability' ),
+				'backorders'         => array( 'backorders allowed', 'allow backorders' ),
+				'low_stock_amount'   => array( 'low stock threshold', 'low stock amount', 'low stock' ),
+				'weight'             => array( 'product weight', 'shipping weight' ),
+				'purchase_note'      => array( 'purchase notes' ),
+				'menu_order'         => array( 'catalog order', 'position', 'sort order' ),
+				'featured'           => array( 'is featured' ),
+				'catalog_visibility' => array( 'visibility in catalog', 'catalog visibility' ),
+				'reviews_allowed'    => array( 'allow customer reviews', 'allow reviews', 'comment status' ),
+				'virtual'            => array( 'is virtual' ),
+				'downloadable'       => array( 'is downloadable' ),
+				'download_expiry'    => array( 'download expiry days' ),
+				'categories'         => array( 'category', 'product cat', 'product categories', 'product category', 'collection', 'collections' ),
+				'tags'               => array( 'tag', 'product tag', 'product tags' ),
+				'upsell_ids'         => array( 'upsell', 'up sells', 'upsell skus' ),
+				'cross_sell_ids'     => array( 'crosssell ids', 'cross sell ids', 'crosssells', 'cross sell', 'cross sell skus' ),
+				'date_created'       => array( 'created', 'created at', 'post date', 'date published', 'published at' ),
+			);
+		}
+
+		/**
+		 * Columns of our earlier product exports that this import does not take.
+		 *
+		 * @return array
+		 */
+		public function not_imported() {
+			return array( 'thumbnail id', 'product image gallery', 'post type', 'parent id' );
+		}
+
+		/**
 		 * Existing product.
 		 *
 		 * @param string $key   Match key.

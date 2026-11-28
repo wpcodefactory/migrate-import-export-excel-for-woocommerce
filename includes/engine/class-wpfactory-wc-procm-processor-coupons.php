@@ -81,6 +81,42 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		}
 
 		/**
+		 * Other column names: our exports (3.0 and earlier), WooCommerce and other shops.
+		 *
+		 * @return array
+		 */
+		public function synonyms() {
+			return array(
+				'code'                        => array( 'coupon code', 'coupon', 'discount code', 'promo code', 'voucher code', 'post title' ),
+				'description'                 => array( 'coupon description', 'post excerpt', 'excerpt' ),
+				'discount_type'               => array( 'coupon type', 'value type' ),
+				'amount'                      => array( 'coupon amount', 'value', 'discount amount', 'discount value' ),
+				'date_expires'                => array( 'expires', 'expiration date', 'expiry', 'expires at', 'ends at', 'end date', 'valid until' ),
+				'individual_use'              => array( 'individual use' ),
+				'minimum_amount'              => array( 'minimum amount', 'min spend', 'minimum order', 'minimum purchase' ),
+				'maximum_amount'              => array( 'maximum amount', 'max spend' ),
+				'product_ids'                 => array( 'product ids' ),
+				'excluded_product_ids'        => array( 'exclude product ids', 'excluded products', 'excluded product ids' ),
+				'product_categories'          => array( 'categories' ),
+				'excluded_product_categories' => array( 'exclude product categories', 'excluded categories', 'excluded product categories' ),
+				'email_restrictions'          => array( 'email restrictions', 'customer email', 'customer emails' ),
+				'usage_limit'                 => array( 'usage limit' ),
+				'usage_limit_per_user'        => array( 'usage limit per user', 'limit per user' ),
+				'limit_usage_to_x_items'      => array( 'limit usage to x items' ),
+				'status'                      => array( 'post status' ),
+			);
+		}
+
+		/**
+		 * Columns of our earlier coupon exports that this import does not take (coupons are found by code).
+		 *
+		 * @return array
+		 */
+		public function not_imported() {
+			return array( 'id', 'author', 'apply before tax' );
+		}
+
+		/**
 		 * Existing coupon by code (WooCommerce codes ignore case).
 		 *
 		 * @param string $key   Match key.

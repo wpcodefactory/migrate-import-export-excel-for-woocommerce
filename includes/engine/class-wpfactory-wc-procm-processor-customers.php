@@ -94,6 +94,34 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 		}
 
 		/**
+		 * Other column names: our exports (3.0 and earlier), WordPress user exports and other shops.
+		 *
+		 * @return array
+		 */
+		public function synonyms() {
+			return array(
+				'id'           => array( 'user id' ),
+				'email'        => array( 'e mail', 'email address', 'user email', 'mail', 'customer email' ),
+				'username'     => array( 'user name', 'login', 'user login', 'login name' ),
+				'password'     => array( 'user pass', 'pass', 'password hash', 'user password' ),
+				'first_name'   => array( 'firstname', 'given name', 'forename' ),
+				'last_name'    => array( 'lastname', 'surname', 'family name' ),
+				'display_name' => array( 'full name', 'public name' ),
+				'role'         => array( 'roles', 'user role', 'user roles' ),
+				'date_created' => array( 'date registered', 'user registered', 'registration date', 'created', 'created at', 'customer since' ),
+			);
+		}
+
+		/**
+		 * Columns of our earlier customer exports that this import does not take.
+		 *
+		 * @return array
+		 */
+		public function not_imported() {
+			return array( 'user url', 'nickname', 'description', 'infinite scrolling', 'woocommerce load saved cart after login' );
+		}
+
+		/**
 		 * Existing user.
 		 *
 		 * @param string $key   Match key.

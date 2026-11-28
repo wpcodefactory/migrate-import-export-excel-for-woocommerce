@@ -30,6 +30,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'row' ) );
 			add_action( 'wp_ajax_wpfactory_wc_procm_fields', array( __CLASS__, 'ajax_fields' ) );
 			WPFactory_WC_PROCM_Report::init();
+			WPFactory_WC_PROCM_Matcher::init();
 			WPFactory_WC_PROCM_Jobs::register( self::ACTION, array( __CLASS__, 'row' ), '*', 'smx_total' );
 		}
 
@@ -212,6 +213,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				$match = isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
 				$first = isset( $map[ $match ] ) ? self::duplicate_of( $rows, $map[ $match ], $i, $token ) : 0;
 				$check = $dry ? null : WPFactory_WC_PROCM_Report::load( $kind, $token );
+				if ( 2 === $i && $map ) {
+					// The matching a check or an import starts with is filled in for the next file with the same headers.
+					WPFactory_WC_PROCM_Matcher::remember( $kind, WPFactory_WC_PROCM_Matcher::headers( $rows ), $map );
+				}
 				if ( $dry && 2 === $i ) {
 					// A check starts at the first data row and replaces the previous one.
 					WPFactory_WC_PROCM_Report::start( $kind, $token, self::settings( $_POST ), isset( $_POST['smx_total'] ) ? (int) $_POST['smx_total'] : count( $rows ), isset( $_POST['smx_file_name'] ) ? sanitize_file_name( wp_unslash( $_POST['smx_file_name'] ) ) : '' );
