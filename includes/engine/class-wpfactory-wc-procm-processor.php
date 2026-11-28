@@ -153,9 +153,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				'label'   => '',
 				'values'  => $values,
 				'changes' => array(),
-				'errors'  => $errors,
-				'message' => '',
-				'mode'    => $mode,
+				'errors'   => $errors,
+				'warnings' => array(),
+				'message'  => '',
+				'mode'     => $mode,
 			);
 			if ( $errors ) {
 				$plan['action']  = 'fail';
@@ -194,7 +195,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				if ( ! $plan['changes'] ) {
 					$plan['action']  = 'skip';
 					$plan['message'] = __( 'No change.', 'store-migration-products-orders-import-export-with-excel' );
+					return $plan;
 				}
+				$this->checks( $plan, array_intersect_key( $values, $plan['changes'] ), $object );
 				return $plan;
 			}
 			if ( 'update' === $mode ) {
@@ -227,6 +230,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$plan['changes'] = $this->mask( $plan['changes'] );
 			$plan['action']  = 'create';
 			$plan['label']   = $this->label_for_new( $plan['values'] );
+			$this->checks( $plan, $plan['values'], null );
 			return $plan;
 		}
 
@@ -241,8 +245,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				'result'  => 'skipped',
 				'id'      => $plan['id'],
 				'label'   => $plan['label'],
-				'message' => $plan['message'],
-				'changes' => $plan['changes'],
+				'message'  => $plan['message'],
+				'changes'  => $plan['changes'],
+				'warnings' => isset( $plan['warnings'] ) ? $plan['warnings'] : array(),
 			);
 			if ( 'fail' === $plan['action'] ) {
 				$out['result'] = 'failed';
@@ -276,6 +281,42 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$fresh         = $this->load( $id );
 			$out['label']  = $fresh ? $this->label( $fresh ) : $plan['label'];
 			return $out;
+		}
+
+		/**
+		 * Rules a record must pass before it is saved (a sale price below the regular price, a free SKU...). Errors
+		 * stop the row; warnings let it through and are reported.
+		 *
+		 * @param array       $values Values that will be written (null clears).
+		 * @param object|null $object Existing record, or null for a new one.
+		 * @return array { errors: string[], warnings: string[] }
+		 */
+		protected function check( $values, $object ) {
+			return array(
+				'errors'   => array(),
+				'warnings' => array(),
+			);
+		}
+
+		/**
+		 * Applies check() to a plan.
+		 *
+		 * @param array       $plan   Plan (changed in place).
+		 * @param array       $values Values that will be written.
+		 * @param object|null $object Existing record or null.
+		 */
+		private function checks( &$plan, $values, $object ) {
+			$c = $this->check( $values, $object );
+			if ( ! empty( $c['errors'] ) ) {
+				$plan['action']  = 'fail';
+				$plan['message'] = implode( '; ', $c['errors'] );
+			}
+			if ( ! empty( $c['warnings'] ) ) {
+				$plan['warnings'] = $c['warnings'];
+				if ( 'fail' !== $plan['action'] ) {
+					$plan['message'] = trim( $plan['message'] . ' ' . implode( '; ', $c['warnings'] ) );
+				}
+			}
 		}
 
 		/**

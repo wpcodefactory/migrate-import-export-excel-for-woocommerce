@@ -321,6 +321,54 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		}
 
 		/**
+		 * Rules: a sale price below the regular price, sale dates in order, a SKU no other product has; upsells and
+		 * cross-sells that are not in the store are reported.
+		 *
+		 * @param array           $values Values that will be written.
+		 * @param WC_Product|null $p      Existing product or null.
+		 */
+		protected function check( $values, $p ) {
+			$out     = array(
+				'errors'   => array(),
+				'warnings' => array(),
+			);
+			$regular = array_key_exists( 'regular_price', $values ) ? $values['regular_price'] : ( $p ? $p->get_regular_price( 'edit' ) : '' );
+			$sale    = array_key_exists( 'sale_price', $values ) ? $values['sale_price'] : ( $p ? $p->get_sale_price( 'edit' ) : '' );
+			if ( null !== $sale && '' !== (string) $sale && null !== $regular && '' !== (string) $regular && (float) $sale >= (float) $regular ) {
+				/* translators: 1: sale price, 2: regular price */
+				$out['errors'][] = sprintf( __( 'The sale price %1$s is not below the regular price %2$s.', 'store-migration-products-orders-import-export-with-excel' ), $sale, $regular );
+			}
+			$from = array_key_exists( 'date_on_sale_from', $values ) ? $values['date_on_sale_from'] : ( $p && $p->get_date_on_sale_from( 'edit' ) ? $p->get_date_on_sale_from( 'edit' )->date( 'Y-m-d H:i:s' ) : '' );
+			$to   = array_key_exists( 'date_on_sale_to', $values ) ? $values['date_on_sale_to'] : ( $p && $p->get_date_on_sale_to( 'edit' ) ? $p->get_date_on_sale_to( 'edit' )->date( 'Y-m-d H:i:s' ) : '' );
+			if ( $from && $to && strtotime( (string) $to ) < strtotime( (string) $from ) ) {
+				$out['errors'][] = __( 'The sale ends before it starts.', 'store-migration-products-orders-import-export-with-excel' );
+			}
+			if ( ! empty( $values['sku'] ) ) {
+				$other = wc_get_product_id_by_sku( $values['sku'] );
+				if ( $other && ( ! $p || $other !== $p->get_id() ) ) {
+					/* translators: %s: SKU */
+					$out['errors'][] = sprintf( __( 'Another product already has the SKU %s.', 'store-migration-products-orders-import-export-with-excel' ), $values['sku'] );
+				}
+			}
+			$fields = $this->fields();
+			foreach ( array( 'upsell_ids', 'cross_sell_ids' ) as $field ) {
+				if ( ! empty( $values[ $field ] ) ) {
+					$missing = array();
+					foreach ( $values[ $field ] as $ref ) {
+						if ( ! $this->product_ids( array( $ref ) ) ) {
+							$missing[] = $ref;
+						}
+					}
+					if ( $missing ) {
+						/* translators: 1: column name, 2: list of SKUs or ids */
+						$out['warnings'][] = sprintf( __( '%1$s not in the store, left out: %2$s.', 'store-migration-products-orders-import-export-with-excel' ), $fields[ $field ]['label'], implode( ', ', $missing ) );
+					}
+				}
+			}
+			return $out;
+		}
+
+		/**
 		 * Categories and tags compare by name (the last part of a "Parent > Child" path); upsells and cross-sells
 		 * compare by product.
 		 *

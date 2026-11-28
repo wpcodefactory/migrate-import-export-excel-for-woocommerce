@@ -256,6 +256,31 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 		}
 
 		/**
+		 * Rules: a new account's username and email are free; an email change does not take another account's email.
+		 *
+		 * @param array            $values Values that will be written.
+		 * @param WC_Customer|null $c      Existing customer or null.
+		 */
+		protected function check( $values, $c ) {
+			$out = array(
+				'errors'   => array(),
+				'warnings' => array(),
+			);
+			if ( ! $c && ! empty( $values['username'] ) && username_exists( $values['username'] ) ) {
+				/* translators: %s: username */
+				$out['errors'][] = sprintf( __( 'The username %s is taken by another account.', 'store-migration-products-orders-import-export-with-excel' ), $values['username'] );
+			}
+			if ( ! empty( $values['email'] ) ) {
+				$owner = email_exists( $values['email'] );
+				if ( $owner && ( ! $c || (int) $owner !== $c->get_id() ) ) {
+					/* translators: %s: email address */
+					$out['errors'][] = sprintf( __( 'The email %s belongs to another account.', 'store-migration-products-orders-import-export-with-excel' ), $values['email'] );
+				}
+			}
+			return $out;
+		}
+
+		/**
 		 * Whether a cell holds a WordPress or phpass password hash (stored as it is).
 		 *
 		 * @param string $s Cell.

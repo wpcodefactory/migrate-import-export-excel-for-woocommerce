@@ -153,6 +153,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		public static function delete( $path ) {
 			wp_delete_file( $path );
 			wp_delete_file( self::cache_file( $path ) );
+			wp_delete_file( preg_replace( '/\.[a-z]+$/', '', $path ) . '.report' ); // Check report (WPFactory_WC_PROCM_Report).
 		}
 
 		/**

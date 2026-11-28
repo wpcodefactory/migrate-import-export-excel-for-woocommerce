@@ -244,6 +244,60 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		}
 
 		/**
+		 * Rules: a percentage at most 100, a minimum spend below the maximum; products and categories that are not in
+		 * the store are reported.
+		 *
+		 * @param array          $values Values that will be written.
+		 * @param WC_Coupon|null $c      Existing coupon or null.
+		 */
+		protected function check( $values, $c ) {
+			$out    = array(
+				'errors'   => array(),
+				'warnings' => array(),
+			);
+			$type   = array_key_exists( 'discount_type', $values ) && null !== $values['discount_type'] ? $values['discount_type'] : ( $c ? $c->get_discount_type( 'edit' ) : 'fixed_cart' );
+			$amount = array_key_exists( 'amount', $values ) ? (float) $values['amount'] : ( $c ? (float) $c->get_amount( 'edit' ) : 0 );
+			if ( 'percent' === $type && $amount > 100 ) {
+				$out['errors'][] = __( 'A percentage discount cannot be above 100.', 'store-migration-products-orders-import-export-with-excel' );
+			}
+			$min = array_key_exists( 'minimum_amount', $values ) ? $values['minimum_amount'] : ( $c ? $c->get_minimum_amount( 'edit' ) : '' );
+			$max = array_key_exists( 'maximum_amount', $values ) ? $values['maximum_amount'] : ( $c ? $c->get_maximum_amount( 'edit' ) : '' );
+			if ( '' !== (string) $min && '' !== (string) $max && (float) $max > 0 && (float) $min > (float) $max ) {
+				$out['errors'][] = __( 'The minimum spend is above the maximum spend.', 'store-migration-products-orders-import-export-with-excel' );
+			}
+			$fields = $this->fields();
+			foreach ( array( 'product_ids', 'excluded_product_ids' ) as $field ) {
+				if ( ! empty( $values[ $field ] ) ) {
+					$missing = array();
+					foreach ( $values[ $field ] as $ref ) {
+						if ( ! $this->product_ids( array( $ref ) ) ) {
+							$missing[] = $ref;
+						}
+					}
+					if ( $missing ) {
+						/* translators: 1: column name, 2: list of SKUs or ids */
+						$out['warnings'][] = sprintf( __( '%1$s not in the store, left out: %2$s.', 'store-migration-products-orders-import-export-with-excel' ), $fields[ $field ]['label'], implode( ', ', $missing ) );
+					}
+				}
+			}
+			foreach ( array( 'product_categories', 'excluded_product_categories' ) as $field ) {
+				if ( ! empty( $values[ $field ] ) ) {
+					$missing = array();
+					foreach ( $values[ $field ] as $name ) {
+						if ( ! get_term_by( 'name', $name, 'product_cat' ) && ! get_term_by( 'slug', sanitize_title( $name ), 'product_cat' ) ) {
+							$missing[] = $name;
+						}
+					}
+					if ( $missing ) {
+						/* translators: 1: column name, 2: list of categories */
+						$out['warnings'][] = sprintf( __( '%1$s not in the store, left out: %2$s.', 'store-migration-products-orders-import-export-with-excel' ), $fields[ $field ]['label'], implode( ', ', $missing ) );
+					}
+				}
+			}
+			return $out;
+		}
+
+		/**
 		 * Product ids for SKUs or ids.
 		 *
 		 * @param array $refs SKUs or ids.

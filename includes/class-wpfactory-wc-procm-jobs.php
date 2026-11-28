@@ -407,8 +407,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 			if ( '' === $token || '' === WPFactory_WC_PROCM_Uploads::path( $kind ) ) {
 				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::missing() ) ) );
 			}
-			if ( self::get_job( $token ) ) {
-				wp_send_json_success( self::view( self::get_job( $token ) ) ); // Started already (a second click).
+			if ( class_exists( 'WPFactory_WC_PROCM_Engine' ) && WPFactory_WC_PROCM_Engine::ACTION === $action && empty( $request['smx_dry'] ) ) {
+				// Nothing is saved until the file was checked with these settings and its problem rows are fixed or skipped.
+				$why = WPFactory_WC_PROCM_Engine::can_run( $kind, $token, $request );
+				if ( '' !== $why ) {
+					wp_send_json_error( array( 'message' => $why ) );
+				}
+			}
+			$existing = self::get_job( $token );
+			if ( $existing && in_array( $existing['state'], array( 'running', 'paused' ), true ) ) {
+				wp_send_json_success( self::view( $existing ) ); // Started already (a second click).
 			}
 			unset( $request['action'], $request['row_action'], $request['secNonce'], $request['_wp_http_referer'], $request['start'] );
 			$request['action'] = $action;
