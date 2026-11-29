@@ -5,7 +5,7 @@
  * Writes every record of a data type with the same columns the import reads (headers are the field names the column
  * matching knows), so an exported file imports back unchanged: products of every type with their variations, image web
  * addresses, category paths, attributes; orders with a row per line. Download: admin-post.php?action=wpfactory_wc_procm_export&kind=products
- * &format=xlsx|csv (nonce and the import capability). Built in the request for now; the new export screen runs it in the
+ * &format=xlsx|csv[&passwords=1] (nonce and the import capability). Built in the request for now; the new export screen runs it in the
  * background (T15). The same files ship in the Pro plugin (qa/sync-engine.py).
  *
  * @author  WPFactory
@@ -94,7 +94,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			check_admin_referer( self::ACTION );
 			$kind   = isset( $_GET['kind'] ) ? sanitize_key( wp_unslash( $_GET['kind'] ) ) : '';
 			$format = isset( $_GET['format'] ) && 'csv' === $_GET['format'] ? 'csv' : 'xlsx';
-			$table  = self::table( $kind );
+			$table  = self::table( $kind, array( 'passwords' => ! empty( $_GET['passwords'] ) ) ); // Customers: password hashes, for moving to another store.
 			if ( ! $table ) {
 				wp_die( esc_html__( 'This kind of export is not available.', 'store-migration-products-orders-import-export-with-excel' ) );
 			}
