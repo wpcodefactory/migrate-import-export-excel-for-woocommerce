@@ -3,8 +3,9 @@
  * Migrate Import Export WooCommerce Store with Excel - Coupons processor.
  *
  * Coupons through WC_Coupon with every setting: amount (0 for free shipping), expiry, spend limits, usage limits,
- * products, categories, allowed emails. Existing coupons are found by code, so a second import updates instead of
- * creating the same code again.
+ * products, categories, allowed emails, per-customer limit, sale items, free shipping. Existing coupons are found by
+ * code, so a second import updates instead of creating the same code again. Usage counts are never written. The export
+ * writes the same columns, products by SKU (or "id:123") and categories by name, so it moves to another store.
  *
  * @author  WPFactory
  */
@@ -117,13 +118,15 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		}
 
 		/**
-		 * Existing coupon by code (WooCommerce codes ignore case).
+		 * Existing coupon by code, in any status but the trash (WooCommerce's own lookup sees published coupons only, so
+		 * a draft would be added again). Codes ignore case; a published coupon comes first.
 		 *
 		 * @param string $key   Match key.
 		 * @param mixed  $value Value.
 		 */
 		protected function find_by( $key, $value ) {
-			return (int) wc_get_coupon_id_by_code( wc_format_coupon_code( (string) $value ) );
+			global $wpdb;
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'shop_coupon' AND post_title = %s AND post_status NOT IN ( 'trash', 'auto-draft' ) ORDER BY ( post_status = 'publish' ) DESC, ID ASC LIMIT 1", wc_format_coupon_code( (string) $value ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 
 		/**
@@ -301,6 +304,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 			if ( '' !== (string) $min && '' !== (string) $max && (float) $max > 0 && (float) $min > (float) $max ) {
 				$out['errors'][] = __( 'The minimum spend is above the maximum spend.', 'store-migration-products-orders-import-export-with-excel' );
 			}
+			if ( ! empty( $values['date_expires'] ) && strtotime( (string) $values['date_expires'] ) < strtotime( 'today' ) ) {
+				$out['warnings'][] = __( 'The expiry date has passed: the coupon is saved but cannot be used.', 'store-migration-products-orders-import-export-with-excel' );
+			}
 			$fields = $this->fields();
 			foreach ( array( 'product_ids', 'excluded_product_ids' ) as $field ) {
 				if ( ! empty( $values[ $field ] ) ) {
@@ -341,6 +347,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		protected function product_ids( $refs ) {
 			$ids = array();
 			foreach ( (array) $refs as $ref ) {
+				if ( preg_match( '/^id:\s*(\d+)$/i', trim( (string) $ref ), $m ) ) {
+					$ref = $m[1];
+				}
 				$id = wc_get_product_id_by_sku( $ref );
 				if ( ! $id && ctype_digit( (string) $ref ) && wc_get_product( (int) $ref ) ) {
 					$id = (int) $ref;
@@ -350,6 +359,67 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 				}
 			}
 			return array_values( array_unique( $ids ) );
+		}
+
+		/**
+		 * Coupons to export: every coupon that is not in the trash, oldest first.
+		 *
+		 * @param array $args Filters (none yet).
+		 * @return array
+		 */
+		public function records( $args = array() ) {
+			$out = array();
+			$ids = get_posts(
+				array(
+					'post_type'        => 'shop_coupon',
+					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+					'numberposts'      => -1,
+					'orderby'          => 'ID',
+					'order'            => 'ASC',
+					'fields'           => 'ids',
+					'suppress_filters' => true,
+				)
+			);
+			foreach ( $ids as $id ) {
+				$c = $this->load( (int) $id );
+				if ( $c ) {
+					$out[] = $c;
+				}
+			}
+			return $out;
+		}
+
+		/**
+		 * A field as the export writes it: products by SKU (or "id:123"), categories by name.
+		 *
+		 * @param WC_Coupon $c     Coupon.
+		 * @param string    $field Field.
+		 * @return string
+		 */
+		public function export_value( $c, $field ) {
+			switch ( $field ) {
+				case 'product_ids':
+				case 'excluded_product_ids':
+					$refs = array();
+					foreach ( call_user_func( array( $c, 'get_' . $field ), 'edit' ) as $id ) {
+						$p = wc_get_product( $id );
+						if ( $p ) {
+							$refs[] = '' !== (string) $p->get_sku( 'edit' ) ? $p->get_sku( 'edit' ) : 'id:' . $p->get_id();
+						}
+					}
+					return self::join( $refs );
+				case 'product_categories':
+				case 'excluded_product_categories':
+					$names = array();
+					foreach ( call_user_func( array( $c, 'get_' . $field ), 'edit' ) as $id ) {
+						$term = get_term( $id, 'product_cat' );
+						if ( $term && ! is_wp_error( $term ) ) {
+							$names[] = $term->name;
+						}
+					}
+					return self::join( $names );
+			}
+			return parent::export_value( $c, $field );
 		}
 	}
 
