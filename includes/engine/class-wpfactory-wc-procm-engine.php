@@ -6,7 +6,7 @@
  * The same request runs from the screen (AJAX action wpfactory_wc_procm_row) and from a background job
  * (WPFactory_WC_PROCM_Jobs). Request fields: smx_kind, smx_mode (add, update, upsert, overwrite), smx_match,
  * smx_map[field] = column letter, smx_file (upload token), smx_total, start (row number), smx_dry (prepare only),
- * smx_emails (customers: send account emails). The current screens do not send these requests; they keep using their
+ * smx_emails (customers: send account emails), smx_create_customers (orders: create a missing customer account). The current screens do not send these requests; they keep using their
  * own row handlers until the new screens (T29). Each saved row runs in a database transaction.
  *
  * @author  WPFactory
@@ -32,6 +32,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			WPFactory_WC_PROCM_Report::init();
 			WPFactory_WC_PROCM_Matcher::init();
 			WPFactory_WC_PROCM_Export::init();
+			WPFactory_WC_PROCM_Processor_Orders::init();
 			WPFactory_WC_PROCM_Jobs::register( self::ACTION, array( __CLASS__, 'row' ), '*', 'smx_total' );
 		}
 
@@ -52,6 +53,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 					'products'  => 'WPFactory_WC_PROCM_Processor_Products',
 					'customers' => 'WPFactory_WC_PROCM_Processor_Customers',
 					'coupons'   => 'WPFactory_WC_PROCM_Processor_Coupons',
+					'orders'    => 'WPFactory_WC_PROCM_Processor_Orders',
 				)
 			);
 		}
@@ -85,7 +87,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 		}
 
 		/**
-		 * Fingerprint of the settings a check was made with: data type, mode, match key, mapping, emails.
+		 * Fingerprint of the settings a check was made with: data type, mode, match key, mapping, emails, new customers.
 		 *
 		 * @param array $request Request fields.
 		 * @return string
@@ -101,6 +103,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 						isset( $request['smx_match'] ) ? sanitize_key( wp_unslash( $request['smx_match'] ) ) : '',
 						$map,
 						! empty( $request['smx_emails'] ),
+						! empty( $request['smx_create_customers'] ),
 					)
 				)
 			);
@@ -214,10 +217,14 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				if ( property_exists( $proc, 'emails' ) ) {
 					$proc->emails = ! empty( $_POST['smx_emails'] );
 				}
+				if ( property_exists( $proc, 'create_customers' ) ) {
+					$proc->create_customers = ! empty( $_POST['smx_create_customers'] );
+				}
 				$token = WPFactory_WC_PROCM_Uploads::request_token();
 				$keys  = $proc->match_keys();
 				$match = isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
-				$first = isset( $map[ $match ] ) ? self::duplicate_of( $rows, $map[ $match ], $i, $token ) : 0;
+				// Rows with the same key are one record for processors that group rows (an order and its lines).
+				$first = ( empty( $proc->grouped ) && isset( $map[ $match ] ) ) ? self::duplicate_of( $rows, $map[ $match ], $i, $token ) : 0;
 				$check = $dry ? null : WPFactory_WC_PROCM_Report::load( $kind, $token );
 				if ( 2 === $i && $map ) {
 					// The matching a check or an import starts with is filled in for the next file with the same headers.

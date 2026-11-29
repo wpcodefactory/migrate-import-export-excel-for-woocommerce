@@ -34,6 +34,14 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		public $kind = '';
 
 		/**
+		 * Whether rows with the same match key value are one record (an order and its lines); the engine then does not
+		 * report them as the same record twice.
+		 *
+		 * @var bool
+		 */
+		public $grouped = false;
+
+		/**
 		 * Parsed values of the row being prepared (after adjust()).
 		 *
 		 * @var array
@@ -186,6 +194,21 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		 */
 		public function export_value( $object, $field ) {
 			return self::format( $this->current( $object, $field ) );
+		}
+
+		/**
+		 * The rows a record is exported as (one by default; an order has a row per line), each in column order.
+		 *
+		 * @param object $object Record.
+		 * @param array  $keys   Columns.
+		 * @return array
+		 */
+		public function export_rows( $object, $keys ) {
+			$line = array();
+			foreach ( $keys as $key ) {
+				$line[] = (string) $this->export_value( $object, $key );
+			}
+			return array( $line );
 		}
 
 		/**

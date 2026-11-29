@@ -4,7 +4,7 @@
  *
  * Writes every record of a data type with the same columns the import reads (headers are the field names the column
  * matching knows), so an exported file imports back unchanged: products of every type with their variations, image web
- * addresses, category paths, attributes. Download: admin-post.php?action=wpfactory_wc_procm_export&kind=products
+ * addresses, category paths, attributes; orders with a row per line. Download: admin-post.php?action=wpfactory_wc_procm_export&kind=products
  * &format=xlsx|csv (nonce and the import capability). Built in the request for now; the new export screen runs it in the
  * background (T15). The same files ship in the Pro plugin (qa/sync-engine.py).
  *
@@ -52,11 +52,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			}
 			$rows = array();
 			foreach ( $records as $record ) {
-				$line = array();
-				foreach ( $keys as $key ) {
-					$line[] = (string) $proc->export_value( $record, $key );
+				foreach ( $proc->export_rows( $record, $keys ) as $line ) {
+					$rows[] = array_map( 'strval', $line );
 				}
-				$rows[] = $line;
 			}
 			return array(
 				'keys'  => $keys,
