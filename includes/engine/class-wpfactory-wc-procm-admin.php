@@ -171,7 +171,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Admin' ) ) :
 					return (int) $c->publish + (int) $c->private + (int) $c->draft + (int) $c->pending;
 				case 'customers':
 					$c = count_users();
-					return (int) ( isset( $c['avail_roles']['customer'] ) ? $c['avail_roles']['customer'] : 0 );
+					$r = isset( $c['avail_roles'] ) ? $c['avail_roles'] : array();
+					// The same roles as the customer export: customers and subscribers.
+					return (int) ( isset( $r['customer'] ) ? $r['customer'] : 0 ) + (int) ( isset( $r['subscriber'] ) ? $r['subscriber'] : 0 );
 				case 'coupons':
 					$c = wp_count_posts( 'shop_coupon' );
 					return (int) $c->publish + (int) $c->draft + (int) $c->private;
