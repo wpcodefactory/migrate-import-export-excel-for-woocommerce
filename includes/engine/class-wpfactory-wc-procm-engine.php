@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Import engine.
+ * Store Migration for WooCommerce - Import engine.
  *
  * Runs one sheet row through the processor of its data type, with the mode and match key the import screen chose.
  * The same request runs from the screen (AJAX action wpfactory_wc_procm_row) and from a background job

@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Export with the import's columns.
+ * Store Migration for WooCommerce - Export with the import's columns.
  *
  * Writes every record of a data type with the same columns the import reads (headers are the field names the column
  * matching knows), so an exported file imports back unchanged: products of every type with their variations, image web

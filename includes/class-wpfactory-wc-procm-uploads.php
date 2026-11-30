@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Uploaded sheets.
+ * Store Migration for WooCommerce - Uploaded sheets.
  *
  * Uploaded sheets are kept in a private folder under uploads, one random name per upload, and removed after the
  * import (or by a daily clean-up when an import is left unfinished). The sheet is read once, when it is uploaded; every

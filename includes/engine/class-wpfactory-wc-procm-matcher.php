@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Column matching.
+ * Store Migration for WooCommerce - Column matching.
  *
  * Suggests a field for every column of an uploaded sheet, in this order:
  * 1. a template the merchant chose (Pro, filter wpfactory_wc_procm_match_template);

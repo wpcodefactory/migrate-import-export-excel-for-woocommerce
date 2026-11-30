@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - StoreMigrationWooCommerceInit Class
+ * Store Migration for WooCommerce - StoreMigrationWooCommerceInit Class
  *
  * @version 3.0.0
  *

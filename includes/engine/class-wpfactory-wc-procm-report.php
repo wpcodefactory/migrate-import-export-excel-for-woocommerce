@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Check report.
+ * Store Migration for WooCommerce - Check report.
  *
  * The check (dry run) of a sheet writes one line per row next to the sheet in the private folder
  * (<kind>-<token>.report): what the row would do, the changes, problems and notes. The report remembers the import

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Migrate Import Export WooCommerce Store with Excel
+ * Plugin Name: Store Migration for WooCommerce
  * Description: Migrate - import and/or export - your Products, Reviews, Customers, Orders to WooCommerce with Excel.
  * Version: 3.0.4
  * Author: WPFactory

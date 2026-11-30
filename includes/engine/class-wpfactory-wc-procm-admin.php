@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - The Store Migration screens.
+ * Store Migration for WooCommerce - The Store Migration screens.
  *
  * One page (WPFactory > Store Migration) with the screens of the approved mockup, drawn by assets/js/smx-admin.js on the
  * engine's AJAX actions: Start (the migration order with counts, recent jobs), Export (background files with filters),

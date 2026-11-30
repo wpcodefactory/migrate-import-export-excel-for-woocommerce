@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Products processor.
+ * Store Migration for WooCommerce - Products processor.
  *
  * Simple, variable, grouped and external products and variations through WC_Product, so WooCommerce's own rules apply
  * (shop price, sale dates, stock status, lookup table, variation prices). Existing products are found by SKU, ID or

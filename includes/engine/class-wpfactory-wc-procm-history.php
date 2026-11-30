@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Import history.
+ * Store Migration for WooCommerce - Import history.
  *
  * Every import the engine saves (not a check) gets an entry when it ends: a reference for support (SMX-...), the data
  * type, the file name, who ran it, when, the mode, the counts and its state. The result of each row is kept with it, and

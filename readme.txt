@@ -1,4 +1,4 @@
-=== Migrate Import Export WooCommerce Store with Excel ===
+=== Store Migration for WooCommerce: Import & Export Products, Orders & Customers with Excel ===
 Contributors: wpcodefactory, anbinder, karzin, omardabbas
 Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6

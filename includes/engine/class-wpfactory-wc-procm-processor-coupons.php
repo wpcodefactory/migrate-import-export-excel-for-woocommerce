@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Coupons processor.
+ * Store Migration for WooCommerce - Coupons processor.
  *
  * Coupons through WC_Coupon with every setting: amount (0 for free shipping), expiry, spend limits, usage limits,
  * products, categories, allowed emails, per-customer limit, sale items, free shipping. Existing coupons are found by

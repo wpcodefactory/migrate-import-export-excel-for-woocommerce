@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Orders processor.
+ * Store Migration for WooCommerce - Orders processor.
  *
  * Historical orders through WooCommerce order objects, so they are right with both order storages (HPOS and posts).
  * A sheet has one row per order, or one row per order line: rows with the same order number (or ID) are one order,

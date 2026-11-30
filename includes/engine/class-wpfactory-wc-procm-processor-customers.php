@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - Customers processor.
+ * Store Migration for WooCommerce - Customers processor.
  *
  * Customers through WC_Customer: account, billing and shipping fields (always offered). Existing customers are found by
  * email, ID or username. A password cell that holds a WordPress password hash (exported from another WordPress store) is

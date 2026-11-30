@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - AI on WPFactory AI credits.
+ * Store Migration for WooCommerce - AI on WPFactory AI credits.
  *
  * Four helpers, paid with WPFactory AI credits (free monthly allowance, no API key), free and Pro alike:
  * - match columns: the columns the rules could not match get a field, "ignore" or a value rule;

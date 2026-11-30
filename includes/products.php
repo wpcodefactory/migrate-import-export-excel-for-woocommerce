@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrate Import Export WooCommerce Store with Excel - StoreMigrationWooCommerce_Products Class
+ * Store Migration for WooCommerce - StoreMigrationWooCommerce_Products Class
  *
  * @author  WPFactory
  */

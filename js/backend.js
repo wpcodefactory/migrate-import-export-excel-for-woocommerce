@@ -1,5 +1,5 @@
 /**
- * Migrate Import Export WooCommerce Store with Excel - Backend JS
+ * Store Migration for WooCommerce - Backend JS
  *
  * @author  WPFactory
  */
