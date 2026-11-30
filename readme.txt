@@ -4,7 +4,7 @@ Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6
 Requires PHP: 8.1
 Tested up to: 7.1
-Stable tag: 3.0.4
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,7 +93,7 @@ After that, data is sent only when a user clicks an AI button. For product, coup
 
 == Changelog ==
 
-= Next release =
+= 4.0.0 - 30/11/2026 =
 * New - New screens: a start screen with the migration checklist, an import in four steps (file, columns, check, import), exports, history and settings. Works on phones.
 * New - Every file is checked before anything is saved; the problems are listed and written back into the sheet.
 * New - Imports run in the background and keep going after the tab is closed; pause, resume or stop them.
