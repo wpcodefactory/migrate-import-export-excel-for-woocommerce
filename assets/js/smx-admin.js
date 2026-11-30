@@ -342,6 +342,9 @@
 		function flatten( f ) {
 			var out = {};
 			Object.keys( f ).forEach( function ( k ) {
+				if ( false === f[ k ] || undefined === f[ k ] ) {
+					return; // An unticked box sends nothing, never the text "false".
+				}
 				out[ k ] = Array.isArray( f[ k ] ) ? f[ k ].join( ',' ) : ( true === f[ k ] ? '1' : f[ k ] );
 			} );
 			return out;

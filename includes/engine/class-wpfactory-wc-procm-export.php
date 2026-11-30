@@ -65,9 +65,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 		 * @return array
 		 */
 		public static function args( $kind, $raw ) {
-			$raw  = is_array( $raw ) ? wp_unslash( $raw ) : array();
-			$list = function ( $key ) use ( $raw ) {
-				return isset( $raw[ $key ] ) ? array_values( array_filter( array_map( 'sanitize_key', (array) $raw[ $key ] ) ) ) : array();
+			$raw   = is_array( $raw ) ? wp_unslash( $raw ) : array();
+			$split = function ( $key ) use ( $raw ) {
+				if ( ! isset( $raw[ $key ] ) ) {
+					return array();
+				}
+				// The export screen sends "a,b,c"; schedules and other callers send a list.
+				return is_array( $raw[ $key ] ) ? $raw[ $key ] : explode( ',', (string) $raw[ $key ] );
+			};
+			$list  = function ( $key ) use ( $split ) {
+				return array_values( array_filter( array_map( 'sanitize_key', $split( $key ) ) ) );
 			};
 			$date = function ( $key ) use ( $raw ) {
 				$v = isset( $raw[ $key ] ) ? sanitize_text_field( (string) $raw[ $key ] ) : '';
@@ -78,7 +85,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 					$out = array(
 						'status'   => $list( 'status' ),
 						'type'     => $list( 'type' ),
-						'category' => isset( $raw['category'] ) ? array_values( array_filter( array_map( 'absint', (array) $raw['category'] ) ) ) : array(),
+						'category' => array_values( array_filter( array_map( 'absint', $split( 'category' ) ) ) ),
 					);
 					break;
 				case 'orders':
@@ -91,7 +98,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 				case 'customers':
 					$out = array(
 						'roles'     => $list( 'roles' ),
-						'passwords' => ! empty( $raw['passwords'] ),
+						'passwords' => isset( $raw['passwords'] ) && filter_var( $raw['passwords'], FILTER_VALIDATE_BOOLEAN ), // "false" or "undefined" from a screen is no.
 					);
 					break;
 				default:
