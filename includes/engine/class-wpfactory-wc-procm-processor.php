@@ -64,12 +64,139 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		protected $notes = array();
 
 		/**
+		 * Fields, kept for an export (export_value() runs for every cell).
+		 *
+		 * @var array|null
+		 */
+		private $defs = null;
+
+		/**
 		 * Fields: key => array( label, type, [options], [match] ). Types: text, html, int, decimal, price, bool, date,
-		 * email, enum, list, terms, products, images, url, slug, title, country, password.
+		 * email, enum, list, terms, products, images, url, slug, title, country, password. Each data type returns them
+		 * through extend().
 		 *
 		 * @return array
 		 */
 		abstract public function fields();
+
+		/**
+		 * Fields after the wpfactory_wc_procm_fields filter, which adds columns (Pro: meta of known plugins, SEO, ACF,
+		 * languages). An added field may carry 'get' => callable( $object, $key ), 'set' => callable( $object, $value,
+		 * $key ), and 'after' => true to set it after the record is saved: callable( $id, $value, $key ).
+		 *
+		 * @param array $fields Fields.
+		 * @return array
+		 */
+		protected function extend( $fields ) {
+			/**
+			 * Fields of a data type (extra columns).
+			 *
+			 * @param array                        $fields Fields.
+			 * @param string                       $kind   Data type.
+			 * @param WPFactory_WC_PROCM_Processor $proc   Processor.
+			 */
+			return (array) apply_filters( 'wpfactory_wc_procm_fields', $fields, $this->kind, $this );
+		}
+
+		/**
+		 * Current value of a field, through its own reader when an added field has one.
+		 *
+		 * @param object $object Record.
+		 * @param string $field  Field key.
+		 * @param array  $def    Field definition.
+		 * @return mixed
+		 */
+		protected function read_field( $object, $field, $def ) {
+			return ( ! empty( $def['get'] ) && is_callable( $def['get'] ) ) ? call_user_func( $def['get'], $object, $field ) : $this->current( $object, $field );
+		}
+
+		/**
+		 * An option of the row being prepared or saved (token, dry, mode, match, row...), for extensions.
+		 *
+		 * @param string $key Option.
+		 * @return mixed
+		 */
+		public function option( $key ) {
+			return isset( $this->opts[ $key ] ) ? $this->opts[ $key ] : null;
+		}
+
+		/**
+		 * Reads a row without deciding anything: parsed values (after adjust()), problems by field, and the match key.
+		 *
+		 * @param array $row  Row.
+		 * @param array $map  Field key => column letter.
+		 * @param array $opts mode, match.
+		 * @return array array( values, errors, match )
+		 */
+		public function read_row( array $row, array $map, array $opts ) {
+			$fields     = $this->fields();
+			$keys       = $this->match_keys();
+			$mode       = isset( $opts['mode'] ) ? $opts['mode'] : 'upsert';
+			$match      = isset( $opts['match'] ) && isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
+			$values     = array();
+			$errors     = array();
+			$this->opts = $opts;
+			$cells      = has_filter( 'wpfactory_wc_procm_cell' );
+			foreach ( $map as $field => $col ) {
+				if ( ! isset( $fields[ $field ] ) || '' === (string) $col ) {
+					continue;
+				}
+				$raw = isset( $row[ $col ] ) ? $row[ $col ] : null;
+				$raw = is_string( $raw ) ? trim( $raw ) : $raw;
+				if ( $cells && null !== $raw && '' !== $raw ) {
+					/**
+					 * A cell before it is read (value matches the merchant accepted, such as another platform's statuses).
+					 *
+					 * @param mixed  $raw   Cell.
+					 * @param string $field Field.
+					 * @param string $kind  Data type.
+					 */
+					$raw = apply_filters( 'wpfactory_wc_procm_cell', $raw, $field, $this->kind );
+				}
+				if ( null === $raw || '' === $raw ) {
+					if ( 'overwrite' === $mode && ! isset( $keys[ $field ] ) ) {
+						$values[ $field ] = null; // Clears the field on an existing record.
+					}
+					continue;
+				}
+				$parsed = $this->parse( $field, $raw, $fields[ $field ] );
+				if ( is_wp_error( $parsed ) ) {
+					$errors[ $field ] = $fields[ $field ]['label'] . ': ' . $parsed->get_error_message();
+				} else {
+					$values[ $field ] = $parsed;
+				}
+			}
+			if ( ! $errors ) {
+				$adjusted = $this->adjust( $values );
+				if ( is_wp_error( $adjusted ) ) {
+					$errors['row'] = $adjusted->get_error_message();
+				} else {
+					$values = $adjusted;
+				}
+			}
+			return array( $values, $errors, $match );
+		}
+
+		/**
+		 * The existing record a row's values point to: id, 0, or a WP_Error (for extensions).
+		 *
+		 * @param string $match  Match key.
+		 * @param array  $values Parsed values.
+		 * @return int|WP_Error
+		 */
+		public function locate( $match, $values ) {
+			return $this->find( $match, $values );
+		}
+
+		/**
+		 * Name of a record for messages (for extensions).
+		 *
+		 * @param object $object Record.
+		 * @return string
+		 */
+		public function name_of( $object ) {
+			return (string) $this->label( $object );
+		}
 
 		/**
 		 * Keys an existing record can be found by: field key => label. The first one is the default.
@@ -166,23 +293,77 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		}
 
 		/**
-		 * Records to export, in order (empty when this data type has no export yet).
+		 * IDs of the records to export, in order (empty when this data type has no export). Also sets the export
+		 * options of $args (export_options()).
+		 *
+		 * @param array $args Filters.
+		 * @return int[]
+		 */
+		public function record_ids( $args = array() ) {
+			$this->export_options( $args );
+			return array();
+		}
+
+		/**
+		 * Export options that change columns or values (customers: password hashes).
+		 *
+		 * @param array $args Filters and options.
+		 */
+		public function export_options( $args ) {
+		}
+
+		/**
+		 * A record to export, or null.
+		 *
+		 * @param int $id Id.
+		 */
+		public function record( $id ) {
+			return $this->load( (int) $id );
+		}
+
+		/**
+		 * Records to export, in order.
 		 *
 		 * @param array $args Filters.
 		 * @return array
 		 */
 		public function records( $args = array() ) {
+			$out = array();
+			foreach ( $this->record_ids( $args ) as $id ) {
+				$r = $this->record( $id );
+				if ( $r ) {
+					$out[] = $r;
+				}
+			}
+			return $out;
+		}
+
+		/**
+		 * Fields the export never writes.
+		 *
+		 * @return array
+		 */
+		public function export_skip() {
+			return array();
+		}
+
+		/**
+		 * Groups of export columns left out when no exported record uses them (attribute groups, fees...).
+		 *
+		 * @return array List of field lists.
+		 */
+		public function export_optional() {
 			return array();
 		}
 
 		/**
 		 * Fields written by the export, in column order (every field the import reads back).
 		 *
-		 * @param array $records Records being exported.
+		 * @param array $records Unused (kept for callers of earlier versions).
 		 * @return array
 		 */
 		public function export_fields( $records = array() ) {
-			return array_keys( $this->fields() );
+			return array_values( array_diff( array_keys( $this->fields() ), $this->export_skip() ) );
 		}
 
 		/**
@@ -193,7 +374,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		 * @return string
 		 */
 		public function export_value( $object, $field ) {
-			return self::format( $this->current( $object, $field ) );
+			if ( null === $this->defs ) {
+				$this->defs = $this->fields();
+			}
+			return self::format( $this->read_field( $object, $field, isset( $this->defs[ $field ] ) ? $this->defs[ $field ] : array() ) );
 		}
 
 		/**
@@ -261,40 +445,31 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		 * @return array { action: create|update|skip|fail, id, label, values, changes, errors, message }
 		 */
 		public function prepare( array $row, array $map, array $opts ) {
-			$fields = $this->fields();
-			$keys   = $this->match_keys();
-			$mode   = isset( $opts['mode'] ) && in_array( $opts['mode'], self::MODES, true ) ? $opts['mode'] : 'upsert';
-			$match  = isset( $opts['match'] ) && isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
-			$values     = array();
-			$errors     = array();
-			$this->opts = $opts;
-			foreach ( $map as $field => $col ) {
-				if ( ! isset( $fields[ $field ] ) || '' === (string) $col ) {
-					continue;
-				}
-				$raw = isset( $row[ $col ] ) ? $row[ $col ] : null;
-				$raw = is_string( $raw ) ? trim( $raw ) : $raw;
-				if ( null === $raw || '' === $raw ) {
-					if ( 'overwrite' === $mode && ! isset( $keys[ $field ] ) ) {
-						$values[ $field ] = null; // Clears the field on an existing record.
-					}
-					continue;
-				}
-				$parsed = $this->parse( $field, $raw, $fields[ $field ] );
-				if ( is_wp_error( $parsed ) ) {
-					$errors[ $field ] = $fields[ $field ]['label'] . ': ' . $parsed->get_error_message();
-				} else {
-					$values[ $field ] = $parsed;
-				}
+			/**
+			 * Modes an import may use (Pro adds delete).
+			 *
+			 * @param array                        $modes Modes.
+			 * @param WPFactory_WC_PROCM_Processor $proc  Processor.
+			 */
+			$modes        = (array) apply_filters( 'wpfactory_wc_procm_modes', self::MODES, $this );
+			$opts['mode'] = isset( $opts['mode'] ) && in_array( $opts['mode'], $modes, true ) ? $opts['mode'] : 'upsert';
+			/**
+			 * A plan made by an extension instead of the processor (Pro: delete mode); null lets the processor decide.
+			 *
+			 * @param array|null                   $plan Plan.
+			 * @param WPFactory_WC_PROCM_Processor $proc Processor.
+			 * @param array                        $row  Row.
+			 * @param array                        $map  Mapping.
+			 * @param array                        $opts Options.
+			 */
+			$short = apply_filters( 'wpfactory_wc_procm_plan', null, $this, $row, $map, $opts );
+			if ( is_array( $short ) ) {
+				return $short;
 			}
-			if ( ! $errors ) {
-				$adjusted = $this->adjust( $values );
-				if ( is_wp_error( $adjusted ) ) {
-					$errors['row'] = $adjusted->get_error_message();
-				} else {
-					$values = $adjusted;
-				}
-			}
+			$fields                       = $this->fields();
+			$keys                         = $this->match_keys();
+			$mode                         = $opts['mode'];
+			list( $values, $errors, $match ) = $this->read_row( $row, $map, $opts );
 			$this->values = $values;
 			$plan         = array(
 				'action'  => 'skip',
@@ -331,7 +506,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 					if ( isset( $keys[ $field ] ) && $field === $match ) {
 						continue; // The key found the record; it is not a change.
 					}
-					$old = $object ? $this->current( $object, $field ) : null;
+					$old = $object ? $this->read_field( $object, $field, $fields[ $field ] ) : null;
 					if ( ! $this->same( $old, $value, $fields[ $field ] ) ) {
 						$plan['changes'][ $field ] = array( $old, $value );
 					}
@@ -387,6 +562,17 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		 * @return array { result: created|updated|skipped|failed, id, label, message, changes }
 		 */
 		public function apply( array $plan ) {
+			/**
+			 * A row saved by an extension instead of the processor (Pro: delete mode); null lets the processor save it.
+			 *
+			 * @param array|null                   $out  Result.
+			 * @param WPFactory_WC_PROCM_Processor $proc Processor.
+			 * @param array                        $plan Plan.
+			 */
+			$short = apply_filters( 'wpfactory_wc_procm_apply', null, $this, $plan );
+			if ( is_array( $short ) ) {
+				return $short;
+			}
 			$out = array(
 				'result'  => 'skipped',
 				'id'      => $plan['id'],
@@ -409,12 +595,36 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				$out['message'] = __( 'The record could not be opened.', 'store-migration-products-orders-import-export-with-excel' );
 				return $out;
 			}
+			/**
+			 * Before a record is written (Pro: backup for undo). The object is as it is in the store.
+			 *
+			 * @param WPFactory_WC_PROCM_Processor $proc   Processor.
+			 * @param array                        $plan   Plan.
+			 * @param object                       $object Record (new and empty when it is added).
+			 */
+			do_action( 'wpfactory_wc_procm_before_write', $this, $plan, $object );
 			try {
 				$values = 'create' === $plan['action'] ? $plan['values'] : array_intersect_key( $plan['values'], $plan['changes'] );
+				$defs   = $this->fields();
+				$after  = array();
 				foreach ( $values as $field => $value ) {
+					$def = isset( $defs[ $field ] ) ? $defs[ $field ] : array();
+					if ( ! empty( $def['set'] ) && is_callable( $def['set'] ) ) {
+						if ( ! empty( $def['after'] ) ) {
+							$after[ $field ] = $value;
+						} else {
+							call_user_func( $def['set'], $object, $value, $field );
+						}
+						continue;
+					}
 					$this->assign( $object, $field, $value );
 				}
 				$id = $this->save( $object, $values );
+				if ( ! is_wp_error( $id ) ) {
+					foreach ( $after as $field => $value ) {
+						call_user_func( $defs[ $field ]['set'], (int) $id, $value, $field );
+					}
+				}
 			} catch ( \Throwable $e ) {
 				$id = new WP_Error( 'smx_save', $e->getMessage() );
 			}
@@ -431,6 +641,14 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 				$out['warnings'] = array_merge( $out['warnings'], $this->notes );
 				$out['message']  = trim( $out['message'] . ' ' . implode( '; ', $this->notes ) );
 			}
+			/**
+			 * After a record was written.
+			 *
+			 * @param WPFactory_WC_PROCM_Processor $proc Processor.
+			 * @param array                        $plan Plan.
+			 * @param array                        $out  Result.
+			 */
+			do_action( 'wpfactory_wc_procm_after_write', $this, $plan, $out );
 			return $out;
 		}
 

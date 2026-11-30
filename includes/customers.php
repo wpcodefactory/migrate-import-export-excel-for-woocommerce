@@ -278,13 +278,13 @@ class StoreMigrationWooCommerce_Customers {
 		</h2>
 		<p>
 			<?php esc_html_e( 'Download the sample excel file, save it and add your Customers. Upload it using the form below.', 'store-migration-products-orders-import-export-with-excel' ); ?>
-			<a href='<?php echo plugins_url( '../example_excel/import-customers.xlsx', __FILE__ ); ?>'>
+			<a href='<?php echo esc_url( plugins_url( '../example_excel/import-customers.xlsx', __FILE__ ) ); ?>'>
 				<?php esc_html_e( 'Customers Excel Sample', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</a>
 		</p>
 
 		<div>
-			<form method="post" id='user_import' enctype="multipart/form-data" action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=customers' ); ?>">
+			<form method="post" id='user_import' enctype="multipart/form-data" action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=customers' ) ); ?>">
 
 				<table class="form-table">
 						<tr valign="top">
@@ -357,25 +357,16 @@ class StoreMigrationWooCommerce_Customers {
 					<div class='ajaxResponse'></div>
 
 					<div class='woo-form-wrapper'>
-						<form method='POST' id ='user_process' action= "<?php print admin_url( 'admin.php?page=store-migration-woocommerce&tab=customers' ); ?>">
+						<form method='POST' id ='user_process' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=customers' ) ); ?>">
 
 							<p>
 								<?php esc_html_e( 'DATA MAPPING: Drag and drop excel columns on the right to customer properties on the left.', 'store-migration-products-orders-import-export-with-excel' ); ?>
 							</p>
-							<p class='proVersion'>
-								<i ><b > <?php esc_html_e( 'Auto Match Columns - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?> <input type='checkbox' disabled  /> </b></i>
-							</p>
 
 							<div class='columns3 border'>
 
-								<p class='proVersion'>
-									<input type='checkbox'  disabled readonly  /> <b> <?php esc_html_e( 'Send Email to newly created Users - PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?> </b>
-								</p>
-								<p class='proVersion'>
-									<input type='checkbox' disabled readonly /> <b> <?php esc_html_e( 'Update Existing Users - PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?> </b>
-								</p>
 								<h2>
-									<?php _e( 'EXCEL COLUMNS', 'store-migration-products-orders-import-export-with-excel' ); ?>
+									<?php esc_html_e( 'EXCEL COLUMNS', 'store-migration-products-orders-import-export-with-excel' ); ?>
 								</h2>
 
 								<p>
@@ -424,7 +415,7 @@ class StoreMigrationWooCommerce_Customers {
 									foreach ( $this->customers_meta_keys() as $meta ) {
 										if ( ! in_array( $meta, $dontUse ) ) {
 											echo '<p>
-												<b>' . strtoupper( str_replace( '_', ' ', esc_html( $meta ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
+												<b>' . esc_html( strtoupper( str_replace( '_', ' ', esc_html( $meta ) ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
 										</p>";
 										}
 									}
@@ -439,7 +430,7 @@ class StoreMigrationWooCommerce_Customers {
 					<?php
 
 				} else {
-					'<h3>' . _e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
+					esc_html_e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' );
 				}
 			}
 		}
@@ -514,10 +505,10 @@ class StoreMigrationWooCommerce_Customers {
 
 				}
 
-				print "<p class='success'>" . $username . esc_html__( ' created', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
+				print "<p class='success'>" . esc_attr( $username ) . esc_html__( ' created', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 
 			} else {
-				print "<p class='warning'>" . esc_html__( 'User with ', 'store-migration-products-orders-import-export-with-excel' ) . $email . esc_html__( ' already exists. ', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
+				print "<p class='warning'>" . esc_html__( 'User with ', 'store-migration-products-orders-import-export-with-excel' ) . esc_attr( $email ) . esc_html__( ' already exists. ', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 
 			}
 
@@ -573,7 +564,7 @@ class StoreMigrationWooCommerce_Customers {
 					<?php esc_html_e( 'Filter & Fields to Show', 'store-migration-products-orders-import-export-with-excel' ); ?>
 				</p>
 
-				<form name='exportUsersForm' id='exportUsersForm' method='post' action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportCustomers' ); ?>" >
+				<form name='exportUsersForm' id='exportUsersForm' method='post' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportCustomers' ) ); ?>" >
 					<table class='wp-list-table widefat fixed table table-bordered'>
 
 					<tr>
@@ -629,7 +620,7 @@ class StoreMigrationWooCommerce_Customers {
 							print '<tr>';
 							$checked = 'checked';
 							foreach ( $cols as $col ) {
-								print "<td style='float:left'><input type='checkbox' class='fieldsToShow'  name='toShow" . $col . "' value='1'/><label for='" . $col . "'>" . $col . '</label></td>';
+								print "<td style='float:left'><input type='checkbox' class='fieldsToShow'  name='toShow" . esc_attr( $col ) . "' value='1'/><label for='" . esc_attr( $col ) . "'>" . esc_attr( $col ) . '</label></td>';
 								// array_push($cols,$col );
 							}
 							if ( ! empty( $this->customers_meta_keys() ) ) {
@@ -639,8 +630,8 @@ class StoreMigrationWooCommerce_Customers {
 									if ( ! in_array( $meta, $dontUse ) ) {
 
 											echo "<td style='float:left'>
-												<input type='checkbox' class='fieldsToShow'  name='toShow" . $meta . "' value='1'/>
-												<label for='" . $meta . "'>" . $meta . '</label>
+												<input type='checkbox' class='fieldsToShow'  name='toShow" . esc_attr( $meta ) . "' value='1'/>
+												<label for='" . esc_attr( $meta ) . "'>" . esc_attr( $meta ) . '</label>
 												</td>';
 									}
 								}
@@ -666,7 +657,7 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function exportUsers() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && $_REQUEST['columnsToShow'] ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -682,8 +673,8 @@ class StoreMigrationWooCommerce_Customers {
 					'role'       => 'customer',
 					'date_query' => array(
 						array(
-							'after'     => date( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => date( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
@@ -778,7 +769,7 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function exportUsers_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -794,8 +785,8 @@ class StoreMigrationWooCommerce_Customers {
 					'role'       => 'customer',
 					'date_query' => array(
 						array(
-							'after'     => date( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => date( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),

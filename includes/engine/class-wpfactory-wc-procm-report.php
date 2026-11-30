@@ -125,6 +125,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Report' ) ) :
 			foreach ( $report['rows'] as $r ) {
 				if ( isset( $sum[ $r['result'] ] ) ) {
 					++$sum[ $r['result'] ];
+				} elseif ( 'deleted' === $r['result'] ) {
+					$sum['deleted'] = ( isset( $sum['deleted'] ) ? $sum['deleted'] : 0 ) + 1; // Pro: delete by sheet.
 				}
 				if ( ! empty( $r['warnings'] ) ) {
 					++$sum['warnings'];
@@ -158,6 +160,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Report' ) ) :
 			switch ( $r['result'] ) {
 				case 'created':
 					return __( 'Will be added.', 'store-migration-products-orders-import-export-with-excel' ) . $notes;
+				case 'deleted':
+					return trim( __( 'Will be deleted.', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . $r['message'] ) . $notes;
 				case 'updated':
 					$parts = array();
 					foreach ( (array) $r['changes'] as $field => $pair ) {

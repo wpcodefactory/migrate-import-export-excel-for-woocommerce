@@ -1,172 +1,143 @@
-# Copyright (C) 2025 WPFactory
-# This file is distributed under the GPLv2 or later.
+# Copyright (C) 2026 WPFactory
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Migrate Import Export WooCommerce Store with Excel 3.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/store-migration-products-orders-import-export-with-excel\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"Project-Id-Version: Migrate Import Export WooCommerce Store with Excel\n"
+"Report-Msgid-Bugs-To: https://wpfactory.com/\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-10-13T17:19:47+00:00\n"
+"POT-Creation-Date: 2026-11-30T08:36:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: store-migration-products-orders-import-export-with-excel\n"
-
-#. Plugin Name of the plugin
-#: store-migration-excel.php
-msgid "Migrate Import Export WooCommerce Store with Excel"
-msgstr ""
-
-#. Description of the plugin
-#: store-migration-excel.php
-msgid "Migrate - import and/or export - your Products, Reviews, Customers, Orders to WooCommerce with Excel."
-msgstr ""
-
-#. Author of the plugin
-#: store-migration-excel.php
-msgid "WPFactory"
-msgstr ""
-
-#. Author URI of the plugin
-#: store-migration-excel.php
-msgid "https://wpfactory.com"
-msgstr ""
 
 #: class-main.php:47
 msgid "Store Migration Products Orders Import Export with Excel for WooCommerce"
 msgstr ""
 
-#: class-main.php:90
+#: class-main.php:82
 msgid "Migration Process Sequence"
 msgstr ""
 
-#: class-main.php:93
+#: class-main.php:85
 msgid "Prerequisite for creating an order is products import."
 msgstr ""
 
-#: class-main.php:94
+#: class-main.php:86
 msgid "Example:"
 msgstr ""
 
-#: class-main.php:96
+#: class-main.php:88
 msgid "Import Products"
 msgstr ""
 
-#: class-main.php:97
-msgid "Import Product Reviews - pro version"
-msgstr ""
-
-#: class-main.php:98
+#: class-main.php:89
 msgid "Import Coupons - optional"
 msgstr ""
 
-#: class-main.php:99
+#: class-main.php:90
 msgid "Import Customers  - optional"
 msgstr ""
 
-#: class-main.php:100
+#: class-main.php:91
 msgid "Import Orders - assign to already created customer or guest"
 msgstr ""
 
-#: class-main.php:105
+#: class-main.php:96
 msgid "Should customers be added before orders?"
 msgstr ""
 
-#: class-main.php:107
+#: class-main.php:98
 msgid "This is optional. You either:"
 msgstr ""
 
-#: class-main.php:109
+#: class-main.php:100
 msgid "Import Customers  first, then the order"
 msgstr ""
 
-#: class-main.php:110
-msgid "PRO VERSION - Import directly the Orders and either create new customer while creating the Order or just check as guest"
-msgstr ""
-
-#: class-main.php:114
+#: class-main.php:104
 msgid "Am I required to first import products?"
 msgstr ""
 
-#: class-main.php:116
+#: class-main.php:106
 msgid "You need to import products before trying to add any orders - during order import, product will not be created if not exist"
 msgstr ""
 
-#: class-main.php:119
+#: class-main.php:109
 msgid "How is Tax calculated in Orders?"
 msgstr ""
 
-#: class-main.php:121
+#: class-main.php:111
 msgid "You can create the tax class, the edit existing products defining the Tax Class and Status, or while importing products from the excel file, define tax status and class for each imported product"
 msgstr ""
 
-#: class-main.php:122
+#: class-main.php:112
 msgid "Then, while importing Order tax will be calculated automatically"
 msgstr ""
 
-#: class-main.php:125
+#: class-main.php:115
 msgid "How is Shipping added in Orders?"
 msgstr ""
 
-#: class-main.php:127
+#: class-main.php:117
 msgid "You will add a shipping method "
 msgstr ""
 
-#: class-main.php:128
+#: class-main.php:118
 msgid "Moreover you will define in the excel file the total shipping cost"
 msgstr ""
 
-#: class-main.php:132
-msgid "How to add Product Reviews?"
+#: includes/class-wpfactory-wc-procm-jobs.php:302
+msgid "This row stopped the import on the server and was skipped."
 msgstr ""
 
-#: class-main.php:134
-#: class-main.php:140
-#: class-main.php:146
-#: class-main.php:151
-msgid "This feature is available in the "
+#: includes/class-wpfactory-wc-procm-jobs.php:406
+#: includes/class-wpfactory-wc-procm-jobs.php:489
+#: includes/engine/class-wpfactory-wc-procm-engine.php:197
+#: includes/engine/class-wpfactory-wc-procm-engine.php:322
+#: includes/engine/class-wpfactory-wc-procm-history.php:279
+#: includes/engine/class-wpfactory-wc-procm-report.php:259
+msgid "Sorry, you are not allowed to import."
 msgstr ""
 
-#: class-main.php:134
-#: class-main.php:140
-#: class-main.php:146
-#: class-main.php:151
-#: includes/products.php:54
-#: includes/products.php:602
-#: includes/products.php:614
-#: includes/products.php:617
-#: includes/products.php:620
-#: includes/products.php:725
-#: includes/products.php:731
-#: includes/products.php:735
-#: includes/products.php:741
-msgid "PRO Version"
+#: includes/class-wpfactory-wc-procm-jobs.php:428
+msgid "This kind of import cannot run in the background."
 msgstr ""
 
-#: class-main.php:138
-msgid "How to import Variable Products?"
+#: includes/class-wpfactory-wc-procm-jobs.php:435
+#: includes/engine/class-wpfactory-wc-procm-engine.php:216
+#: includes/engine/class-wpfactory-wc-procm-engine.php:327
+#: includes/engine/class-wpfactory-wc-procm-matcher.php:351
+msgid "This kind of import is not available."
 msgstr ""
 
-#: class-main.php:144
-msgid "How to import Orders with Variable Products?"
+#: includes/class-wpfactory-wc-procm-jobs.php:494
+msgid "This import was not found."
 msgstr ""
 
-#: class-main.php:149
-msgid "How to import WooCommerce Subscriptions ?"
+#: includes/class-wpfactory-wc-procm-uploads.php:273
+msgid "The uploaded file for this import is no longer on the server. Upload it again to continue."
+msgstr ""
+
+#: includes/class-wpfactory-wc-procm-uploads.php:280
+msgid "We could not read this file. Use .xlsx, .xls, .ods or .csv (comma or semicolon), with the column names in the first row."
 msgstr ""
 
 #: includes/class-wpfactory-wc-procm.php:147
+#: assets/js/smx-admin.js:177
+#: assets/js/smx-admin.js:1050
 msgid "Settings"
 msgstr ""
 
-#: includes/class-wpfactory-wc-procm.php:156
+#: includes/class-wpfactory-wc-procm.php:155
 msgid "Go Pro"
 msgstr ""
 
+#: includes/class-wpfactory-wc-procm.php:196
 #: includes/class-wpfactory-wc-procm.php:197
-#: includes/class-wpfactory-wc-procm.php:198
+#: includes/engine/class-wpfactory-wc-procm-admin.php:220
+#: includes/engine/class-wpfactory-wc-procm-ai.php:63
 msgid "Store Migration"
 msgstr ""
 
@@ -183,156 +154,153 @@ msgid "Coupons Excel Sample"
 msgstr ""
 
 #: includes/coupons.php:53
-#: includes/coupons.php:121
+#: includes/coupons.php:130
 #: includes/customers.php:301
 #: includes/orders.php:319
-#: includes/orders.php:403
-#: includes/products.php:653
-#: includes/products.php:763
+#: includes/orders.php:409
+#: includes/products.php:587
+#: includes/products.php:683
 msgid "Upload"
 msgstr ""
 
-#: includes/coupons.php:96
+#: includes/coupons.php:107
 msgid "DATA MAPPING: Drag and drop excel columns on the right to reviews properties on the left."
 msgstr ""
 
-#: includes/coupons.php:99
-#: includes/customers.php:355
-#: includes/orders.php:365
-#: includes/products.php:700
-msgid "Auto Match Columns - PRO"
-msgstr ""
-
-#: includes/coupons.php:105
-#: includes/customers.php:367
-#: includes/orders.php:387
-#: includes/products.php:747
+#: includes/coupons.php:113
+#: includes/customers.php:369
+#: includes/orders.php:392
+#: includes/products.php:666
 msgid "EXCEL COLUMNS"
 msgstr ""
 
-#: includes/coupons.php:129
+#: includes/coupons.php:138
 msgid "COUPONS FIELDS"
 msgstr ""
 
-#: includes/coupons.php:172
-#: includes/customers.php:431
-#: includes/orders.php:445
-#: includes/products.php:852
+#: includes/coupons.php:180
+#: includes/customers.php:433
+#: includes/orders.php:448
+#: includes/products.php:758
 msgid "Invalid File:Please Upload Excel File"
 msgstr ""
 
-#: includes/coupons.php:270
-#: includes/customers.php:529
-#: includes/orders.php:708
-#: includes/products.php:1330
+#: includes/coupons.php:291
+#: includes/customers.php:542
+#: includes/orders.php:728
+#: includes/products.php:1301
 msgid "- JOB DONE!"
 msgstr ""
 
-#: includes/coupons.php:270
+#: includes/coupons.php:291
 msgid "View Coupons"
 msgstr ""
 
-#: includes/coupons.php:276
-#: includes/customers.php:535
-#: includes/orders.php:714
-#: includes/products.php:1336
+#: includes/coupons.php:297
+#: includes/customers.php:548
+#: includes/orders.php:734
+#: includes/products.php:1307
 msgid "Please dont close this page... Loading..."
 msgstr ""
 
-#: includes/coupons.php:289
-#: includes/customers.php:548
-#: includes/orders.php:728
-#: includes/products.php:97
+#: includes/coupons.php:313
+#: includes/customers.php:564
+#: includes/orders.php:751
+#: includes/products.php:98
 msgid "Filter & Fields to Show"
 msgstr ""
 
-#: includes/coupons.php:297
-#: includes/orders.php:736
+#: includes/coupons.php:321
+#: includes/orders.php:759
 #: includes/products.php:114
 msgid "Keywords"
 msgstr ""
 
-#: includes/coupons.php:300
-#: includes/orders.php:739
+#: includes/coupons.php:324
+#: includes/orders.php:762
 #: includes/products.php:117
 msgid "Search term"
 msgstr ""
 
-#: includes/coupons.php:306
-#: includes/customers.php:571
-#: includes/orders.php:776
-#: includes/products.php:174
+#: includes/coupons.php:330
+#: includes/customers.php:587
+#: includes/orders.php:799
+#: includes/products.php:134
 msgid "Limit Results"
 msgstr ""
 
-#: includes/coupons.php:309
-#: includes/customers.php:574
-#: includes/orders.php:779
-#: includes/products.php:177
+#: includes/coupons.php:333
+#: includes/customers.php:590
+#: includes/orders.php:802
+#: includes/products.php:137
 msgid "Number to display.."
 msgstr ""
 
-#: includes/coupons.php:313
-#: includes/customers.php:563
-#: includes/orders.php:767
+#: includes/coupons.php:337
+#: includes/customers.php:579
+#: includes/orders.php:790
 msgid "To Creation Date"
 msgstr ""
 
-#: includes/coupons.php:316
-#: includes/customers.php:560
-#: includes/customers.php:566
+#: includes/coupons.php:340
+#: includes/customers.php:576
+#: includes/customers.php:582
 msgid "registration date"
 msgstr ""
 
-#: includes/coupons.php:319
-#: includes/customers.php:577
-#: includes/orders.php:782
-#: includes/products.php:179
+#: includes/coupons.php:343
+#: includes/customers.php:593
+#: includes/orders.php:805
+#: includes/products.php:139
 msgid "Start from.."
 msgstr ""
 
-#: includes/coupons.php:330
-#: includes/customers.php:588
-#: includes/orders.php:793
-#: includes/products.php:228
+#: includes/coupons.php:354
+#: includes/customers.php:604
+#: includes/orders.php:816
+#: includes/products.php:183
 msgid "FIELDS TO SHOW"
 msgstr ""
 
-#: includes/coupons.php:335
-#: includes/customers.php:593
-#: includes/orders.php:798
-#: includes/products.php:198
-#: includes/products.php:233
+#: includes/coupons.php:359
+#: includes/customers.php:609
+#: includes/orders.php:821
+#: includes/products.php:158
+#: includes/products.php:188
 msgid "Check All"
 msgstr ""
 
-#: includes/coupons.php:359
-#: includes/customers.php:632
-#: includes/orders.php:827
-#: includes/products.php:269
+#: includes/coupons.php:383
+#: includes/customers.php:648
+#: includes/orders.php:850
+#: includes/products.php:215
 msgid "Search"
 msgstr ""
 
-#: includes/coupons.php:422
-#: includes/customers.php:684
-#: includes/orders.php:887
-#: includes/products.php:347
+#: includes/coupons.php:446
+#: includes/customers.php:700
+#: includes/orders.php:910
+#: includes/products.php:293
 msgid "Wait... Download is loading..."
 msgstr ""
 
-#: includes/coupons.php:448
-#: includes/customers.php:710
-#: includes/orders.php:380
-#: includes/products.php:375
-#: includes/products.php:709
+#: includes/coupons.php:472
+#: includes/customers.php:726
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:52
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:93
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:102
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:222
+#: includes/orders.php:385
+#: includes/products.php:321
+#: includes/products.php:651
 msgid "ID"
 msgstr ""
 
-#: includes/coupons.php:471
+#: includes/coupons.php:495
 msgid "No Users found."
 msgstr ""
 
-#: includes/coupons.php:570
+#: includes/coupons.php:594
 msgid "No Coupons Found"
 msgstr ""
 
@@ -348,65 +316,1156 @@ msgstr ""
 msgid "Customers Excel Sample"
 msgstr ""
 
-#: includes/customers.php:352
+#: includes/customers.php:363
 msgid "DATA MAPPING: Drag and drop excel columns on the right to customer properties on the left."
 msgstr ""
 
-#: includes/customers.php:361
-msgid "Send Email to newly created Users - PRO Version"
-msgstr ""
-
-#: includes/customers.php:364
-msgid "Update Existing Users - PRO Version"
-msgstr ""
-
-#: includes/customers.php:394
+#: includes/customers.php:397
 msgid "CUSTOMER FIELDS"
 msgstr ""
 
-#: includes/customers.php:398
+#: includes/customers.php:401
 msgid "EMAIL "
 msgstr ""
 
-#: includes/customers.php:401
+#: includes/customers.php:404
 msgid "USERNAME "
 msgstr ""
 
-#: includes/customers.php:405
+#: includes/customers.php:408
 msgid "PASSWORD "
 msgstr ""
 
-#: includes/customers.php:408
+#: includes/customers.php:411
 msgid "URL - WEBSITE "
 msgstr ""
 
-#: includes/customers.php:495
+#: includes/customers.php:508
 msgid " created"
 msgstr ""
 
-#: includes/customers.php:498
+#: includes/customers.php:511
 msgid "User with "
 msgstr ""
 
-#: includes/customers.php:498
+#: includes/customers.php:511
 msgid " already exists. "
 msgstr ""
 
-#: includes/customers.php:529
+#: includes/customers.php:542
 msgid "View Customers"
 msgstr ""
 
-#: includes/customers.php:557
-#: includes/orders.php:761
+#: includes/customers.php:573
+#: includes/orders.php:784
 msgid "From Creation Date"
 msgstr ""
 
-#: includes/customers.php:747
+#: includes/customers.php:763
 msgid "No Customers found."
 msgstr ""
 
-#: includes/customers.php:830
+#: includes/customers.php:846
 msgid "No Customers Found"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:125
+msgid "Loading Store Migration..."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:126
+msgid "Store Migration needs JavaScript in your browser."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:137
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:50
+msgid "Products"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:138
+msgid "Customers"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:139
+msgid "Coupons"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:140
+msgid "Orders"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:141
+msgid "Reviews"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:142
+msgid "Subscriptions"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:143
+msgid "Categories and tags"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:224
+msgid "Add only"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:225
+msgid "Update existing"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:226
+msgid "Add and update"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:227
+msgid "Overwrite every field"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-admin.php:278
+msgid "Only administrators can change these settings."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:95
+msgid "AI is not available on this site."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:114
+msgid "The AI did not give a usable answer. Nothing was charged; try again."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:259
+msgid "Connect this site to WPFactory AI first (free monthly credits, no API key)."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:348
+msgid "Every column is matched already."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:501
+#: assets/js/smx-admin.js:799
+msgid "Every value matches your store."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:673
+msgid "Check the file first."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:704
+msgid "The check found no problem."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:831
+msgid "Choose products to write for."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-ai.php:996
+msgid "This text can no longer be undone."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-engine.php:148
+msgid "Check the file first: nothing is saved until the check has gone through every row."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-engine.php:151
+msgid "The import settings changed after the check. Check the file again."
+msgstr ""
+
+#. translators: %d: number of rows
+#: includes/engine/class-wpfactory-wc-procm-engine.php:156
+msgid "%d row has a problem. Fix it in your file and upload it again, or skip it."
+msgid_plural "%d rows have a problem. Fix them in your file and upload it again, or skip them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: column name, for example SKU, 2: row number
+#: includes/engine/class-wpfactory-wc-procm-engine.php:257
+msgid "Same %1$s as row %2$d; only one of them can be imported. Remove or change one."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-engine.php:260
+msgid "Skipped: this row had a problem in the check."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-engine.php:337
+msgid "The file could not be stored on the server."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-export.php:301
+#: includes/engine/class-wpfactory-wc-procm-export.php:529
+#: includes/engine/class-wpfactory-wc-procm-export.php:601
+msgid "Sorry, you are not allowed to export."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-export.php:308
+#: includes/engine/class-wpfactory-wc-procm-export.php:363
+msgid "This kind of export is not available."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-export.php:549
+msgid "This export was not found."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-export.php:607
+msgid "This export is no longer on the server. Export again."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-history.php:257
+#: includes/engine/class-wpfactory-wc-procm-history.php:285
+msgid "This import is no longer in the history."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-history.php:287
+msgid "Problem"
+msgstr ""
+
+#. translators: %s: template name
+#: includes/engine/class-wpfactory-wc-procm-matcher.php:386
+msgid "Template \"%s\" applied. Check the highlighted columns."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-matcher.php:388
+msgid "This file has the same columns as one you imported before, so your matching from last time is filled in."
+msgstr ""
+
+#. translators: 1: matched columns, 2: all columns
+#: includes/engine/class-wpfactory-wc-procm-matcher.php:392
+msgid "We matched %1$d of %2$d column by name. Check the highlighted ones; skipped columns are not imported."
+msgid_plural "We matched %1$d of %2$d columns by name. Check the highlighted ones; skipped columns are not imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:32
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:76
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:83
+msgid "Code"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:33
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:128
+msgid "Description"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:35
+msgid "Discount type"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:43
+msgid "Amount"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:44
+msgid "Expiry date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:45
+msgid "Free shipping"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:46
+msgid "Individual use only"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:47
+msgid "Exclude sale items"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:48
+msgid "Minimum spend"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:49
+msgid "Maximum spend"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:51
+msgid "Exclude products"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:52
+msgid "Product categories"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:53
+msgid "Exclude categories"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:54
+msgid "Allowed emails"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:55
+msgid "Usage limit per coupon"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:56
+msgid "Usage limit per customer"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:57
+msgid "Limit to X items"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:59
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:195
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:119
+#: includes/orders.php:768
+msgid "Status"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:274
+msgid "The coupon could not be saved."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:302
+msgid "A percentage discount cannot be above 100."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:307
+msgid "The minimum spend is above the maximum spend."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:310
+msgid "The expiry date has passed: the coupon is saved but cannot be used."
+msgstr ""
+
+#. translators: 1: column name, 2: list of SKUs or ids
+#. translators: 1: column name, 2: list of categories
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:323
+#: includes/engine/class-wpfactory-wc-procm-processor-coupons.php:337
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:814
+msgid "%1$s not in the store, left out: %2$s."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:53
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:92
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:102
+msgid "Email"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:54
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:94
+msgid "Username"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:55
+msgid "Password or password hash"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:56
+msgid "First name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:57
+msgid "Last name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:58
+msgid "Display name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:59
+msgid "Role"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:60
+msgid "Registered"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:63
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:202
+msgid "first name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:64
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:203
+msgid "last name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:65
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:204
+msgid "company"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:66
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:205
+msgid "address line 1"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:67
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:206
+msgid "address line 2"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:68
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:207
+msgid "city"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:69
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:208
+msgid "state or county"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:70
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:209
+msgid "postcode"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:71
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:210
+msgid "country"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:72
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:211
+msgid "phone"
+msgstr ""
+
+#. translators: %s: address part, for example city
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:78
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:217
+msgid "Billing %s"
+msgstr ""
+
+#. translators: %s: address part, for example city
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:78
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:217
+msgid "Shipping %s"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:83
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:222
+msgid "Billing email"
+msgstr ""
+
+#. translators: %s: role
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:241
+msgid "no role \"%s\" on this site"
+msgstr ""
+
+#. translators: %s: role
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:245
+msgid "you cannot give the role \"%s\""
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:334
+msgid "The customer could not be saved."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:356
+msgid "You are not allowed to change the account %s."
+msgstr ""
+
+#. translators: %s: username
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:360
+msgid "The username %s is taken by another account."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/engine/class-wpfactory-wc-procm-processor-customers.php:366
+msgid "The email %s belongs to another account."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:193
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:262
+msgid "Order number"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:194
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:263
+msgid "Order ID"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:196
+msgid "Order date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:197
+msgid "Paid date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:198
+msgid "Completed date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:199
+msgid "Customer account email"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:226
+msgid "Payment method"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:227
+msgid "Payment method ID"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:228
+msgid "Transaction ID"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:229
+msgid "Currency"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:230
+msgid "Customer note"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:231
+msgid "Order total"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:232
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:273
+msgid "Product"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:233
+msgid "Item name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:234
+msgid "Quantity"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:235
+msgid "Unit price"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:236
+msgid "Line subtotal (before discounts)"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:237
+msgid "Line total"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:238
+msgid "Line tax"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:239
+msgid "Shipping method"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:240
+msgid "Shipping cost"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:241
+msgid "Shipping tax"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:242
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:624
+msgid "Fee"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:243
+msgid "Fee amount"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:244
+msgid "Fee tax"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:245
+msgid "Coupon"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:246
+msgid "Coupon discount"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:247
+msgid "Refund amount"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:248
+msgid "Refund reason"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:249
+msgid "Refund date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:250
+msgid "Order note"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:251
+msgid "Note date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:252
+msgid "Note to customer"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:346
+msgid "needs a currency code such as USD or EUR"
+msgstr ""
+
+#. translators: %d: row number
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:384
+msgid "A line of the order in row %d."
+msgstr ""
+
+#. translators: 1: row number, 2: column name, 3: problem
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:504
+msgid "Row %1$d, %2$s: %3$s"
+msgstr ""
+
+#. translators: 1: row number, 2: problem
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:513
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:585
+msgid "the quantity must be 1 or more"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:612
+msgid "Shipping"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:621
+msgid "a fee needs an amount"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:630
+msgid "a coupon discount needs the coupon code"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:637
+msgid "a refund needs an amount"
+msgstr ""
+
+#. translators: 1: Order number or Order ID, 2: value
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:762
+msgid "More than one order has the %1$s %2$s; check those orders in WooCommerce."
+msgstr ""
+
+#. translators: 1: Order number or Order ID, 2: value
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:762
+msgid "order number"
+msgstr ""
+
+#. translators: 1: Order number or Order ID, 2: value
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:762
+msgid "order ID"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:839
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:850
+msgid "Order %s"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:850
+msgid "New order"
+msgstr ""
+
+#. translators: %s: email address
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1113
+msgid "%s (new customer account)"
+msgstr ""
+
+#. translators: 1: quantity, 2: product name, 3: line total
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1132
+msgid "%1$d x %2$s, %3$s"
+msgstr ""
+
+#. translators: %s: tax amount
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1151
+msgid "(tax %s)"
+msgstr ""
+
+#. translators: 1: row number, 2: product SKU, ID or name
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1186
+msgid "Row %1$d: no product \"%2$s\" in your store; the line keeps its name only."
+msgstr ""
+
+#. translators: 1: row number, 2: product ID, 3: product name in the store, 4: name in the file
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1189
+msgid "Row %1$d: product %2$s is \"%3$s\" in your store, the file says \"%4$s\"."
+msgstr ""
+
+#. translators: 1: row number, 2: product name
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1193
+msgid "Row %1$d: no price for %2$s in the file; today's price is used."
+msgstr ""
+
+#. translators: 1: order ID, 2: order number
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1199
+msgid "The ID %1$d is used by something else in your store: the order gets a new ID and keeps %2$s as its order number."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1203
+msgid "No customer account with %s; the order keeps its customer."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1203
+msgid "No customer account with %s; the order is saved as a guest order."
+msgstr ""
+
+#. translators: 1: total in the file, 2: total of the lines
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1209
+msgid "The order total in the file (%1$s) is not the sum of its lines (%2$s); the file's total is kept."
+msgstr ""
+
+#. translators: 1: refunded amount, 2: order total
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1220
+msgid "The refunds (%1$s) are more than the order total (%2$s)."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-orders.php:1437
+msgid "The order could not be saved."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:104
+msgid "Type"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:114
+msgid "Parent (SKU or ID)"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:115
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:221
+#: includes/orders.php:386
+#: includes/products.php:122
+#: includes/products.php:308
+msgid "SKU"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:116
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:223
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:234
+msgid "Name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:117
+msgid "URL slug"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:129
+msgid "Short description"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:130
+msgid "Regular price"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:131
+msgid "Sale price"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:132
+msgid "Sale starts"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:133
+msgid "Sale ends"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:135
+msgid "Tax status"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:143
+msgid "Tax class"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:144
+msgid "Manage stock"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:145
+msgid "Stock quantity"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:147
+msgid "Stock status"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:156
+msgid "Backorders"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:164
+msgid "Low stock threshold"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:165
+msgid "Sold individually"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:166
+msgid "Weight"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:167
+msgid "Length"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:168
+msgid "Width"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:169
+msgid "Height"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:170
+msgid "Shipping class"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:171
+msgid "Purchase note"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:172
+msgid "Catalog order"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:173
+msgid "Featured"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:175
+msgid "Visibility"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:184
+msgid "Reviews allowed"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:185
+msgid "Virtual"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:186
+msgid "Downloadable"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:187
+msgid "Download limit"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:188
+msgid "Download expiry (days)"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:189
+msgid "Categories"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:190
+msgid "Tags"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:191
+msgid "Upsells"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:192
+msgid "Cross-sells"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:193
+msgid "Date created"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:194
+msgid "Grouped products"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:195
+msgid "External URL"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:196
+msgid "Button text"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:197
+msgid "Main image"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:198
+msgid "Gallery images"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:199
+msgid "Images (first is the main image)"
+msgstr ""
+
+#. translators: %d: attribute number
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:203
+msgid "Attribute %d name"
+msgstr ""
+
+#. translators: %d: attribute number
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:205
+msgid "Attribute %d values"
+msgstr ""
+
+#. translators: %d: attribute number
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:207
+msgid "Attribute %d visible"
+msgstr ""
+
+#. translators: %d: attribute number
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:209
+msgid "Attribute %d global"
+msgstr ""
+
+#. translators: %d: attribute number
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:211
+msgid "Attribute %d default"
+msgstr ""
+
+#. translators: %s: product name
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:338
+msgid "More than one product is called \"%s\"; match by SKU or ID instead."
+msgstr ""
+
+#. translators: 1: product name, 2: attribute values, for example "Red, L"
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:460
+msgid "%1$s, variation %2$s"
+msgstr ""
+
+#. translators: 1: product name, 2: attribute values, for example "Red, L"
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:460
+msgid "%s, new variation"
+msgstr ""
+
+#. translators: %s: allowed values
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:491
+#: includes/engine/class-wpfactory-wc-procm-processor.php:824
+msgid "needs one of: %s"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:520
+msgid "Only a variation has a parent product. Leave Parent empty or set the type to variation."
+msgstr ""
+
+#. translators: %s: SKU or ID of the parent product
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:693
+msgid "The parent product %s is not in your store."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:697
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:770
+msgid "The parent product %s is not a variable product. Set its type to variable first."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:701
+msgid "A product needs a name."
+msgstr ""
+
+#. translators: %s: SKU
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:708
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:788
+msgid "Another product already has the SKU %s."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:720
+msgid "The product could not be saved."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:755
+msgid "A product cannot become a variation, and a variation cannot become a product."
+msgstr ""
+
+#. translators: %d: number of variations
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:760
+msgid "This variable product has %d variation; as another type it is no longer sold."
+msgid_plural "This variable product has %d variations; as another type they are no longer sold."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: SKU or ID of the parent product
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:767
+msgid "The parent product %s is not in your store or in an earlier row of this file."
+msgstr ""
+
+#. translators: 1: sale price, 2: regular price
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:777
+msgid "The sale price %1$s is not below the regular price %2$s."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:782
+msgid "The sale ends before it starts."
+msgstr ""
+
+#. translators: %s: attachment id
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:796
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1512
+msgid "Image %s is not in your media library."
+msgstr ""
+
+#. translators: %s: cell value
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:799
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1517
+msgid "%s is not the web address of an image."
+msgstr ""
+
+#. translators: 1: attribute name, 2: reason
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1191
+msgid "Attribute %1$s was added to this product only: %2$s"
+msgstr ""
+
+#. translators: 1: web address, 2: reason
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1525
+msgid "Image %1$s could not be downloaded: %2$s"
+msgstr ""
+
+#. translators: 1: web address, 2: reason
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1548
+msgid "Image %1$s could not be saved: %2$s"
+msgstr ""
+
+#. translators: 1: web address, 2: reason
+#: includes/engine/class-wpfactory-wc-procm-processor-products.php:1548
+msgid "the file is not an image"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:502
+msgid "Already in your store; skipped (mode: add only)."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:518
+msgid "No change."
+msgstr ""
+
+#. translators: %s: name of the column used to find existing records, for example SKU
+#: includes/engine/class-wpfactory-wc-procm-processor.php:527
+msgid "No record with this %s; skipped (mode: update only)."
+msgstr ""
+
+#. translators: %s: name of the column used to find existing records, for example SKU
+#: includes/engine/class-wpfactory-wc-procm-processor.php:529
+msgid "The %s cell is empty; skipped (mode: update only)."
+msgstr ""
+
+#. translators: %s: column name
+#: includes/engine/class-wpfactory-wc-procm-processor.php:535
+msgid "A new record needs %s; skipped."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:595
+msgid "The record could not be opened."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:712
+msgid "(new password)"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:729
+msgid "New record"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:789
+msgid "needs a whole number"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:796
+msgid "needs a number"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:799
+msgid "cannot be below 0"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:805
+msgid "needs yes or no"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:811
+msgid "needs a date"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:817
+msgid "needs an email address"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:835
+msgid "needs a country code or name"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:843
+msgid "needs letters or numbers"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-processor.php:849
+msgid "needs a web address starting with http:// or https://"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:159
+msgid "Note:"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:162
+msgid "Will be added."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:164
+msgid "Will be deleted."
+msgstr ""
+
+#. translators: %d: number of further changes
+#: includes/engine/class-wpfactory-wc-procm-report.php:173
+msgid "and %d more change"
+msgid_plural "and %d more changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:176
+msgid "Will be updated."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:178
+msgid "Problem:"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:180
+msgid "Skipped:"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:191
+msgid "empty"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:194
+msgid "yes"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:194
+msgid "no"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:214
+msgid "There is no check for this file yet."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:270
+msgid "There is no check for this file. Upload it again and check it."
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:291
+msgid "Check result"
+msgstr ""
+
+#: includes/engine/class-wpfactory-wc-procm-report.php:293
+msgid "Not checked yet."
 msgstr ""
 
 #: includes/orders.php:291
@@ -421,594 +1480,1216 @@ msgstr ""
 msgid "Orders Excel Sample"
 msgstr ""
 
-#: includes/orders.php:362
+#: includes/orders.php:373
 msgid "DATA MAPPING: Drag and drop excel columns on the right to orders properties on the left."
 msgstr ""
 
-#: includes/orders.php:371
+#: includes/orders.php:379
 msgid "Shipping same as Billing address"
 msgstr ""
 
-#: includes/orders.php:374
-msgid "Create user if not exist - PRO"
-msgstr ""
-
-#: includes/orders.php:377
+#: includes/orders.php:382
 msgid "Product to Orders by"
 msgstr ""
 
-#: includes/orders.php:379
+#: includes/orders.php:384
 msgid "select by..."
 msgstr ""
 
-#: includes/orders.php:381
-#: includes/products.php:122
-#: includes/products.php:362
-msgid "SKU"
-msgstr ""
-
-#: includes/orders.php:382
-#: includes/products.php:362
-#: includes/products.php:711
+#: includes/orders.php:387
+#: includes/products.php:308
+#: includes/products.php:652
 msgid "TITLE"
 msgstr ""
 
-#: includes/orders.php:411
+#: includes/orders.php:417
 msgid "ORDERS FIELDS"
 msgstr ""
 
-#: includes/orders.php:697
+#: includes/orders.php:717
 msgid "No Simple product found for creating an order - add your products first"
 msgstr ""
 
-#: includes/orders.php:703
-#: includes/products.php:1091
+#: includes/orders.php:723
+#: includes/products.php:1048
 msgid "created"
 msgstr ""
 
-#: includes/orders.php:708
+#: includes/orders.php:728
 msgid "View Orders"
 msgstr ""
 
-#: includes/orders.php:745
-msgid "Status"
-msgstr ""
-
-#: includes/orders.php:749
+#: includes/orders.php:772
+#: assets/js/smx-admin.js:221
 msgid "All"
 msgstr ""
 
-#: includes/orders.php:750
+#: includes/orders.php:773
 msgid "Completed"
 msgstr ""
 
-#: includes/orders.php:751
+#: includes/orders.php:774
 msgid "Hold"
 msgstr ""
 
-#: includes/orders.php:752
+#: includes/orders.php:775
 msgid "Refunded"
 msgstr ""
 
-#: includes/orders.php:753
+#: includes/orders.php:776
 msgid "Trash"
 msgstr ""
 
-#: includes/orders.php:764
+#: includes/orders.php:787
 msgid "FROM date"
 msgstr ""
 
-#: includes/orders.php:770
+#: includes/orders.php:793
 msgid "TO date"
 msgstr ""
 
-#: includes/orders.php:937
+#: includes/orders.php:960
 msgid "No Orders found."
 msgstr ""
 
-#: includes/orders.php:1163
+#: includes/orders.php:1186
 msgid "No Orders Found"
 msgstr ""
 
 #: includes/products.php:54
-msgid "EXPORT SIMPLE PRODUCTS. For variable get "
+msgid "EXPORT PRODUCTS"
 msgstr ""
 
 #: includes/products.php:57
 msgid "Important Note: always save the generated export file in xlsx format to a new excel for import use."
 msgstr ""
 
-#: includes/products.php:71
+#: includes/products.php:72
 msgid "Select.."
-msgstr ""
-
-#: includes/products.php:103
-msgid "filter by Taxonomy - PRO"
 msgstr ""
 
 #: includes/products.php:124
 msgid "Search by SKU"
 msgstr ""
 
-#: includes/products.php:130
-#: includes/products.php:133
-msgid "Regular Price"
-msgstr ""
-
-#: includes/products.php:130
-#: includes/products.php:136
-#: includes/products.php:151
-#: includes/products.php:158
-msgid " - PRO"
-msgstr ""
-
-#: includes/products.php:136
-msgid "Regular Price Selector"
-msgstr ""
-
-#: includes/products.php:151
-#: includes/products.php:154
-msgid "Sale Price"
-msgstr ""
-
-#: includes/products.php:158
-msgid "Sale Price Selector"
-msgstr ""
-
-#: includes/products.php:193
+#: includes/products.php:153
 msgid "TAXONOMIES TO SHOW"
 msgstr ""
 
-#: includes/products.php:278
+#: includes/products.php:224
 msgid "No Products to display..."
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "DESCRIPTION"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "EXCERPT"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "POST NAME"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "VARIATION DESCRIPTION"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "REGULAR PRICE"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "SALE PRICE"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "WEIGHT"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "STOCK"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "STOCK STATUS"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "WIDTH"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "LENGTH"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "HEIGHT"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "DOWNLOADABLE"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "DOWNLOAD LIMIT"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "DOWNLOAD EXPIRY"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "VIRTUAL"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "PURCHASE NOTE"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "UPSELL IDS"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "CROSSSELL IDS"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "THUMBNAIL ID"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "PRODUCT IMAGE GALLERY"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "SOLD INDIVIDUALLY"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "BACKORDERS"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "FEATURED"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "TAX STATUS"
 msgstr ""
 
-#: includes/products.php:362
+#: includes/products.php:308
 msgid "TAX CLASS"
 msgstr ""
 
-#: includes/products.php:569
+#: includes/products.php:518
 msgid "No Product Found"
 msgstr ""
 
-#: includes/products.php:578
+#: includes/products.php:527
 msgid "IMPORT / UPDATE PRODUCTS"
 msgstr ""
 
-#: includes/products.php:582
+#: includes/products.php:531
 msgid "Download the sample excel file, save it and add your Simple products. You can add your Custom Columns. Upload it using the form below."
 msgstr ""
 
-#: includes/products.php:584
+#: includes/products.php:533
 msgid "Simple Products Sample"
 msgstr ""
 
-#: includes/products.php:590
+#: includes/products.php:539
 msgid "IMAGE HANDLING"
 msgstr ""
 
-#: includes/products.php:593
+#: includes/products.php:542
 msgid "SIMPLE vs VARIABLE Products"
 msgstr ""
 
-#: includes/products.php:596
+#: includes/products.php:545
 msgid "UPDATE Info"
 msgstr ""
 
-#: includes/products.php:602
-msgid "You want to import Product Images? get "
+#: includes/products.php:550
+msgid "Simple products: one product (found by its title) per row."
 msgstr ""
 
-#: includes/products.php:607
-msgid "Importing Products means 3 options:"
-msgstr ""
-
-#: includes/products.php:611
+#: includes/products.php:554
 msgid "Simple Products with NO Atrributes  - 1 product (defined by unique title) per Excel row. Only one needed in the excel file."
 msgstr ""
 
-#: includes/products.php:614
-msgid "Simple Products with Atrributes (eg color) NO Variations - 1 Row per product Attribute (title of product is the same)  for Each Attribute.get "
-msgstr ""
-
-#: includes/products.php:617
-msgid "You want to import Variable Products? get "
-msgstr ""
-
-#: includes/products.php:620
-msgid "Variable Products with Attributes (eg color,size)  comma separated from Only 1 excel row. This means the variations share the same meta data such as prices, sku, stock, dimensions, images etc . Get "
-msgstr ""
-
-#: includes/products.php:626
+#: includes/products.php:560
 msgid "UPDATING VIA EXPORT SCREEN EXCEL"
 msgstr ""
 
-#: includes/products.php:629
+#: includes/products.php:563
 msgid "Export from export screen selecting ID, SKU and/or TITLE. "
 msgstr ""
 
-#: includes/products.php:633
+#: includes/products.php:567
 msgid "You need to click 'update only' and select the identifier for update(sku,title or ID)."
 msgstr ""
 
-#: includes/products.php:697
+#: includes/products.php:642
 msgid "DATA MAPPING: Drag and drop excel columns on the right to product properties on the left."
 msgstr ""
 
-#: includes/products.php:706
+#: includes/products.php:648
 msgid "UPDATE ONLY"
 msgstr ""
 
-#: includes/products.php:708
+#: includes/products.php:650
 msgid "update by..."
 msgstr ""
 
-#: includes/products.php:710
-msgid "SKU - PRO VERSION"
-msgstr ""
-
-#: includes/products.php:717
+#: includes/products.php:658
 msgid "Always add new Products even if title is the same / will not work for variable products"
 msgstr ""
 
-#: includes/products.php:721
+#: includes/products.php:662
 msgid "Select Parent Categories as well "
 msgstr ""
 
-#: includes/products.php:725
-msgid "Create only Simple Product with Attributes, if any  "
-msgstr ""
-
-#: includes/products.php:725
-msgid "ONLY,"
-msgstr ""
-
-#: includes/products.php:725
-msgid "Not Variations "
-msgstr ""
-
-#: includes/products.php:731
-msgid "Set Last Variation as Default (Variable Products)"
-msgstr ""
-
-#: includes/products.php:734
-msgid "used in cases for adding multiple attribute combinations without having double rows for same attribute value that has been already imported"
-msgstr ""
-
-#: includes/products.php:735
-msgid "Assign Attribute to product even if value is null"
-msgstr ""
-
-#: includes/products.php:740
-msgid "used for variable products cases where all variations share same  prices, dimensions, descriptions, shipping, tax, images and in general data"
-msgstr ""
-
-#: includes/products.php:741
-msgid "Add Variable product from 1 row with attrributes comma separated "
-msgstr ""
-
-#: includes/products.php:771
+#: includes/products.php:691
 msgid "PRODUCT FIELDS"
 msgstr ""
 
-#: includes/products.php:778
+#: includes/products.php:698
 msgid "ID (for update purpose only) "
 msgstr ""
 
-#: includes/products.php:782
+#: includes/products.php:702
 msgid "URL/SLUG "
 msgstr ""
 
-#: includes/products.php:797
-msgid "IMAGE - PRO"
-msgstr ""
-
-#: includes/products.php:801
-msgid "IMAGE GALLERY - PRO"
-msgstr ""
-
-#: includes/products.php:809
-msgid "CUSTOM FIELDS - PRO VERSION"
-msgstr ""
-
-#: includes/products.php:819
+#: includes/products.php:730
 msgid "You dont have any custom fields associated to any product. If there are, please Just create a test product from WordPress backend -add just title and press Publish-. After this action, you will be able to view here any custom field, from Plugins like ACF. In the end you can then delete this test product."
 msgstr ""
 
-#: includes/products.php:824
+#: includes/products.php:735
 msgid "PRODUCT TAXONOMIES - ATTRIBUTES"
 msgstr ""
 
-#: includes/products.php:943
+#: includes/products.php:899
 msgid "For Sale price of"
 msgstr ""
 
-#: includes/products.php:943
-#: includes/products.php:950
-#: includes/products.php:958
-#: includes/products.php:966
-#: includes/products.php:977
-#: includes/products.php:985
+#: includes/products.php:899
+#: includes/products.php:906
+#: includes/products.php:914
+#: includes/products.php:922
+#: includes/products.php:933
+#: includes/products.php:941
 msgid "you need numbers entered"
 msgstr ""
 
-#: includes/products.php:950
+#: includes/products.php:906
 msgid "For Regular price of"
 msgstr ""
 
-#: includes/products.php:958
+#: includes/products.php:914
 msgid "For Weight of"
 msgstr ""
 
-#: includes/products.php:966
+#: includes/products.php:922
 msgid "For Stock of"
 msgstr ""
 
-#: includes/products.php:977
+#: includes/products.php:933
 msgid "For Length of"
 msgstr ""
 
-#: includes/products.php:985
+#: includes/products.php:941
 msgid "For Width of"
 msgstr ""
 
-#: includes/products.php:1133
-#: includes/products.php:1186
+#: includes/products.php:1092
+#: includes/products.php:1147
 msgid "already exists. Updated"
 msgstr ""
 
-#: includes/products.php:1137
+#: includes/products.php:1096
 msgid "Does not exist. You need to import based on titles"
 msgstr ""
 
-#: includes/products.php:1141
+#: includes/products.php:1100
 msgid "already exists. "
 msgstr ""
 
-#: includes/products.php:1330
+#: includes/products.php:1301
 msgid "GO VIEW YOUR PRODUCTS!"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:29
-msgid "We are sorry to see you go..."
+#: store-migration-excel.php:52
+msgid "Store Migration Pro is active and does everything the free plugin does. You can deactivate the free plugin."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:30
-msgid "If you would be kind enough, please tell us why you're deactivating?"
+#: store-migration-excel.php:262
+msgid "Export to csv"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:31
-msgid "Please tell us which plugin?"
+#. translators: %s: HTTP status code
+#: store-migration-excel.php:264
+msgid "Stopped: the server returned an error (HTTP %s). Rows before this point were saved; nothing after it was processed."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:32
-msgid "Please tell us the reason so we can improve the plugin"
+#: assets/js/smx-admin.js:75
+msgid "The server answered with an error. Try again, or check the PHP error log."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:33
-msgid "Do not send my e-mail address with this feedback"
+#: assets/js/smx-admin.js:166
+msgid "Nothing changed"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:35
-msgid "Please give us any feedback that could help us improve"
+#: assets/js/smx-admin.js:173
+msgid "Start"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:37
-msgid "Cancel"
+#: assets/js/smx-admin.js:174
+#: assets/js/smx-admin.js:213
+#: assets/js/smx-admin.js:234
+#: assets/js/smx-admin.js:388
+msgid "Export"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:38
-msgid "Skip &amp; Deactivate"
+#: assets/js/smx-admin.js:175
+#: assets/js/smx-admin.js:213
+msgid "Import"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:39
-msgid "Submit &amp; Deactivate"
+#: assets/js/smx-admin.js:176
+#: assets/js/smx-admin.js:985
+msgid "History"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:40
-msgid "Please wait"
+#: assets/js/smx-admin.js:178
+#: assets/js/smx-admin.js:1044
+msgid "AI credits"
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:41
-msgid "Thank you!"
+#: assets/js/smx-admin.js:200
+msgid "Every product type with variations, images by web address, categories and attributes."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:49
-msgid "The plugin suddenly stopped working"
+#: assets/js/smx-admin.js:201
+msgid "Accounts with their addresses. Passwords keep working after the move."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:50
-msgid "The plugin broke my site"
+#: assets/js/smx-admin.js:202
+msgid "Expiry dates, limits and restrictions come along."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:51
-msgid "I don't need this plugin any more"
+#: assets/js/smx-admin.js:203
+msgid "Imported as they were: same numbers, dates and totals, no emails, stock unchanged."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:52
-msgid "I found a better plugin"
+#: assets/js/smx-admin.js:204
+msgid "Ratings and texts, on the right products."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:53
-msgid "It's a temporary deactivation, I'm troubleshooting"
+#: assets/js/smx-admin.js:205
+msgid "Dates and payment tokens, so renewals keep working."
 msgstr ""
 
-#: lib/codecabin/plugin-deactivation-survey/deactivate-feedback-form.php:54
-msgid "Other"
+#: assets/js/smx-admin.js:206
+msgid "Categories with their parents, images and order; tags; attribute terms."
 msgstr ""
 
-#: store-migration-excel.php:157
-msgid "Add your Email below & get "
+#: assets/js/smx-admin.js:208
+#: assets/js/smx-admin.js:983
+msgid "Loading..."
 msgstr ""
 
-#: store-migration-excel.php:157
-msgid " in our PRO plugins! "
+#: assets/js/smx-admin.js:212
+msgid "%1$s in this store. %2$s"
 msgstr ""
 
-#: store-migration-excel.php:162
-msgid "Sign up"
+#: assets/js/smx-admin.js:217
+msgid "Coming from another store?"
 msgstr ""
 
-#: store-migration-excel.php:163
-msgid "By adding your email you will be able to use your email as coupon to a future purchase at "
+#: assets/js/smx-admin.js:218
+msgid "Another WooCommerce store:"
 msgstr ""
 
-#: store-migration-excel.php:311
-msgid "Import Variable, Affiliate, Subscription Products with excel"
+#: assets/js/smx-admin.js:218
+msgid "install Store Migration there too and export each type."
 msgstr ""
 
-#: store-migration-excel.php:312
-msgid "WPML support for Product Translations Import "
+#: assets/js/smx-admin.js:219
+msgid "Shopify, Magento or a spreadsheet:"
 msgstr ""
 
-#: store-migration-excel.php:313
-msgid "ACF & YOAST SEO META support for Import in products"
+#: assets/js/smx-admin.js:219
+msgid "export products, customers and orders as CSV or Excel. We match the columns for you."
 msgstr ""
 
-#: store-migration-excel.php:314
-msgid "export Variable, Affiliate, Subscription Products to excel"
+#: assets/js/smx-admin.js:221
+msgid "Recent jobs"
 msgstr ""
 
-#: store-migration-excel.php:315
-msgid "Products custom Fields Support"
+#: assets/js/smx-admin.js:224
+msgid "What Pro adds"
 msgstr ""
 
-#: store-migration-excel.php:316
-msgid "Bulk import taxonomy terms for products with excel"
+#: assets/js/smx-admin.js:225
+msgid "One workbook for the whole store, reviews and subscriptions, undo of any import, scheduled imports and exports, Shopify files as they are, XML, ACF, WPML and Polylang, delete by sheet."
 msgstr ""
 
-#: store-migration-excel.php:317
-msgid "import Product Reviews with excel"
+#: assets/js/smx-admin.js:226
+msgid "See Store Migration Pro"
 msgstr ""
 
-#: store-migration-excel.php:318
-msgid "export Product Reviews to excel"
+#: assets/js/smx-admin.js:233
+msgid "Move your store, or edit it in Excel"
 msgstr ""
 
-#: store-migration-excel.php:319
-msgid "import Orders with variable products"
+#: assets/js/smx-admin.js:233
+msgid "Export from your old store, import here. Every file is checked before anything changes, and imports never email your customers."
 msgstr ""
 
-#: store-migration-excel.php:320
-msgid "import Orders & apply Coupons"
+#: assets/js/smx-admin.js:235
+#: assets/js/smx-admin.js:482
+msgid "Import a file"
 msgstr ""
 
-#: store-migration-excel.php:321
-msgid "import/export WooCommerce Subscriptions"
+#: assets/js/smx-admin.js:240
+msgid "Move a store, in this order"
 msgstr ""
 
-#: store-migration-excel.php:322
-msgid "create Customer during Order import"
+#: assets/js/smx-admin.js:240
+msgid "Orders need their products and customers first"
 msgstr ""
 
-#: store-migration-excel.php:323
-msgid "Customers custom fields Support"
+#: assets/js/smx-admin.js:243
+msgid "Edit in Excel"
 msgstr ""
 
-#: store-migration-excel.php:324
-msgid ".. and a lot more!"
+#: assets/js/smx-admin.js:244
+msgid "Change prices and stock in a sheet"
 msgstr ""
 
-#: store-migration-excel.php:325
-msgid "GET IT HERE"
+#: assets/js/smx-admin.js:244
+msgid "Export your products, edit them in Excel, import the file back with \"Update existing\". Only the columns in your file change."
 msgstr ""
+
+#: assets/js/smx-admin.js:245
+msgid "Export products"
+msgstr ""
+
+#: assets/js/smx-admin.js:255
+msgid "No import yet."
+msgstr ""
+
+#: assets/js/smx-admin.js:258
+msgid "%1$s import, %2$s"
+msgstr ""
+
+#: assets/js/smx-admin.js:285
+msgid "Order status"
+msgstr ""
+
+#: assets/js/smx-admin.js:287
+msgid "From"
+msgstr ""
+
+#: assets/js/smx-admin.js:290
+msgid "To"
+msgstr ""
+
+#: assets/js/smx-admin.js:295
+#: assets/js/smx-admin.js:302
+msgid "Published"
+msgstr ""
+
+#: assets/js/smx-admin.js:295
+#: assets/js/smx-admin.js:302
+msgid "Draft"
+msgstr ""
+
+#: assets/js/smx-admin.js:295
+#: assets/js/smx-admin.js:302
+msgid "Pending"
+msgstr ""
+
+#: assets/js/smx-admin.js:295
+#: assets/js/smx-admin.js:302
+msgid "Private"
+msgstr ""
+
+#: assets/js/smx-admin.js:295
+msgid "Product status"
+msgstr ""
+
+#: assets/js/smx-admin.js:296
+msgid "Simple"
+msgstr ""
+
+#: assets/js/smx-admin.js:296
+msgid "Variable, with variations"
+msgstr ""
+
+#: assets/js/smx-admin.js:296
+msgid "Grouped"
+msgstr ""
+
+#: assets/js/smx-admin.js:296
+msgid "External"
+msgstr ""
+
+#: assets/js/smx-admin.js:296
+msgid "Product type"
+msgstr ""
+
+#: assets/js/smx-admin.js:300
+msgid "Include password hashes"
+msgstr ""
+
+#: assets/js/smx-admin.js:300
+msgid "So passwords keep working on the new store. Keep the file private."
+msgstr ""
+
+#: assets/js/smx-admin.js:302
+msgid "Coupon status"
+msgstr ""
+
+#: assets/js/smx-admin.js:320
+msgid "Excel (.xlsx)"
+msgstr ""
+
+#: assets/js/smx-admin.js:327
+msgid "Create export file"
+msgstr ""
+
+#: assets/js/smx-admin.js:352
+msgid "No file yet."
+msgstr ""
+
+#: assets/js/smx-admin.js:355
+msgid "Download"
+msgstr ""
+
+#: assets/js/smx-admin.js:355
+msgid "Failed"
+msgstr ""
+
+#: assets/js/smx-admin.js:355
+msgid "Working"
+msgstr ""
+
+#: assets/js/smx-admin.js:356
+msgid "Preparing: %1$s of %2$s"
+msgstr ""
+
+#: assets/js/smx-admin.js:378
+#: assets/js/smx-admin.js:380
+msgid "What to export"
+msgstr ""
+
+#: assets/js/smx-admin.js:383
+#: assets/js/smx-admin.js:385
+msgid "File type"
+msgstr ""
+
+#: assets/js/smx-admin.js:388
+msgid "Export to Excel"
+msgstr ""
+
+#: assets/js/smx-admin.js:388
+msgid "The file has every column the import needs, so it imports here or on another store as it is."
+msgstr ""
+
+#: assets/js/smx-admin.js:390
+msgid "The file is built on your server in the background; you can leave this page."
+msgstr ""
+
+#: assets/js/smx-admin.js:391
+msgid "Your files"
+msgstr ""
+
+#: assets/js/smx-admin.js:391
+msgid "Files are deleted from your server after a day."
+msgstr ""
+
+#: assets/js/smx-admin.js:431
+msgid "Drop your file here"
+msgstr ""
+
+#: assets/js/smx-admin.js:432
+msgid "%s. The first row holds the column names."
+msgstr ""
+
+#: assets/js/smx-admin.js:440
+msgid "Choose a file"
+msgstr ""
+
+#: assets/js/smx-admin.js:464
+msgid "Reading %s..."
+msgstr ""
+
+#: assets/js/smx-admin.js:482
+msgid "Import, step 1 of 3"
+msgstr ""
+
+#: assets/js/smx-admin.js:482
+msgid "You check every change before anything is saved."
+msgstr ""
+
+#: assets/js/smx-admin.js:485
+#: assets/js/smx-admin.js:487
+msgid "What is in the file?"
+msgstr ""
+
+#: assets/js/smx-admin.js:491
+msgid "Which file works?"
+msgstr ""
+
+#: assets/js/smx-admin.js:491
+msgid "Our own export imports as it is. Files from Shopify, Magento or another system work too: we match the columns by name, and AI can match the rest."
+msgstr ""
+
+#: assets/js/smx-admin.js:492
+msgid "Orders come in as they were"
+msgstr ""
+
+#: assets/js/smx-admin.js:492
+msgid "Same order numbers, dates, prices, tax and shipping. No emails to customers or to you, and stock stays as it is."
+msgstr ""
+
+#: assets/js/smx-admin.js:524
+msgid "Import, step 2 of 3, %1$s, %2$s rows"
+msgstr ""
+
+#: assets/js/smx-admin.js:524
+msgid "Match your columns"
+msgstr ""
+
+#: assets/js/smx-admin.js:529
+msgid "Your column"
+msgstr ""
+
+#: assets/js/smx-admin.js:529
+msgid "First value"
+msgstr ""
+
+#: assets/js/smx-admin.js:529
+msgid "Goes to"
+msgstr ""
+
+#: assets/js/smx-admin.js:530
+msgid "Back"
+msgstr ""
+
+#: assets/js/smx-admin.js:530
+#: assets/js/smx-admin.js:687
+msgid "Check my file"
+msgstr ""
+
+#: assets/js/smx-admin.js:533
+msgid "Match at least one column."
+msgstr ""
+
+#: assets/js/smx-admin.js:546
+msgid "Match the rest with AI"
+msgstr ""
+
+#: assets/js/smx-admin.js:546
+#: assets/js/smx-admin.js:786
+msgid "about 1 credit"
+msgstr ""
+
+#: assets/js/smx-admin.js:583
+msgid "Field for %s"
+msgstr ""
+
+#: assets/js/smx-admin.js:602
+msgid "Skip this column"
+msgstr ""
+
+#: assets/js/smx-admin.js:605
+msgid "Check"
+msgstr ""
+
+#: assets/js/smx-admin.js:605
+msgid "Matched"
+msgstr ""
+
+#: assets/js/smx-admin.js:605
+msgid "Not imported"
+msgstr ""
+
+#: assets/js/smx-admin.js:605
+msgid "Skipped"
+msgstr ""
+
+#: assets/js/smx-admin.js:609
+msgid "%1$s of %2$s columns go to a field. Check the highlighted ones; skipped columns are not imported."
+msgstr ""
+
+#: assets/js/smx-admin.js:619
+#: assets/js/smx-admin.js:622
+msgid "How to import"
+msgstr ""
+
+#: assets/js/smx-admin.js:623
+msgid "Find existing records by"
+msgstr ""
+
+#: assets/js/smx-admin.js:632
+msgid "Add a customer account when the customer email has none (no email is sent)"
+msgstr ""
+
+#: assets/js/smx-admin.js:637
+msgid "Send account emails (new account, password or email changed)"
+msgstr ""
+
+#: assets/js/smx-admin.js:645
+msgid "Import settings"
+msgstr ""
+
+#: assets/js/smx-admin.js:645
+msgid "Overwrite: an empty cell clears that field."
+msgstr ""
+
+#: assets/js/smx-admin.js:645
+msgid "Only the columns in your file change. Imports never email your customers."
+msgstr ""
+
+#: assets/js/smx-admin.js:649
+msgid "The file could not be read."
+msgstr ""
+
+#: assets/js/smx-admin.js:686
+msgid "Checking every row. Nothing is saved yet."
+msgstr ""
+
+#: assets/js/smx-admin.js:686
+msgid "Check progress"
+msgstr ""
+
+#: assets/js/smx-admin.js:687
+msgid "Import, step 3 of 3, %s, nothing is saved yet"
+msgstr ""
+
+#: assets/js/smx-admin.js:733
+msgid "Download the file with the check results"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "to delete"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "not found or skipped"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "rows to look at"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "with a note"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "to add"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "to update"
+msgstr ""
+
+#: assets/js/smx-admin.js:734
+msgid "unchanged or skipped"
+msgstr ""
+
+#: assets/js/smx-admin.js:739
+msgid "What will happen"
+msgstr ""
+
+#: assets/js/smx-admin.js:739
+msgid "First %1$s of %2$s rows"
+msgstr ""
+
+#: assets/js/smx-admin.js:740
+msgid "Row"
+msgstr ""
+
+#: assets/js/smx-admin.js:740
+msgid "Record"
+msgstr ""
+
+#: assets/js/smx-admin.js:740
+msgid "What is saved"
+msgstr ""
+
+#: assets/js/smx-admin.js:741
+msgid "Add"
+msgstr ""
+
+#: assets/js/smx-admin.js:741
+msgid "Update"
+msgstr ""
+
+#: assets/js/smx-admin.js:741
+msgid "Delete"
+msgstr ""
+
+#: assets/js/smx-admin.js:741
+msgid "Skip"
+msgstr ""
+
+#: assets/js/smx-admin.js:758
+msgid "Row %s"
+msgstr ""
+
+#: assets/js/smx-admin.js:762
+msgid "Explain with AI, about 1 credit"
+msgstr ""
+
+#: assets/js/smx-admin.js:780
+msgid "Every record is saved in a backup before it goes."
+msgstr ""
+
+#: assets/js/smx-admin.js:780
+msgid "No emails will be sent. Stock stays as it is."
+msgstr ""
+
+#: assets/js/smx-admin.js:785
+msgid "Statuses, categories or countries from another system that do not match your store can be matched with AI. Accepted matches are remembered for the next file."
+msgstr ""
+
+#: assets/js/smx-admin.js:786
+msgid "Match with AI"
+msgstr ""
+
+#: assets/js/smx-admin.js:803
+msgid "Use %1$s for %2$s"
+msgstr ""
+
+#: assets/js/smx-admin.js:805
+msgid "No match"
+msgstr ""
+
+#: assets/js/smx-admin.js:807
+msgid "In your file"
+msgstr ""
+
+#: assets/js/smx-admin.js:807
+msgid "Becomes"
+msgstr ""
+
+#: assets/js/smx-admin.js:808
+msgid "Accept and check again"
+msgstr ""
+
+#: assets/js/smx-admin.js:821
+msgid "Values that do not match your store"
+msgstr ""
+
+#: assets/js/smx-admin.js:832
+msgid "Starting..."
+msgstr ""
+
+#: assets/js/smx-admin.js:835
+#: assets/js/smx-admin.js:860
+msgid "Pause"
+msgstr ""
+
+#: assets/js/smx-admin.js:838
+msgid "Stop"
+msgstr ""
+
+#: assets/js/smx-admin.js:842
+msgid "Importing %s"
+msgstr ""
+
+#: assets/js/smx-admin.js:842
+msgid "You can leave this page or close the browser. The import keeps running, and the result waits on the History page."
+msgstr ""
+
+#: assets/js/smx-admin.js:844
+msgid "Import progress"
+msgstr ""
+
+#: assets/js/smx-admin.js:859
+msgid "%1$s of %2$s rows"
+msgstr ""
+
+#: assets/js/smx-admin.js:860
+msgid "Resume"
+msgstr ""
+
+#: assets/js/smx-admin.js:863
+msgid "Row %1$s: %2$s"
+msgstr ""
+
+#: assets/js/smx-admin.js:869
+msgid "The import could not be followed."
+msgstr ""
+
+#: assets/js/smx-admin.js:889
+msgid "Loading the result..."
+msgstr ""
+
+#: assets/js/smx-admin.js:898
+msgid "This import is not in the history (yet). It may still be running: see History."
+msgstr ""
+
+#: assets/js/smx-admin.js:904
+#: assets/js/smx-admin.js:923
+msgid "Download failed rows"
+msgstr ""
+
+#: assets/js/smx-admin.js:916
+msgid "View %s"
+msgstr ""
+
+#: assets/js/smx-admin.js:918
+msgid "%1$s, finished %2$s, reference %3$s"
+msgstr ""
+
+#: assets/js/smx-admin.js:918
+msgid "Import stopped"
+msgstr ""
+
+#: assets/js/smx-admin.js:918
+msgid "%s imported"
+msgstr ""
+
+#: assets/js/smx-admin.js:919
+msgid "added"
+msgstr ""
+
+#: assets/js/smx-admin.js:919
+msgid "updated"
+msgstr ""
+
+#: assets/js/smx-admin.js:919
+msgid "deleted or skipped"
+msgstr ""
+
+#: assets/js/smx-admin.js:919
+msgid "skipped"
+msgstr ""
+
+#: assets/js/smx-admin.js:919
+msgid "failed"
+msgstr ""
+
+#: assets/js/smx-admin.js:923
+msgid "Download them with the problem in a last column, fix them and import that file."
+msgstr ""
+
+#: assets/js/smx-admin.js:933
+msgid "Write missing text with AI"
+msgstr ""
+
+#: assets/js/smx-admin.js:954
+msgid "Apply this text"
+msgstr ""
+
+#: assets/js/smx-admin.js:957
+msgid "Apply the chosen texts"
+msgstr ""
+
+#: assets/js/smx-admin.js:966
+msgid "Applied."
+msgstr ""
+
+#: assets/js/smx-admin.js:967
+msgid "Undo"
+msgstr ""
+
+#: assets/js/smx-admin.js:970
+msgid "The old text is back."
+msgstr ""
+
+#: assets/js/smx-admin.js:977
+msgid "Products without a short description or image text?"
+msgstr ""
+
+#: assets/js/smx-admin.js:977
+msgid "Written from each product's own data. You review them before anything is saved."
+msgstr ""
+
+#: assets/js/smx-admin.js:985
+msgid "Imports"
+msgstr ""
+
+#: assets/js/smx-admin.js:985
+msgid "Kept for 30 days. Each job has a reference you can give to support."
+msgstr ""
+
+#: assets/js/smx-admin.js:986
+msgid "File"
+msgstr ""
+
+#: assets/js/smx-admin.js:986
+msgid "Job"
+msgstr ""
+
+#: assets/js/smx-admin.js:986
+msgid "When"
+msgstr ""
+
+#: assets/js/smx-admin.js:986
+#: assets/js/smx-admin.js:995
+msgid "Result"
+msgstr ""
+
+#: assets/js/smx-admin.js:992
+msgid "No import in the last 30 days."
+msgstr ""
+
+#: assets/js/smx-admin.js:997
+msgid "Failed rows"
+msgstr ""
+
+#: assets/js/smx-admin.js:1007
+msgid "%s import"
+msgstr ""
+
+#: assets/js/smx-admin.js:1009
+msgid "Undone"
+msgstr ""
+
+#: assets/js/smx-admin.js:1029
+msgid "Saved."
+msgstr ""
+
+#: assets/js/smx-admin.js:1035
+msgid "Shop managers can import and export"
+msgstr ""
+
+#: assets/js/smx-admin.js:1035
+msgid "They can change and add products, customers, coupons and orders with a file. Customer roles they cannot give stay out of reach."
+msgstr ""
+
+#: assets/js/smx-admin.js:1036
+msgid "Send account emails to imported customers"
+msgstr ""
+
+#: assets/js/smx-admin.js:1036
+msgid "Off: customers log in with their old password, or use \"Lost your password?\". Order emails are never sent by an import."
+msgstr ""
+
+#: assets/js/smx-admin.js:1045
+msgid "Connected"
+msgstr ""
+
+#: assets/js/smx-admin.js:1045
+msgid "Not connected"
+msgstr ""
+
+#: assets/js/smx-admin.js:1046
+msgid "Match columns and values from other systems, explain problem rows, write missing product text. Free monthly credits, no API key. Customer and order values never leave your site."
+msgstr ""
+
+#: assets/js/smx-admin.js:1047
+msgid "Credits and usage"
+msgstr ""
+
+#: assets/js/smx-admin.js:1047
+msgid "Connect"
+msgstr ""
+
+#: assets/js/smx-admin.js:1050
+msgid "%s settings"
+msgstr ""
+
+#: assets/js/smx-admin.js:152
+msgid "%s added"
+msgid_plural "%s added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:155
+msgid "%s updated"
+msgid_plural "%s updated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:158
+msgid "%s deleted"
+msgid_plural "%s deleted"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:161
+msgid "%s skipped"
+msgid_plural "%s skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:164
+msgid "%s failed"
+msgid_plural "%s failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:356
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:575
+msgid "AI matched %s column. Check the ones marked AI."
+msgid_plural "AI matched %s columns. Check the ones marked AI."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:718
+msgid "Delete %s record"
+msgid_plural "Delete %s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:718
+msgid "Import %s row"
+msgid_plural "Import %s rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:724
+msgid "Skip the %s row with a problem"
+msgid_plural "Skip the %s rows with a problem"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:756
+msgid "%s row to look at"
+msgid_plural "%s rows to look at"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:775
+msgid "%s row:"
+msgid_plural "%s rows:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/smx-admin.js:923
+msgid "%s row failed"
+msgid_plural "%s rows failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Plugin Name of the plugin
+#: store-migration-excel.php
+msgid "Migrate Import Export WooCommerce Store with Excel"
+msgstr ""
+
+#. Description of the plugin
+#: store-migration-excel.php
+msgid "Migrate - import and/or export - your Products, Reviews, Customers, Orders to WooCommerce with Excel."
+msgstr ""
+
+#. Author of the plugin
+#: store-migration-excel.php
+msgid "WPFactory"
+msgstr ""
+

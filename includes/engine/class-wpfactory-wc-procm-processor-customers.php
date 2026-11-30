@@ -81,7 +81,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 				}
 			}
 			$f['billing_email'] = array( 'label' => __( 'Billing email', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'email' );
-			return $f;
+			return $this->extend( $f );
 		}
 
 		/**
@@ -405,37 +405,39 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 		 * first. Option passwords: also the password hashes, for moving the accounts to another store.
 		 *
 		 * @param array $args roles, passwords.
-		 * @return array
+		 * @return int[]
 		 */
-		public function records( $args = array() ) {
-			$this->with_passwords = ! empty( $args['passwords'] );
-			$out                  = array();
-			$ids                  = get_users(
-				array(
-					'role__in' => isset( $args['roles'] ) ? (array) $args['roles'] : array( 'customer', 'subscriber' ),
-					'orderby'  => 'ID',
-					'order'    => 'ASC',
-					'fields'   => 'ID',
+		public function record_ids( $args = array() ) {
+			$this->export_options( $args );
+			return array_map(
+				'intval',
+				get_users(
+					array(
+						'role__in' => ! empty( $args['roles'] ) ? (array) $args['roles'] : array( 'customer', 'subscriber' ),
+						'orderby'  => 'ID',
+						'order'    => 'ASC',
+						'fields'   => 'ID',
+					)
 				)
 			);
-			foreach ( $ids as $id ) {
-				$c = $this->load( (int) $id );
-				if ( $c ) {
-					$out[] = $c;
-				}
-			}
-			return $out;
 		}
 
 		/**
-		 * Export columns: every import field; the password column only with the hashes.
+		 * Export option: password hashes.
 		 *
-		 * @param array $records Customers.
+		 * @param array $args passwords.
+		 */
+		public function export_options( $args ) {
+			$this->with_passwords = ! empty( $args['passwords'] );
+		}
+
+		/**
+		 * The password column only with the hashes.
+		 *
 		 * @return array
 		 */
-		public function export_fields( $records = array() ) {
-			$keys = array_keys( $this->fields() );
-			return $this->with_passwords ? $keys : array_values( array_diff( $keys, array( 'password' ) ) );
+		public function export_skip() {
+			return $this->with_passwords ? array() : array( 'password' );
 		}
 
 		/**

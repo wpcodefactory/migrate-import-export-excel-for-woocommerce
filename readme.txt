@@ -1,124 +1,125 @@
 === Migrate Import Export WooCommerce Store with Excel ===
 Contributors: wpcodefactory, anbinder, karzin, omardabbas
 Tags: excel, migrate, import orders, product export, order export
-Requires at least: 3.0.1
+Requires at least: 6.6
 Requires PHP: 8.1
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 3.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Import Orders Export Orders WooCommerce Products Subscriptions with Excel WordPress Plugin is a Store Migration solution to Migrate from/to WooCommerce - Import Export Product, Order Import, Order Export, Import Export [WooCommerce Subscriptions in the PRO Version ](https://woocommerce.com/products/woocommerce-subscriptions/ "WooCommerce Subscriptions ") Import Export Coupons, Import Export Product Reviews and Import Export Customers for Woocommerce in Bulk with Excel
+Move a WooCommerce store with Excel or CSV: products, customers, coupons and orders, checked before anything is saved.
 
 == Description ==
 
-<p>Import Export WooCommerce Products Orders Subscriptions with Excel and Migrate you eShop Easily with the power of xlsx file. All in One Solution for your WooCommerce data.</p>
-<p>This plugin will provide you an interface to easily import or export WooCommerce Simple Products, Orders Import, Orders Export for Simple Products, Coupons, Customers</p>
-<p>The plugin works with Ajax with no PHP timeouts and will save you time during Migration </p>
-**HPOS WooCommerce Orders Table and PHP 8.2 compatible!**
+Move your products, customers, coupons and orders into WooCommerce, or out of it, with an Excel or CSV file. Every file is checked before anything is saved, and the import runs in the background, so a large store does not need an open browser tab.
 
-= HOW DOES IT WORK =
+= Import =
 
-In order to migrate your old eShop to a new website you can follow this series of actions:
+* Upload an .xlsx, .xls, .ods or .csv file (comma, semicolon or tab, any common encoding).
+* Columns are matched by their names; change any match with a select. The next file with the same columns is matched the same way.
+* Choose what the import does: add new records, update existing ones, or both. Match products by SKU, ID or name, customers by email, ID or username, coupons by code and orders by number.
+* Check first: every row is checked (numbers, dates, emails, statuses, duplicates, unknown products) and the problems are listed and written back into the sheet, before anything is saved.
+* Import: the rows run in the background with WooCommerce's own scheduler. Close the tab, come back later, pause, resume or stop.
+* History: each import keeps its counts, the result of every row, the failed rows to download, and a reference to give support. Kept 30 days.
 
-- if your old website is in WordPress, install the plugin and Export WooCommerce Products, Export Customers, Export WooCommerce Orders and Export WooCommerce Coupons to Excel.
-- Import WooCommerce Products with Excel
-- Import WooCommerce Customers with Excel
-- Import WooCommerce Coupons with Excel
-- Finally do WooCommerce Orders Import with Excel
-- Import [WooCommerce Subscriptions in the PRO Version ](https://woocommerce.com/products/woocommerce-subscriptions/ "WooCommerce Subscriptions ") with excel, Export [WooCommerce Subscriptions in the PRO Version ](https://woocommerce.com/products/woocommerce-subscriptions/ "WooCommerce Subscriptions ") with excel
+= What you can move =
 
-**WOOCOMMERCE IMPORT**
+* Products: simple, variable with their variations, grouped and external, with prices, stock, images and gallery by URL, categories with their parents, tags and attributes.
+* Customers: account, billing and shipping details; password hashes from another WordPress store are kept as they are. No account emails unless you choose them.
+* Coupons: amount, type, expiry, minimum and maximum spend, allowed emails, products and categories, usage limits, free shipping.
+* Past orders: their dates, line items at the sheet's prices, taxes, shipping, fees, coupons, refunds, notes and status, linked to the customer. Importing past orders sends no emails, changes no stock and counts no coupon use. Works with WooCommerce's order tables (HPOS).
 
-* you go to Import Screen / Import Products, Import Customers, Import Orders or Import Coupons
-* there you can download example xlsx file and work based on it
-* import the xlsx file
-* go to excel columns mapping screen and easily DRAG & DROP the data
+= Export =
 
-**WOOCOMMERCE EXPORT**
+* Products, customers, coupons and orders with every column the import reads, so an export can be edited and imported back.
+* Filters per type (status, dates, categories), .xlsx or .csv, built on the server and ready to download when done.
 
-* you go to Export Screen / Export Products, Export Customers, Export Orders or Export Coupons
-* use criteria for your export query
-* choose what fields to export
-finally you get a table of fields that can be downloaded in xlsx, csv, or txt format
+= AI help on WPFactory AI credits =
 
-= ALL FEATURES =
+Optional, and only when you click an AI button: match unusual column names, match values (for example another shop's order statuses), explain the problems a check found in plain words, and write missing product descriptions as drafts you accept or undo. Customer and order cells are never sent. Sites with a public HTTPS address get 100 free credits a month. See "External services" below.
 
-1. Import WooCommerce Simple Products using data added to xlsx file [variable,affiliate and subscription in PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Customers Coupons WooCommerce Migration Pro")
-2. Update WooCommerce Simple Products using data added to xlsx file by ID or TITLE [variable,affiliate and subscription in PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Customers Coupons WooCommerce Migration Pro")
-3. Export WooCommerce Simple Products to xlsx, csv or txt file [variable,affiliate and subscription in PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Customers Coupons WooCommerce Migration Pro")
-4. Customer Import: Import WooCommerce Customers using data added to xlsx file
-5. Customer Export: Export WooCommerce Customers to xlsx, csv or txt file
-6. Coupon Import: Import WooCommerce Coupons using data added to xlsx file
-7. Coupon Export: Export WooCommerce Coupons to xlsx, csv or txt file
-8. Order Import: Import WooCommerce Orders using data added to xlsx file [variable products support in PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Customers Coupons WooCommerce Migration Pro")
-9. Order Export: Export WooCommerce Orders to xlsx, csv or txt file
+= What Pro adds =
 
-**STORE MIGRATION PRO VERSION**
-
-* Automap excel columns to product fields feature that makes Import / Update process even faster
-* Import Products Extra features:
-- you can update Products by SKU
-- you can import / update WooCommerce Variable Products
-- you can import / update WooCommerce Affiliate / External Products
-- you can import / update WooCommerce Subscription Products
-- you can import / export [WooCommerce Subscriptions ](https://woocommerce.com/products/woocommerce-subscriptions/ "WooCommerce Subscriptions ")
-- you can import Variable Products choosing which Attribute used for Variations (in case of many Attributes that not used in Variation)
-- Import Variable Product with using only one excel row and comma separated attribute values ( variations share same data)
-- import support for extra fields of WooCommerce Products such as featured image, product image gallery
-- import support for custom meta fields (ACF Support) of WooCommerce Products
-- import support for YOAST SEO META title, description and focus keyword of WooCommerce Products
-* Update WooCommerce Products by SKU
-* WPML Support for Importing WooCommerce Product Translations with Excel
-* Import WooCommerce Product Reviews with excel
-* Export WooCommerce Product Reviews to excel (xlsx,csv and txt option)
-* Import WooCommerce Product Cateogry terms with excel
-* WooCommerce Orders Import Extra features:
-- Import WooCommerce Order with support for Variable Products
-- Apply WooCommerce Coupon in Orders
-- Create Customers during WooCommerce Order Import, if not exist
-
-[youtube https://www.youtube.com/watch?v=-1-Q_gUBVfU&rel=0]
-
-[Get it Here](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Customers Coupons WooCommerce Migration Pro")
+[Store Migration Pro](https://wpfactory.com/item/all-in-one-woocommerce-migration-import-export-to-excel/) adds: undo and a backup of every import, the whole store in one workbook, product reviews, WooCommerce Subscriptions, extra fields (Yoast SEO, Rank Math, ACF, WPML and Polylang, plugin fields), XML files, Shopify and Matrixify export files, scheduled imports and exports (URL, FTP, SFTP, Google Sheets), delete by sheet, category and attribute terms, and AI on scheduled imports.
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins` directory and unzip, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the "Plugins" screen in WordPress.
-3. Use the "WPFactory > Store Migration" menu link, or "Settings" link on plugins page to use the plugin.
+1. Install the plugin from the Plugins screen, or upload the plugin folder to `/wp-content/plugins/`.
+2. Activate it. WooCommerce 8.0 or later is needed.
+3. Open WPFactory > Store Migration.
 
 == Frequently Asked Questions ==
 
-= What is the correct sequence of actions to Migrate my WooCommerce eShop ? =
-Add WooCommerce Products, Customers, then you can import (if any) Coupons and finally import your WooCommerce Orders.
+= In which order should I import? =
+Products first, then customers, coupons and orders. The start screen shows these four steps with the count of each in your store.
 
-= Can I upload unlimited products,orders,coupons with this plugin?=
-Yes of course, it works with Ajax, there are no PHP timeouts, it imports/updates/exports Simple Products.
+= Does an import change my store before I see the result? =
+No. Every file is checked first and nothing is saved until you start the import from the check result. Rows with problems can be skipped.
 
-= Can I update WooCommerce Products by SKU? =
-This feature is available in the [PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Subscriptions Customers Coupons WooCommerce Migration Pro").
+= Can I close the browser while an import runs? =
+Yes. Imports and exports run in the background with WooCommerce's scheduler; the screen shows the progress when you come back.
 
-= Can I import Variable, Affiliate, Subscription WooCommerce Products? =
-This feature is available in the [PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Subscriptions Customers Coupons WooCommerce Migration Pro").
+= Is there a limit on rows or files? =
+No.
 
-= Can I import WooCommerce Subscriptions? =
-This feature is available in the [PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Subscriptions Customers Coupons WooCommerce Migration Pro").
+= Will importing past orders send emails or change my stock? =
+No. Past orders are saved with their own dates and status, without customer emails, stock changes or coupon usage.
 
-= Can I import / update YOAST SEO Meta Fields for the Products like Title and description? =
-This feature is available in the [PRO Version](https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/ "Products Reviews Orders Subscriptions Customers Coupons WooCommerce Migration Pro").
+= Can I update products by SKU? =
+Yes. Choose "Update existing" or "Add and update" and match by SKU, ID or name.
+
+= Which files can I use? =
+.xlsx, .xls, .ods and .csv. An export from this plugin always imports back without changes. Pro also reads XML and Shopify or Matrixify export files.
+
+= Who can import and export? =
+Administrators and shop managers. A setting limits it to administrators.
+
+= Is my customers' data sent to AI? =
+Only column names and a description of each column's shape (for example "email"), never a cell value, and only when you click an AI button. See "External services".
 
 == Screenshots ==
 
-1. WooCommerce Store Migration Process
-2. Import Screen
-3. Import data mapping
-4. Export Field Selection
+1. The start screen with the migration checklist
+2. Matching the file's columns
+3. The check result before an import
+4. An export with its filters
+
+== External services ==
+
+This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFactory, to help with an import: match the file's columns, match its values (statuses, categories, countries), explain the problems a check found, and write missing product text. It is paid with WPFactory AI credits. Nothing is sent until a site administrator connects the site with an email address and a 6-digit code sent to it. When connecting, the site address and that email address are sent.
+
+After that, data is sent only when a user clicks an AI button. For product, coupon and review files: the column names and up to 3 sample rows, each cell cut to 60 characters; columns that look personal (email, phone, name, address, IP, note, password) are sent as a description of their shape only. For customer, order and subscription files: the column names and a description of each column's shape (for example "email" or "date"), never a cell value. Value matching sends the distinct values of columns that are not personal. Product text sends that product's own name, categories, attributes and existing text. WPFactory AI passes the request to its AI provider, Anthropic, to produce the answer. WPFactory AI keeps only numbers about each request (credits, time), never the text. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
 
 == Changelog ==
 
+= Next release =
+* New - New screens: a start screen with the migration checklist, an import in four steps (file, columns, check, import), exports, history and settings. Works on phones.
+* New - Every file is checked before anything is saved; the problems are listed and written back into the sheet.
+* New - Imports run in the background and keep going after the tab is closed; pause, resume or stop them.
+* New - Choose per import: add, update or both. Match products by SKU, ID or name, customers by email, ID or username, coupons by code, orders by number.
+* New - Variable, grouped and external products, images by URL, categories, tags and attributes.
+* New - Past orders with their dates, line items, taxes, shipping, fees, coupons, refunds and notes.
+* New - Customers with billing and shipping details; password hashes are kept.
+* New - Coupons with expiry, spend limits, allowed emails, products and categories.
+* New - .csv, .xls and .ods files besides .xlsx.
+* New - Exports with every column of the import and filters per type, as .xlsx or .csv, built in the background.
+* New - Import history with the result of each row, failed rows to download and a reference for support.
+* New - AI on WPFactory AI credits: match columns, match values, explain problems, write missing product text.
+* Improved - Columns are matched by their names, and remembered for the next file with the same columns.
+* Improved - Shop managers can import and export; a setting limits it to administrators.
+* Fix - Uploaded files are kept in a private folder and deleted after the import.
+* Fix - Importing orders no longer sends emails, changes stock or counts coupon usage.
+* Fix - Product updates keep the status and stock status when the file has no such column.
+* Fix - Coupons without an expiry date no longer expire in 1970; decimal amounts and amount 0 work.
+* Fix - The catalog price filter and sorting use the imported price.
+* Fix - PHP 8 errors on some exports and imports.
+* Dev - PhpSpreadsheet 3.10.10. SheetJS, TableExport and FileSaver removed.
+* Dev - The Pro pop-up, locked Pro controls, the email sign-up and the deactivation survey are removed.
+* Dev - Requires WordPress 6.6 and WooCommerce 8.0. WC tested up to: 11.3.
+
 = 3.0.4 - 24/05/2026 =
-* Tested up to: 7.0.
+* Tested up to: 7.1.
 * WC tested up to: 10.7.
 
 = 3.0.3 - 13/10/2025 =

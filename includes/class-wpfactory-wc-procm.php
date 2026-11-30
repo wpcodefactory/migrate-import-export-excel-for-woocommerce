@@ -150,8 +150,7 @@ final class WPFactory_WC_PROCM {
 		$custom_links[] = (
 			'<a' .
 				' target="_blank"' .
-				' style="font-weight: bold; color: green;"' .
-				' href="https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel/"' .
+				' href="https://wpfactory.com/item/all-in-one-woocommerce-migration-import-export-to-excel/"' .
 			'>' .
 				__( 'Go Pro', 'store-migration-products-orders-import-export-with-excel' ) .
 			'</a>'
@@ -196,7 +195,7 @@ final class WPFactory_WC_PROCM {
 			$admin_menu->get_menu_slug(),
 			__( 'Store Migration', 'store-migration-products-orders-import-export-with-excel' ),
 			__( 'Store Migration', 'store-migration-products-orders-import-export-with-excel' ),
-			'manage_woocommerce',
+			WPFactory_WC_PROCM_Jobs::capability(),
 			'store-migration-woocommerce',
 			array( $this, 'output_settings' ),
 			30

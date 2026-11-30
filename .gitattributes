@@ -1,3 +1,5 @@
+.gitattributes export-ignore
+.distignore export-ignore
 .wordpress-org/ export-ignore
 .gitignore export-ignore
 .github export-ignore
@@ -9,6 +11,6 @@ composer.lock export-ignore
 
 # Composer
 composer.json
-composer.lock export ignore
+composer.lock export-ignore
 includes/pro/composer.lock export-ignore
 includes/pro/composer.json

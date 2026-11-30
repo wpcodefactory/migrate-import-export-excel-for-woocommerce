@@ -114,9 +114,6 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\Recommendations_Box' ) )
 			$box_tags_class = new Recommendation_Box_Tags();
 			$box_tags       = $box_tags_class->get_tags();
 
-			// Banners.
-			$banners = $this->get_wpfactory_cross_selling()->banners->get_banners();
-
 			?>
 			<div class="wpfcs-recommendations-box">
 				<h3 class="wpfcs-recommendation-box-title">
@@ -144,14 +141,6 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\Recommendations_Box' ) )
 									</div>
 								<?php } ?>
 							<?php endforeach; ?>
-						</div>
-					<?php endforeach; ?>
-				</div>
-				<div class="wpfcs-banners">
-					<?php foreach ( $banners as $banner ): ?>
-						<div class="wpfcs-banner">
-							<?php $banner_img_src = $banner['img_src'] ?>
-							<a href="<?php echo esc_url( $banner['url'] ); ?>" target="<?php echo esc_attr( $banner['target'] ); ?>"><img src="<?php echo esc_attr( $banner_img_src ); ?>"/></a>
 						</div>
 					<?php endforeach; ?>
 				</div>

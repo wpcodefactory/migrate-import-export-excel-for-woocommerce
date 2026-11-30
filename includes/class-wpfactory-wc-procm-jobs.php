@@ -87,10 +87,24 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 		}
 
 		/**
-		 * Who may run imports (the row handlers check the same).
+		 * The capability for every screen and action of the plugin (default manage_woocommerce, as the menu).
+		 *
+		 * @return string
+		 */
+		public static function capability() {
+			/**
+			 * The capability for the plugin's screens, imports and exports.
+			 *
+			 * @param string $capability Capability (default manage_woocommerce).
+			 */
+			return (string) apply_filters( 'wpfactory_wc_procm_capability', 'manage_woocommerce' );
+		}
+
+		/**
+		 * Who may import and export (the screens, the row handlers and the menu check the same).
 		 */
 		public static function allowed() {
-			return current_user_can( 'administrator' );
+			return current_user_can( self::capability() );
 		}
 
 		/**
@@ -298,18 +312,18 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 						 */
 						$transaction = (bool) apply_filters( 'wpfactory_wc_procm_row_transaction', true );
 						if ( $transaction ) {
-							$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 						}
 						self::$result = null;
 						try {
 							call_user_func( $handler );
 							if ( $transaction ) {
 								$failed = is_array( self::$result ) && 'failed' === self::$result['result'];
-								$wpdb->query( $failed ? 'ROLLBACK' : 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+								$wpdb->query( $failed ? 'ROLLBACK' : 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 							}
 						} catch ( \Throwable $e ) {
 							if ( $transaction ) {
-								$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+								$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 							}
 							echo "<p class='error'>" . esc_html( $e->getMessage() ) . '</p>';
 						}
@@ -344,6 +358,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 						$job['state'] = $fresh['state']; // Paused or stopped from the screen meanwhile.
 					}
 					self::put_job( $job );
+					if ( in_array( $job['state'], array( 'done', 'failed' ), true ) ) {
+						self::ended( $job );
+					}
 					if ( 'running' !== $job['state'] ) {
 						break;
 					}
@@ -390,33 +407,51 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
 			// Kept as WordPress hands it to the row handler (slashed): the rows run exactly as when the screen sends them.
-			$request = $_POST; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized where the row handler uses it.
-			$action  = isset( $request['row_action'] ) ? sanitize_key( wp_unslash( $request['row_action'] ) ) : '';
-			$token   = WPFactory_WC_PROCM_Uploads::request_token();
+			$job = self::start_job( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized where the row handler uses it.
+			if ( is_wp_error( $job ) ) {
+				wp_send_json_error( array( 'message' => $job->get_error_message() ) );
+			}
+			wp_send_json_success( self::view( $job ) );
+		}
+
+		/**
+		 * Starts a job with a row request (as the screen sends it: row_action, the upload token, the mapping and
+		 * options); also used by Pro's whole-store workbook. Returns the job, or a WP_Error with the reason.
+		 *
+		 * @param array $request Request fields (slashed, as in $_POST).
+		 * @return array|WP_Error
+		 */
+		public static function start_job( $request ) {
+			$action = isset( $request['row_action'] ) ? sanitize_key( wp_unslash( $request['row_action'] ) ) : '';
+			$token  = isset( $request[ WPFactory_WC_PROCM_Uploads::FIELD ] ) && preg_match( '/^[a-z0-9]{32}$/', (string) $request[ WPFactory_WC_PROCM_Uploads::FIELD ] ) ? (string) $request[ WPFactory_WC_PROCM_Uploads::FIELD ] : '';
 			if ( ! isset( self::$handlers[ $action ] ) ) {
-				wp_send_json_error( array( 'message' => __( 'This kind of import cannot run in the background.', 'store-migration-products-orders-import-export-with-excel' ) ) );
+				return new WP_Error( 'smx_job', __( 'This kind of import cannot run in the background.', 'store-migration-products-orders-import-export-with-excel' ) );
 			}
 			list( , $kind, $total_field ) = self::$handlers[ $action ];
 			if ( '*' === $kind ) {
 				// The import engine handles every data type; the request names it.
 				$kind = isset( $request['smx_kind'] ) ? sanitize_key( wp_unslash( $request['smx_kind'] ) ) : '';
 				if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) || ! WPFactory_WC_PROCM_Engine::processor( $kind ) ) {
-					wp_send_json_error( array( 'message' => __( 'This kind of import is not available.', 'store-migration-products-orders-import-export-with-excel' ) ) );
+					return new WP_Error( 'smx_job', __( 'This kind of import is not available.', 'store-migration-products-orders-import-export-with-excel' ) );
 				}
 			}
-			if ( '' === $token || '' === WPFactory_WC_PROCM_Uploads::path( $kind ) ) {
-				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::missing() ) ) );
+			$post  = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$_POST = $request; // Uploads::path() reads the token of the request.
+			$path  = '' === $token ? '' : WPFactory_WC_PROCM_Uploads::path( $kind );
+			$_POST = $post;
+			if ( '' === $path ) {
+				return new WP_Error( 'smx_job', wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::missing() ) );
 			}
 			if ( class_exists( 'WPFactory_WC_PROCM_Engine' ) && WPFactory_WC_PROCM_Engine::ACTION === $action && empty( $request['smx_dry'] ) ) {
 				// Nothing is saved until the file was checked with these settings and its problem rows are fixed or skipped.
 				$why = WPFactory_WC_PROCM_Engine::can_run( $kind, $token, $request );
 				if ( '' !== $why ) {
-					wp_send_json_error( array( 'message' => $why ) );
+					return new WP_Error( 'smx_job', $why );
 				}
 			}
 			$existing = self::get_job( $token );
 			if ( $existing && in_array( $existing['state'], array( 'running', 'paused' ), true ) ) {
-				wp_send_json_success( self::view( $existing ) ); // Started already (a second click).
+				return $existing; // Started already (a second click).
 			}
 			unset( $request['action'], $request['row_action'], $request['secNonce'], $request['_wp_http_referer'], $request['start'] );
 			$request['action'] = $action;
@@ -441,7 +476,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 			);
 			self::put_job( $job );
 			self::schedule( $token );
-			wp_send_json_success( self::view( $job ) );
+			return $job;
 		}
 
 		/**
@@ -489,6 +524,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 			} elseif ( 'stop' === $want && in_array( $job['state'], array( 'running', 'paused' ), true ) ) {
 				$job['state'] = 'stopped';
 				self::unschedule( $job['token'] );
+				self::ended( $job ); // Before the sheet goes: the history keeps the failed rows' cells.
 				$path         = WPFactory_WC_PROCM_Uploads::path( $job['kind'] );
 				if ( '' !== $path ) {
 					WPFactory_WC_PROCM_Uploads::delete( $path );
@@ -499,6 +535,20 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 				self::schedule( $job['token'] );
 			}
 			wp_send_json_success( self::view( $job ) );
+		}
+
+		/**
+		 * Announces a job that ended (done, failed or stopped), once.
+		 *
+		 * @param array $job Job.
+		 */
+		private static function ended( $job ) {
+			/**
+			 * A background job ended (done, failed or stopped).
+			 *
+			 * @param array $job Job.
+			 */
+			do_action( 'wpfactory_wc_procm_job_end', $job );
 		}
 
 		/**

@@ -170,7 +170,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 		 *
 		 * @return array
 		 */
-		private static function statuses() {
+		protected static function statuses() {
 			$out = array();
 			foreach ( wc_get_order_statuses() as $key => $label ) {
 				if ( 'wc-checkout-draft' === $key ) {
@@ -192,7 +192,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 			$f = array(
 				'number'               => array( 'label' => __( 'Order number', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ),
 				'id'                   => array( 'label' => __( 'Order ID', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'int', 'fixed' => true ),
-				'status'               => array( 'label' => __( 'Status', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'enum', 'options' => self::statuses() ),
+				'status'               => array( 'label' => __( 'Status', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'enum', 'options' => static::statuses() ),
 				'date_created'         => array( 'label' => __( 'Order date', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'date' ),
 				'date_paid'            => array( 'label' => __( 'Paid date', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'date' ),
 				'date_completed'       => array( 'label' => __( 'Completed date', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'date' ),
@@ -251,7 +251,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 				'note_date'            => array( 'label' => __( 'Note date', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'date' ),
 				'note_customer'        => array( 'label' => __( 'Note to customer', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'bool' ),
 			);
-			return $f;
+			return $this->extend( $f );
 		}
 
 		/**
@@ -685,7 +685,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 						'post_status'      => array( 'publish', 'private', 'draft', 'pending', 'future' ),
 						'fields'           => 'ids',
 						'numberposts'      => 2,
-						'suppress_filters' => true,
+						'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact lookup by key; translation and query filters must not change it.
 					)
 				);
 				if ( 1 === count( $ids ) ) {
@@ -741,7 +741,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 				}
 				$ids = array();
 				foreach ( array_keys( $found ) as $id ) {
-					$o = self::order( $id );
+					$o = static::order( $id );
 					if ( $o && (string) $o->get_order_number() === $value ) {
 						$ids[] = $id;
 					}
@@ -749,7 +749,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 			} else {
 				$ids = self::orders_with( self::ID_META, $value );
 				if ( ctype_digit( $value ) ) {
-					$o        = self::order( (int) $value );
+					$o        = static::order( (int) $value );
 					$original = $o ? (string) $o->get_meta( self::ID_META, true, 'edit' ) : '';
 					if ( $o && ( '' === $original || $original === $value ) ) {
 						$ids[] = (int) $value;
@@ -783,7 +783,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 				array_filter(
 					array_map( 'intval', $ids ),
 					function ( $id ) {
-						return (bool) self::order( $id );
+						return (bool) static::order( $id );
 					}
 				)
 			);
@@ -795,9 +795,18 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 		 * @param int $id Id.
 		 * @return WC_Order|null
 		 */
-		private static function order( $id ) {
+		protected static function order( $id ) {
 			$o = $id ? wc_get_order( $id ) : null;
-			return ( $o instanceof WC_Order && 'shop_order' === $o->get_type() && 'trash' !== $o->get_status() ) ? $o : null;
+			return ( $o instanceof WC_Order && static::order_type() === $o->get_type() && 'trash' !== $o->get_status() ) ? $o : null;
+		}
+
+		/**
+		 * The order type this processor imports (Pro subscriptions: shop_subscription).
+		 *
+		 * @return string
+		 */
+		protected static function order_type() {
+			return 'shop_order';
 		}
 
 		/**
@@ -806,7 +815,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 		 * @param int $id Id.
 		 */
 		protected function load( $id ) {
-			return self::order( $id );
+			return static::order( $id );
 		}
 
 		/**
@@ -1471,7 +1480,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 		 * @return array
 		 */
 		public function use_id( $data, $postarr, $raw = array(), $update = false ) {
-			if ( $this->want_id && ! $update && empty( $postarr['ID'] ) && isset( $data['post_type'] ) && in_array( $data['post_type'], array( 'shop_order', 'shop_order_placehold' ), true ) ) {
+			if ( $this->want_id && ! $update && empty( $postarr['ID'] ) && isset( $data['post_type'] ) && in_array( $data['post_type'], array( static::order_type(), 'shop_order_placehold' ), true ) ) {
 				$data['ID']    = $this->want_id;
 				$this->want_id = 0;
 			}
@@ -1773,55 +1782,69 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Orders' ) ) :
 		}
 
 		/**
-		 * Orders to export: every order that is not in the trash or a checkout draft, oldest first.
+		 * Orders to export: every order that is not in the trash or a checkout draft, oldest first (filters: status,
+		 * order date from and to).
 		 *
-		 * @param array $args Filters (none yet).
-		 * @return array
+		 * @param array $args status (without "wc-"), date_from, date_to (Y-m-d).
+		 * @return int[]
 		 */
-		public function records( $args = array() ) {
+		public function record_ids( $args = array() ) {
 			$statuses = array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) );
-			return wc_get_orders(
-				array(
-					'type'    => 'shop_order',
-					'status'  => $statuses,
-					'limit'   => -1,
-					'orderby' => 'ID',
-					'order'   => 'ASC',
-				)
+			if ( ! empty( $args['status'] ) ) {
+				$want     = array_map(
+					function ( $s ) {
+						return 'wc-' . preg_replace( '/^wc-/', '', $s );
+					},
+					(array) $args['status']
+				);
+				$statuses = array_values( array_intersect( $statuses, $want ) );
+			}
+			if ( ! $statuses ) {
+				return array();
+			}
+			$query = array(
+				'type'    => static::order_type(),
+				'status'  => $statuses,
+				'limit'   => -1,
+				'orderby' => 'ID',
+				'order'   => 'ASC',
+				'return'  => 'ids',
 			);
+			if ( ! empty( $args['date_from'] ) || ! empty( $args['date_to'] ) ) {
+				$from                  = ! empty( $args['date_from'] ) ? strtotime( get_gmt_from_date( $args['date_from'] . ' 00:00:00' ) . ' UTC' ) : 0;
+				$to                    = ! empty( $args['date_to'] ) ? strtotime( get_gmt_from_date( $args['date_to'] . ' 23:59:59' ) . ' UTC' ) : time() + DAY_IN_SECONDS;
+				$query['date_created'] = $from . '...' . $to;
+			}
+			return array_map( 'intval', wc_get_orders( $query ) );
 		}
 
 		/**
-		 * Export columns: every import field except the unit price (the line totals are exact), and the fee, coupon,
-		 * refund and note columns only when an exported order has one.
+		 * An order to export, or null.
 		 *
-		 * @param array $records Orders being exported.
+		 * @param int $id Id.
+		 */
+		public function record( $id ) {
+			return static::order( (int) $id );
+		}
+
+		/**
+		 * The unit price is not exported (the line totals are exact).
+		 *
 		 * @return array
 		 */
-		public function export_fields( $records = array() ) {
-			$used = array();
-			foreach ( $records as $o ) {
-				foreach ( array( 'fee_name', 'coupon_code', 'refund_amount', 'note' ) as $kind ) {
-					if ( ! isset( $used[ $kind ] ) && $this->lines_of( $o, $kind ) ) {
-						$used[ $kind ] = true;
-					}
-				}
-			}
-			$out  = array();
-			$skip = array();
-			foreach ( self::LINES as $carrier => $parts ) {
-				if ( in_array( $carrier, array( 'item_product', 'shipping_method' ), true ) || isset( $used[ $carrier ] ) ) {
-					continue;
-				}
-				foreach ( array_keys( $parts ) as $field ) {
-					$skip[ $field ] = true;
-				}
-			}
-			$skip['item_price'] = true;
-			foreach ( array_keys( $this->fields() ) as $key ) {
-				if ( ! isset( $skip[ $key ] ) ) {
-					$out[] = $key;
-				}
+		public function export_skip() {
+			return array( 'item_price' );
+		}
+
+		/**
+		 * Fee, coupon, refund and note columns are left out when no exported order has one.
+		 *
+		 * @return array
+		 */
+		public function export_optional() {
+			$out = array();
+			foreach ( array( 'fee_name', 'coupon_code', 'refund_amount', 'note' ) as $kind ) {
+				$out[] = array_keys( self::LINES[ $kind ] );
 			}
 			return $out;
 		}

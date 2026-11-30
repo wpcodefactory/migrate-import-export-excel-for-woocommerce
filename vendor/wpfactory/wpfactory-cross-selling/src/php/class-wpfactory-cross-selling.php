@@ -2,7 +2,7 @@
 /**
  * WPFactory Cross-Selling
  *
- * @version 1.0.5
+ * @version 1.1.0
  * @since   1.0.0
  * @author  WPFactory
  */
@@ -32,7 +32,7 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 		 *
 		 * @var string
 		 */
-		protected $version = '1.0.6';
+		protected $version = '1.2.3';
 
 		/**
 		 * Setup args.
@@ -51,15 +51,6 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 		 * @var Products
 		 */
 		public $products;
-
-		/**
-		 * Banners.
-		 *
-		 * @since   1.0.4
-		 *
-		 * @var Banners
-		 */
-		public $banners;
 
 		/**
 		 * Product categories.
@@ -82,7 +73,7 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 		/**
 		 * Setups the class.
 		 *
-		 * @version 1.0.5
+		 * @version 1.0.7
 		 * @since   1.0.0
 		 *
 		 * @param $args
@@ -98,19 +89,20 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 				'recommendations_box'  => array(),
 			) );
 
-			// Recommendations page.
+			// Recommendations page. Since 1.2.0 the My Plugins page replaces it; these args are only
+			// used when My Plugins could not boot (see Recommendations_Page).
 			$args['recommendations_page'] = wp_parse_args( $args['recommendations_page'], array(
-				'page_title'      => __( 'WPFactory Recommendations', 'wpfactory-cross-selling' ),
-				'menu_title'      => __( 'Recommendations', 'wpfactory-cross-selling' ),
+				'page_title'      => __( 'My Plugins', 'wpfactory-cross-selling' ),
+				'menu_title'      => __( 'My Plugins', 'wpfactory-cross-selling' ),
 				'menu_capability' => '',
 				'menu_position'   => 2,
 				'action_link'     => array()
 			) );
 
-			// Recommendations page action link.
+			// Plugins screen action link.
 			$args['recommendations_page']['action_link'] = wp_parse_args( $args['recommendations_page']['action_link'], array(
 				'enable' => true,
-				'label'  => __( 'Recommendations', 'wpfactory-cross-selling' ),
+				'label'  => __( 'My Plugins', 'wpfactory-cross-selling' ),
 			) );
 
 			// Recommendations box.
@@ -130,7 +122,7 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 		/**
 		 * Initializes the class.
 		 *
-		 * @version 1.0.4
+		 * @version 1.0.7
 		 * @since   1.0.0
 		 *
 		 * @return void
@@ -143,10 +135,6 @@ if ( ! class_exists( 'WPFactory\WPFactory_Cross_Selling\WPFactory_Cross_Selling'
 
 			// Products.
 			$this->products = new Products();
-
-			// Banners.
-			$this->banners = new Banners();
-			$this->banners->set_wpfactory_cross_selling( $this );
 
 			// Product Categories.
 			$this->product_categories = new Product_Categories();

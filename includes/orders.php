@@ -20,7 +20,7 @@ class StoreMigrationWooCommerce_Orders {
 	public $offset         = '';
 	public $keyword        = '';
 	public $status         = 'wc-completed';
-	public $proUrl         = 'https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel';
+	public $proUrl         = 'https://wpfactory.com/item/all-in-one-woocommerce-migration-import-export-to-excel/';
 	public $countrycodes   = array(
 		'Afghanistan'                                  => 'AF',
 		'Åland Islands'                                => 'AX',
@@ -276,7 +276,7 @@ class StoreMigrationWooCommerce_Orders {
 	public function get_product_by_sku( $sku ) {
 		global $wpdb;
 
-		$product_id = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE meta_key='_sku' AND meta_value='%s' LIMIT 1", $sku ) );
+		$product_id = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE meta_key='_sku' AND meta_value=%s LIMIT 1", $sku ) );
 
 		if ( $product_id ) {
 			return $product_id;
@@ -291,18 +291,18 @@ class StoreMigrationWooCommerce_Orders {
 		<?php esc_html_e( 'IMPORT / UPDATE Orders', 'store-migration-products-orders-import-export-with-excel' ); ?>
 		</h2>
 
-		<h3><?php print esc_html( 'You can import Orders for Simple Products.', 'store-migration-products-orders-import-export-with-excel' ); ?> <?php print esc_html( 'If you need to import Orders with Variable products go for the ', 'store-migration-products-orders-import-export-with-excel' ); ?><a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php print esc_html( 'PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ); ?></a></h3>
+		<h3><?php print esc_html( 'You can import Orders for Simple Products.', 'store-migration-products-orders-import-export-with-excel' ); ?></h3>
 		<p>
 			<?php
-			_e( 'Download the sample excel file, save it and add your Orders. Upload it using the form below.', 'store-migration-products-orders-import-export-with-excel' );
+			esc_html_e( 'Download the sample excel file, save it and add your Orders. Upload it using the form below.', 'store-migration-products-orders-import-export-with-excel' );
 			?>
-						<a href='<?php echo plugins_url( '../example_excel/import_orders.xlsx', __FILE__ ); ?>'>
-				<?php _e( 'Orders Excel Sample', 'store-migration-products-orders-import-export-with-excel' ); ?>
+						<a href='<?php echo esc_url( plugins_url( '../example_excel/import_orders.xlsx', __FILE__ ) ); ?>'>
+				<?php esc_html_e( 'Orders Excel Sample', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</a>
 		</p>
 
 		<div>
-			<form method="post" id='orders_import' enctype="multipart/form-data" action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=orders' ); ?>">
+			<form method="post" id='orders_import' enctype="multipart/form-data" action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=orders' ) ); ?>">
 
 				<table class="form-table">
 						<tr valign="top">
@@ -327,7 +327,7 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function importOrders() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && isset( $_POST['importOrders'] ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importOrders'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
@@ -367,22 +367,16 @@ class StoreMigrationWooCommerce_Orders {
 					<div class='ajaxResponse'></div>
 
 					<div class='woo-form-wrapper'>
-						<form method='POST' id ='orders_process' action= "<?php print admin_url( 'admin.php?page=store-migration-woocommerce&tab=orders' ); ?>">
+						<form method='POST' id ='orders_process' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=orders' ) ); ?>">
 
 							<p>
 								<?php esc_html_e( 'DATA MAPPING: Drag and drop excel columns on the right to orders properties on the left.', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</p>
-							<p class='proVersion'>
-								<i ><b > <?php esc_html_e( 'Auto Match Columns - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?> <input type='checkbox' disabled  /> </b></i>
 							</p>
 
 							<div class='columns3 border'>
 
 								<p class=''>
 									<input type='checkbox' name='same_address' id='same_address' value='yes'  /> <b> <?php esc_html_e( 'Shipping same as Billing address', 'store-migration-products-orders-import-export-with-excel' ); ?> </b>
-								</p>
-								<p class='proVersion'>
-									<input type='checkbox' disabled readonly /> <b> <?php esc_html_e( 'Create user if not exist - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?> </b>
 								</p>
 								<p class=''>
 									<b> <?php esc_html_e( 'Product to Orders by', 'store-migration-products-orders-import-export-with-excel' ); ?> </b>
@@ -395,7 +389,7 @@ class StoreMigrationWooCommerce_Orders {
 								</p>
 
 								<h2>
-									<?php _e( 'EXCEL COLUMNS', 'store-migration-products-orders-import-export-with-excel' ); ?>
+									<?php esc_html_e( 'EXCEL COLUMNS', 'store-migration-products-orders-import-export-with-excel' ); ?>
 								</h2>
 
 								<p>
@@ -433,12 +427,10 @@ class StoreMigrationWooCommerce_Orders {
 											<b>' . esc_html( 'PRODUCT ID, TITLE OR SKU', 'store-migration-products-orders-import-export-with-excel' ) . " </b> <input type='text' name='product_ids' required readonly class='droppable' placeholder='Drop here column' />
 										</p>";
 									} elseif ( $meta === 'coupon_code' ) {
-										echo "<p class='proVersion'>
-											<b>" . esc_html( 'Coupons - PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ) . ' </b>
-										</p>';
+										// Coupons on orders: the new import screens.
 									} else {
 										echo '<p>
-												<b>' . strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
+												<b>' . esc_html( strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
 										</p>";
 									}
 								}
@@ -453,7 +445,7 @@ class StoreMigrationWooCommerce_Orders {
 					<?php
 
 				} else {
-					'<h3>' . _e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' ) . '</h3>';
+					esc_html_e( 'Invalid File:Please Upload Excel File', 'store-migration-products-orders-import-export-with-excel' );
 				}
 			}
 		}
@@ -461,7 +453,7 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function importOrders_process() {
 
-		if ( isset( $_POST['ordersfinalupload'] ) && current_user_can( 'administrator' ) ) {
+		if ( isset( $_POST['ordersfinalupload'] ) && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			$time_start = microtime( true );
 
@@ -510,8 +502,8 @@ class StoreMigrationWooCommerce_Orders {
 				$user_id = (int) $user->ID; // FOR ADDRESS USE ONLY
 			}
 
-			$date           = date( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_date'] ] ) ) );
-			$order_pay_date = date( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] ) ) );
+			$date           = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_date'] ] ) ) );
+			$order_pay_date = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] ) ) );
 
 			$first_name = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['first_name'] ] );
 			$last_name  = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['last_name'] ] );
@@ -759,7 +751,7 @@ class StoreMigrationWooCommerce_Orders {
 					<?php esc_html_e( 'Filter & Fields to Show', 'store-migration-products-orders-import-export-with-excel' ); ?>
 				</p>
 
-				<form name='exportOrdersForm' id='exportOrdersForm' method='post' action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportOrders' ); ?>" >
+				<form name='exportOrdersForm' id='exportOrdersForm' method='post' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportOrders' ) ); ?>" >
 					<table class='wp-list-table widefat fixed table table-bordered'>
 
 						<tr>
@@ -867,7 +859,7 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function exportOrders() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && $_REQUEST['columnsToShow'] ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -974,7 +966,7 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function exportOrders_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -1041,13 +1033,13 @@ class StoreMigrationWooCommerce_Orders {
 								<?php } ?>
 
 									<?php if ( $meta === 'get_date_created()' ) { ?>
-									<td><?php print esc_html( date( 'd M Y h:i:s', strtotime( $order->get_date_created() ) ) ); ?></td>
+									<td><?php print esc_html( gmdate( 'd M Y h:i:s', strtotime( $order->get_date_created() ) ) ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_date_completed()' ) { ?>
-									<td><?php print esc_html( date( 'd M Y h:i:s', strtotime( $order->get_date_completed() ) ) ); ?></td>
+									<td><?php print esc_html( gmdate( 'd M Y h:i:s', strtotime( $order->get_date_completed() ) ) ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_date_paid()' ) { ?>
-									<td><?php print esc_html( date( 'd M Y h:i:s', strtotime( $order->get_date_paid() ) ) ); ?></td>
+									<td><?php print esc_html( gmdate( 'd M Y h:i:s', strtotime( $order->get_date_paid() ) ) ); ?></td>
 								<?php } ?>
 
 									<?php if ( $meta === 'get_customer_id()' ) { ?>
@@ -1116,27 +1108,27 @@ class StoreMigrationWooCommerce_Orders {
 								<?php } ?>
 
 									<?php if ( $meta === 'get_total_tax()' ) { ?>
-									<td><?php print $order->get_total_tax(); ?></td>
+									<td><?php echo esc_html( $order->get_total_tax() ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_total_discount()' ) { ?>
-									<td><?php print $order->get_total_discount(); ?></td>
+									<td><?php echo esc_html( $order->get_total_discount() ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_shipping_total()' ) { ?>
-									<td><?php print $order->get_shipping_total(); ?></td>
+									<td><?php echo esc_html( $order->get_shipping_total() ); ?></td>
 								<?php } ?>
 
 									<?php if ( $meta === 'get_total_refunded()' ) { ?>
-									<td><?php print $order->get_total_refunded(); ?></td>
+									<td><?php echo esc_html( $order->get_total_refunded() ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_subtotal()' ) { ?>
-									<td><?php print $order->get_subtotal(); ?></td>
+									<td><?php echo esc_html( $order->get_subtotal() ); ?></td>
 								<?php } ?>
 									<?php if ( $meta === 'get_total()' ) { ?>
-									<td><?php print $order->get_total(); ?></td>
+									<td><?php echo esc_html( $order->get_total() ); ?></td>
 								<?php } ?>
 
 									<?php if ( $meta === 'get_payment_method_title()' ) { ?>
-									<td><?php print $order->get_payment_method_title(); ?></td>
+									<td><?php echo esc_html( $order->get_payment_method_title() ); ?></td>
 								<?php } ?>
 
 									<?php
@@ -1151,7 +1143,7 @@ class StoreMigrationWooCommerce_Orders {
 										}
 
 										?>
-									<td><?php print implode( ',', $productIds ); ?></td>
+									<td><?php echo esc_html( implode( ',', $productIds ) ); ?></td>
 									<?php } ?>
 
 									<?php
@@ -1163,7 +1155,7 @@ class StoreMigrationWooCommerce_Orders {
 										}
 
 										?>
-									<td><?php print implode( ',', $productnames ); ?></td>
+									<td><?php echo esc_html( implode( ',', $productnames ) ); ?></td>
 									<?php } ?>
 
 									<?php
@@ -1176,7 +1168,7 @@ class StoreMigrationWooCommerce_Orders {
 										}
 
 										?>
-									<td><?php print implode( ',', $productQuantities ); ?></td>
+									<td><?php echo esc_html( implode( ',', $productQuantities ) ); ?></td>
 									<?php } ?>
 
 									<?php

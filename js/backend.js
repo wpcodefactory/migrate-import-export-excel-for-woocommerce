@@ -14,67 +14,45 @@
 		$( '.eshopMigrationWooCommerce .message' ).text( msg ).addClass( 'error' ).removeClass( 'success' );
 	}
 
- 		$("#eshopMigrationWooCommerce_signup").on('submit',function(e){
-			e.preventDefault();
-			var dat = $(this).serialize();
-			$.ajax({
+	// The earlier screens' download (TableExport and SheetJS are gone): the export table as a .csv file
+	// that Excel opens (UTF-8 with BOM), each cell as shown on screen. A cell that would start a formula gets a ' first.
+	if ( ! $.fn.tableExport ) {
+		$.fn.tableExport = function() {
+			return this.each( function() {
+				var table = this;
+				var $t = $( table );
+				var btn = $( '<button type="button" class="button csv"></button>' ).text( eshopMigrationWooCommerce.exportCsv || 'Export to csv' );
+				$t.children( 'caption.tableexport-caption' ).remove();
+				btn.on( 'click', function() {
+					var lines = [];
+					$t.find( 'thead > tr, tbody > tr, tfoot > tr' ).each( function() {
+						var cells = [];
+						$( this ).children( 'th, td' ).each( function() {
+							var v = $.trim( this.textContent );
+							if ( /^[=+@\t\r]/.test( v ) || ( /^-/.test( v ) && isNaN( Number( v ) ) ) ) {
+								v = "'" + v;
+							}
+							cells.push( '"' + v.replace( /"/g, '""' ) + '"' );
+						} );
+						lines.push( cells.join( ',' ) );
+					} );
+					var blob = new Blob( [ '﻿' + lines.join( '\r\n' ) ], { type: 'text/csv;charset=utf-8' } );
+					var a = document.createElement( 'a' );
+					a.href = URL.createObjectURL( blob );
+					a.download = ( table.id || 'export' ) + '.csv';
+					document.body.appendChild( a );
+					a.click();
+					setTimeout( function() {
+						URL.revokeObjectURL( a.href );
+						a.parentNode.removeChild( a );
+					}, 1000 );
+				} );
+				$( '<caption class="tableexport-caption" style="caption-side: bottom"></caption>' ).append( btn ).prependTo( $t );
+			} );
+		};
+	}
 
-				url:	"https://extend-wp.com/wp-json/signups/v2/post",
-				data:  dat,
-				type: 'POST',
-				beforeSend: function(data) {
-						console.log(dat);
-				},
-				success: function(data){
-					alert(data);
-				},
-				complete: function(data){
-					dismiss();
-				}
-			});
-		});
-
-		function dismiss(){
-
-				var ajax_options = {
-					action: 'push_not',
-					data: 'title=1',
-					nonce: 'push_not',
-					url: eshopMigrationWooCommerce.ajax_url,
-				};
-
-				$.post( eshopMigrationWooCommerce.ajax_url, ajax_options, function(data) {
-					$(".eshopMigrationWooCommerce_notification").fadeOut();
-				});
-
-		}
-
-		$(".eshopMigrationWooCommerce_notification .dismiss").on('click',function(e){
-				dismiss();
-				console.log('clicked');
-
-		});
-
-	$(".proVersion").click(function(e){
-		e.preventDefault();
-		$("#eshopMigrationWooCommerceModal").slideDown();
-	});
-
-		$("#eshopMigrationWooCommerceModal .close").click(function(e){
-			e.preventDefault();
-			$("#eshopMigrationWooCommerceModal").fadeOut();
-		});
-
-		var modal = document.getElementById('eshopMigrationWooCommerceModal');
-
-		// When the user clicks anywhere outside of the modal, close it
-		window.onclick = function(event) {
-			if (event.target == modal) {
-				modal.style.display = "none";
-			}
-		}
-
-    $(function() {
+ 		    $(function() {
         $('.eshopMigrationWooCommerce .color').wpColorPicker();
     });
 

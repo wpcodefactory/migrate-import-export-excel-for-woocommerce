@@ -29,10 +29,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 		public static function init() {
 			add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'row' ) );
 			add_action( 'wp_ajax_wpfactory_wc_procm_fields', array( __CLASS__, 'ajax_fields' ) );
+			add_action( 'wp_ajax_wpfactory_wc_procm_upload', array( __CLASS__, 'ajax_upload' ) );
 			WPFactory_WC_PROCM_Report::init();
 			WPFactory_WC_PROCM_Matcher::init();
 			WPFactory_WC_PROCM_Export::init();
 			WPFactory_WC_PROCM_Processor_Orders::init();
+			WPFactory_WC_PROCM_History::init();
+			WPFactory_WC_PROCM_AI::init();
 			WPFactory_WC_PROCM_Jobs::register( self::ACTION, array( __CLASS__, 'row' ), '*', 'smx_total' );
 		}
 
@@ -104,9 +107,22 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 						$map,
 						! empty( $request['smx_emails'] ),
 						! empty( $request['smx_create_customers'] ),
+						self::extra( $request ),
 					)
 				)
 			);
+		}
+
+		/**
+		 * Extra import options from a request (smx_extra[]: flags an extension reads, such as Pro's trash).
+		 *
+		 * @param array $request Request fields.
+		 * @return array
+		 */
+		public static function extra( $request ) {
+			$out = isset( $request['smx_extra'] ) ? array_values( array_filter( array_map( 'sanitize_key', (array) wp_unslash( $request['smx_extra'] ) ) ) ) : array();
+			sort( $out );
+			return $out;
 		}
 
 		/**
@@ -213,6 +229,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 					'map'   => $map,
 					'token' => WPFactory_WC_PROCM_Uploads::request_token(),
 					'dry'   => $dry,
+					'extra' => self::extra( $_POST ),
 				);
 				if ( property_exists( $proc, 'emails' ) ) {
 					$proc->emails = ! empty( $_POST['smx_emails'] );
@@ -249,6 +266,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 							'result'  => array(
 								'create' => 'created',
 								'update' => 'updated',
+								'delete' => 'deleted',
 								'skip'   => 'skipped',
 								'fail'   => 'failed',
 							)[ $plan['action'] ],
@@ -263,16 +281,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				} else {
 					// The background runner opens its own transaction around the row.
 					if ( ! $bg ) {
-						$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 					}
 					try {
 						$out = array_merge( $out, $proc->run( $row, $map, $opts ) );
 						if ( ! $bg ) {
-							$wpdb->query( 'failed' === $out['result'] ? 'ROLLBACK' : 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							$wpdb->query( 'failed' === $out['result'] ? 'ROLLBACK' : 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 						}
 					} catch ( \Throwable $e ) {
 						if ( ! $bg ) {
-							$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement.
 						}
 						$out['result']  = 'failed';
 						$out['message'] = $e->getMessage();
@@ -280,6 +298,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				}
 			}
 			$out['row'] = $i;
+			if ( ! $dry && $proc && '' !== $path ) {
+				WPFactory_WC_PROCM_History::row( $kind, WPFactory_WC_PROCM_Uploads::request_token(), $out ); // For the import history.
+			}
 			if ( $dry && $proc && '' !== $path ) {
 				$out['dry'] = true;
 				WPFactory_WC_PROCM_Report::add( $kind, WPFactory_WC_PROCM_Uploads::request_token(), $out );
@@ -290,6 +311,48 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				return;
 			}
 			wp_send_json_success( $out );
+		}
+
+		/**
+		 * AJAX: stores an uploaded file for an import (smx_kind, file) and reads it once; answers the upload token, the
+		 * last row number and the file name. Every file type the importer reads (Pro adds XML and converts Shopify files).
+		 */
+		public static function ajax_upload() {
+			if ( ! WPFactory_WC_PROCM_Jobs::allowed() ) {
+				wp_send_json_error( array( 'message' => __( 'Sorry, you are not allowed to import.', 'store-migration-products-orders-import-export-with-excel' ) ), 403 );
+			}
+			check_ajax_referer( 'excel_process', 'secNonce' );
+			$kind = isset( $_POST['smx_kind'] ) ? sanitize_key( wp_unslash( $_POST['smx_kind'] ) ) : '';
+			if ( ! self::processor( $kind ) ) {
+				wp_send_json_error( array( 'message' => __( 'This kind of import is not available.', 'store-migration-products-orders-import-export-with-excel' ) ) );
+			}
+			$file = isset( $_FILES['file'] ) ? $_FILES['file'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by accepted() and stored under a random name.
+			$ext  = empty( $file['tmp_name'] ) ? '' : WPFactory_WC_PROCM_Uploads::accepted( $file );
+			if ( '' === $ext ) {
+				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::unreadable() ) ) );
+			}
+			$token = WPFactory_WC_PROCM_Uploads::token();
+			$path  = WPFactory_WC_PROCM_Uploads::store( $file['tmp_name'], $kind, $token, $ext );
+			if ( '' === $path ) {
+				wp_send_json_error( array( 'message' => __( 'The file could not be stored on the server.', 'store-migration-products-orders-import-export-with-excel' ) ) );
+			}
+			try {
+				$rows = WPFactory_WC_PROCM_Uploads::rows( $path );
+			} catch ( \Throwable $e ) {
+				$rows = array();
+			}
+			if ( count( $rows ) < 2 ) {
+				WPFactory_WC_PROCM_Uploads::delete( $path );
+				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::unreadable() ) ) );
+			}
+			wp_send_json_success(
+				array(
+					'token'   => $token,
+					'total'   => (int) max( array_keys( $rows ) ),
+					'file'    => sanitize_file_name( isset( $file['name'] ) ? (string) $file['name'] : '' ),
+					'columns' => count( (array) $rows[1] ),
+				)
+			);
 		}
 
 		/**

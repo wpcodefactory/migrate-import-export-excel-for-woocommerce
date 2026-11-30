@@ -81,7 +81,21 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		 */
 		public static function accepted( $file ) {
 			$ext = strtolower( pathinfo( isset( $file['name'] ) ? (string) $file['name'] : '', PATHINFO_EXTENSION ) );
-			return isset( self::READERS[ $ext ] ) ? $ext : '';
+			return isset( self::types()[ $ext ] ) ? $ext : '';
+		}
+
+		/**
+		 * File types the importer reads: extension => reader (Pro adds xml, read by its own reader).
+		 *
+		 * @return array
+		 */
+		public static function types() {
+			/**
+			 * File types the importer reads.
+			 *
+			 * @param array $types Extension => PhpSpreadsheet reader name.
+			 */
+			return (array) apply_filters( 'wpfactory_wc_procm_file_types', self::READERS );
 		}
 
 		/**
@@ -93,8 +107,50 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		 * @param string $ext      From accepted().
 		 */
 		public static function store( $tmp_name, $kind, $token, $ext ) {
-			$path = self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.' . $ext;
-			return move_uploaded_file( $tmp_name, $path ) ? $path : '';
+			return self::move( $tmp_name, self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.' . $ext );
+		}
+
+		/**
+		 * Moves an uploaded temp file to the given path in the private folder with WordPress's upload handler.
+		 *
+		 * @param string $tmp_name Uploaded temp file.
+		 * @param string $path     Target path (its folder is the private folder).
+		 * @return string The stored path, or '' on failure.
+		 */
+		public static function move( $tmp_name, $path ) {
+			if ( ! function_exists( 'wp_handle_upload' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			$dir  = dirname( $path );
+			$name = basename( $path );
+			// Into the private folder under the given name, not the media library.
+			$to_private = function ( $up ) use ( $dir ) {
+				$up['path']   = $dir;
+				$up['url']    = '';
+				$up['subdir'] = '';
+				$up['error']  = false;
+				return $up;
+			};
+			add_filter( 'upload_dir', $to_private, 999 );
+			$file  = array(
+				'name'     => $name,
+				'type'     => '',
+				'tmp_name' => $tmp_name,
+				'error'    => 0,
+				'size'     => (int) @filesize( $tmp_name ), // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			);
+			$moved = wp_handle_upload(
+				$file,
+				array(
+					'test_form'                => false,
+					'test_type'                => false, // The caller checked the extension.
+					'unique_filename_callback' => function () use ( $name ) {
+						return $name;
+					},
+				)
+			);
+			remove_filter( 'upload_dir', $to_private, 999 );
+			return ( is_array( $moved ) && empty( $moved['error'] ) && ! empty( $moved['file'] ) ) ? $moved['file'] : '';
 		}
 
 		/**
@@ -140,7 +196,23 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 					return $rows;
 				}
 			}
-			$rows = self::load( $path )->getActiveSheet()->toArray( null, true, true, true );
+			/**
+			 * Rows of a file read by an extension (Pro: XML); null lets the spreadsheet reader read it.
+			 *
+			 * @param array|null $rows Rows (row number => column letter => cell).
+			 * @param string     $path File.
+			 */
+			$rows = apply_filters( 'wpfactory_wc_procm_read_rows', null, $path );
+			if ( ! is_array( $rows ) ) {
+				$rows = self::load( $path )->getActiveSheet()->toArray( null, true, true, true );
+			}
+			/**
+			 * Rows of a file once read, for converters (Pro: Shopify and Matrixify files).
+			 *
+			 * @param array  $rows Rows.
+			 * @param string $path File (its name starts with the data type).
+			 */
+			$rows = (array) apply_filters( 'wpfactory_wc_procm_rows', $rows, $path );
 			self::cache( $path, $rows );
 			return $rows;
 		}
@@ -185,7 +257,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 			if ( '' === $token ) {
 				return '';
 			}
-			foreach ( array_keys( self::READERS ) as $ext ) {
+			foreach ( array_keys( self::types() ) as $ext ) {
 				$path = self::dir() . '/' . sanitize_key( $kind ) . '-' . $token . '.' . $ext;
 				if ( file_exists( $path ) ) {
 					return $path;
@@ -232,6 +304,12 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 					}
 				}
 			}
+			// Once: the 3.0 sign-up notice flags (the notice and its sign-up are gone).
+			if ( '1' !== get_option( 'wpfactory_wc_procm_legacy_cleaned' ) ) {
+				delete_transient( 'eshopMigrationWooCommerce_notification' );
+				delete_transient( 'eshopMigrationWooCommercePro_notification' );
+				update_option( 'wpfactory_wc_procm_legacy_cleaned', '1', true );
+			}
 		}
 
 		/**
@@ -241,6 +319,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 			$up  = wp_upload_dir( null, false );
 			$dir = trailingslashit( $up['basedir'] ) . 'store-migration-excel';
 			foreach ( (array) glob( $dir . '/*-*.*' ) as $f ) {
+				if ( 0 === strpos( basename( $f ), 'history-' ) ) {
+					continue; // Import history: kept 30 days (WPFactory_WC_PROCM_History).
+				}
 				// Sheets of imports that are running or paused in the background stay.
 				if ( preg_match( '/-([a-z0-9]{32})\.[a-z]+$/', $f, $m ) && class_exists( 'WPFactory_WC_PROCM_Jobs' ) && WPFactory_WC_PROCM_Jobs::keeps( $m[1] ) ) {
 					continue;

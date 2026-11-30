@@ -27,7 +27,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		 * Fields.
 		 */
 		public function fields() {
-			return array(
+			return $this->extend(
+				array(
 				'code'                        => array( 'label' => __( 'Code', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ),
 				'description'                 => array( 'label' => __( 'Description', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ),
 				'discount_type'               => array(
@@ -64,6 +65,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 						'private' => array(),
 					),
 				),
+				)
 			);
 		}
 
@@ -362,31 +364,28 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Coupons' ) ) :
 		}
 
 		/**
-		 * Coupons to export: every coupon that is not in the trash, oldest first.
+		 * Coupons to export: every coupon that is not in the trash, oldest first (filter: status).
 		 *
-		 * @param array $args Filters (none yet).
-		 * @return array
+		 * @param array $args status.
+		 * @return int[]
 		 */
-		public function records( $args = array() ) {
-			$out = array();
-			$ids = get_posts(
-				array(
-					'post_type'        => 'shop_coupon',
-					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-					'numberposts'      => -1,
-					'orderby'          => 'ID',
-					'order'            => 'ASC',
-					'fields'           => 'ids',
-					'suppress_filters' => true,
+		public function record_ids( $args = array() ) {
+			$all      = array( 'publish', 'draft', 'pending', 'private', 'future' );
+			$statuses = ! empty( $args['status'] ) ? array_values( array_intersect( (array) $args['status'], $all ) ) : $all;
+			return $statuses ? array_map(
+				'intval',
+				get_posts(
+					array(
+						'post_type'        => 'shop_coupon',
+						'post_status'      => $statuses,
+						'numberposts'      => -1,
+						'orderby'          => 'ID',
+						'order'            => 'ASC',
+						'fields'           => 'ids',
+						'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact lookup by key; translation and query filters must not change it.
+					)
 				)
-			);
-			foreach ( $ids as $id ) {
-				$c = $this->load( (int) $id );
-				if ( $c ) {
-					$out[] = $c;
-				}
-			}
-			return $out;
+			) : array();
 		}
 
 		/**

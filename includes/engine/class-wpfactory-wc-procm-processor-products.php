@@ -210,7 +210,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 				/* translators: %d: attribute number */
 				$fields[ "attribute_{$n}_default" ] = array( 'label' => sprintf( __( 'Attribute %d default', 'store-migration-products-orders-import-export-with-excel' ), $n ), 'type' => 'text', 'ci' => true );
 			}
-			return $fields;
+			return $this->extend( $fields );
 		}
 
 		/**
@@ -330,7 +330,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 					'numberposts'      => 2,
 					'orderby'          => 'ID',
 					'order'            => 'ASC',
-					'suppress_filters' => true,
+					'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact lookup by key; translation and query filters must not change it.
 				)
 			);
 			if ( count( $ids ) > 1 ) {
@@ -1603,62 +1603,112 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		}
 
 		/**
-		 * Products and variations to export: every product that is not in the trash, each variable product followed
-		 * by its variations.
+		 * Products and variations to export: every product that is not in the trash (filters: status, type,
+		 * category), each variable product followed by its variations in WooCommerce's order.
 		 *
-		 * @param array $args Filters (none yet).
-		 * @return array
+		 * @param array $args status, type, category (term IDs, with their children).
+		 * @return int[]
 		 */
-		public function records( $args = array() ) {
-			$out = array();
-			$ids = get_posts(
-				array(
-					'post_type'        => 'product',
-					'post_status'      => self::STATUSES,
-					'numberposts'      => -1,
-					'orderby'          => 'ID',
-					'order'            => 'ASC',
-					'fields'           => 'ids',
-					'suppress_filters' => true,
-				)
+		public function record_ids( $args = array() ) {
+			global $wpdb;
+			$types = array( 'simple', 'variable', 'grouped', 'external' );
+			$query = array(
+				'post_type'        => 'product',
+				'post_status'      => ! empty( $args['status'] ) ? array_values( array_intersect( (array) $args['status'], self::STATUSES ) ) : self::STATUSES,
+				'numberposts'      => -1,
+				'orderby'          => 'ID',
+				'order'            => 'ASC',
+				'fields'           => 'ids',
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact lookup by key; translation and query filters must not change it.
 			);
-			foreach ( $ids as $id ) {
-				$p = wc_get_product( $id );
-				if ( ! $p || ! in_array( $p->get_type(), array( 'simple', 'variable', 'grouped', 'external' ), true ) ) {
-					continue;
+			$tax   = array();
+			if ( ! empty( $args['type'] ) ) {
+				$tax[] = array(
+					'taxonomy' => 'product_type',
+					'field'    => 'slug',
+					'terms'    => array_values( array_intersect( (array) $args['type'], $types ) ),
+				);
+			}
+			if ( ! empty( $args['category'] ) ) {
+				$tax[] = array(
+					'taxonomy'         => 'product_cat',
+					'field'            => 'term_id',
+					'terms'            => array_map( 'intval', (array) $args['category'] ),
+					'include_children' => true,
+				);
+			}
+			if ( $tax ) {
+				$query['tax_query'] = $tax; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+			}
+			if ( ! $query['post_status'] ) {
+				return array();
+			}
+			$parents  = array_map( 'intval', get_posts( $query ) );
+			$variable = $parents ? array_map(
+				'intval',
+				get_posts(
+					array(
+						'post_type'        => 'product',
+						'post_status'      => 'any',
+						'post__in'         => $parents,
+						'numberposts'      => -1,
+						'fields'           => 'ids',
+						'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact lookup by key; translation and query filters must not change it.
+						'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+							array(
+								'taxonomy' => 'product_type',
+								'field'    => 'slug',
+								'terms'    => 'variable',
+							),
+						),
+					)
+				)
+			) : array();
+			$children = array();
+			foreach ( array_chunk( $variable, 500 ) as $chunk ) {
+				$rows = $wpdb->get_results( "SELECT ID, post_parent FROM {$wpdb->posts} WHERE post_type = 'product_variation' AND post_status IN ( 'publish', 'private' ) AND post_parent IN ( " . implode( ',', array_map( 'intval', $chunk ) ) . ' ) ORDER BY menu_order ASC, ID ASC' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- integers only.
+				foreach ( $rows as $r ) {
+					$children[ (int) $r->post_parent ][] = (int) $r->ID;
 				}
-				$out[] = $p;
-				if ( $p->is_type( 'variable' ) ) {
-					foreach ( $p->get_children() as $child ) {
-						$v = wc_get_product( $child );
-						if ( $v ) {
-							$out[] = $v;
-						}
-					}
+			}
+			$out = array();
+			foreach ( $parents as $id ) {
+				$out[] = $id;
+				if ( isset( $children[ $id ] ) ) {
+					$out = array_merge( $out, $children[ $id ] );
 				}
 			}
 			return $out;
 		}
 
 		/**
-		 * Export columns: every import field except "Images" (main image and gallery have their own columns), and
-		 * only as many attribute groups as the products use.
+		 * A product or variation of the types the import knows, or null.
 		 *
-		 * @param array $records Products being exported.
+		 * @param int $id Id.
+		 */
+		public function record( $id ) {
+			$p = wc_get_product( (int) $id );
+			return ( $p && in_array( $p->get_type(), array( 'simple', 'variable', 'grouped', 'external', 'variation' ), true ) ) ? $p : null;
+		}
+
+		/**
+		 * "Images" is not exported: the main image and the gallery have their own columns.
+		 *
 		 * @return array
 		 */
-		public function export_fields( $records = array() ) {
-			$most = 0;
-			foreach ( $records as $p ) {
-				$most = max( $most, count( $p->get_attributes( 'edit' ) ) );
-			}
-			$most = min( $most, self::attribute_count() );
-			$out  = array();
-			foreach ( array_keys( $this->fields() ) as $key ) {
-				if ( 'images' === $key || ( preg_match( '/^attribute_(\d+)_/', $key, $m ) && (int) $m[1] > $most ) ) {
-					continue;
-				}
-				$out[] = $key;
+		public function export_skip() {
+			return array( 'images' );
+		}
+
+		/**
+		 * Attribute groups no exported product uses are left out.
+		 *
+		 * @return array
+		 */
+		public function export_optional() {
+			$out = array();
+			for ( $n = 1; $n <= self::attribute_count(); $n++ ) {
+				$out[] = array( "attribute_{$n}_name", "attribute_{$n}_values", "attribute_{$n}_visible", "attribute_{$n}_global", "attribute_{$n}_default" );
 			}
 			return $out;
 		}

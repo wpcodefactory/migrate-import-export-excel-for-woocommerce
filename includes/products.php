@@ -25,7 +25,7 @@ class StoreMigrationWooCommerce_Products {
 	public $sku                 = '';
 	public $offset              = '';
 	public $plugin              = 'eshopMigrationWooCommerce';
-	public $proUrl              = 'https://extend-wp.com/product/products-reviews-orders-customers-woocommerce-migration-excel';
+	public $proUrl              = 'https://wpfactory.com/item/all-in-one-woocommerce-migration-import-export-to-excel/';
 
 	public function custom_product_fields() {
 
@@ -41,7 +41,7 @@ class StoreMigrationWooCommerce_Products {
 				AND $wpdb->postmeta.meta_key NOT RegExp '(^[_0-9].+$)'
 				AND $wpdb->postmeta.meta_key NOT RegExp '(^[0-9]+$)'
 			";
-			$meta_keys = $wpdb->get_col( $wpdb->prepare( $query, $post_type ) );
+			$meta_keys = $wpdb->get_col( $wpdb->prepare( $query, $post_type ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- the query text above holds only table names and one placeholder.
 			set_transient( 'meta_keys', $meta_keys, 60 * 60 * 24 ); // create 1 Day Expiration
 		if ( ! empty( $meta_keys ) ) {
 			return $meta_keys;
@@ -51,13 +51,14 @@ class StoreMigrationWooCommerce_Products {
 	public function exportProductsDisplay() {
 		?>
 		<h2>
-			<?php esc_html_e( 'EXPORT SIMPLE PRODUCTS. For variable get ', 'store-migration-products-orders-import-export-with-excel' ); ?><a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
+			<?php esc_html_e( 'EXPORT PRODUCTS', 'store-migration-products-orders-import-export-with-excel' ); ?>
 		</h2>
 		<p>
 			<i><?php esc_html_e( 'Important Note: always save the generated export file in xlsx format to a new excel for import use.', 'store-migration-products-orders-import-export-with-excel' ); ?></i>
 		</p>
 		<div>
-			<?php print "<div class='result'>" . $this->exportProductsForm() . '</div>'; ?>
+			<?php $this->exportProductsForm();
+			echo "<div class='result'></div>"; ?>
 		</div>
 		<?php
 	}
@@ -65,7 +66,7 @@ class StoreMigrationWooCommerce_Products {
 	public function vocabularySelect() {
 		$taxonomy_objects = get_object_taxonomies( 'product', 'objects' );
 		?>
-		<form id='selectTaxonomy' action= "<?php print admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ); ?>" >
+		<form id='selectTaxonomy' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ) ); ?>" >
 			<select name='vocabularySelect' id='vocabularySelect' disabled readonly>
 				<option value='' >
 					<?php esc_html_e( 'Select..', 'store-migration-products-orders-import-export-with-excel' ); ?>
@@ -97,16 +98,15 @@ class StoreMigrationWooCommerce_Products {
 					<?php esc_html_e( 'Filter & Fields to Show', 'store-migration-products-orders-import-export-with-excel' ); ?>
 				</p>
 
-				<form name='selectTaxonomy' id='selectTaxonomy' method='post' action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ); ?>" >
+				<form name='selectTaxonomy' id='selectTaxonomy' method='post' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ) ); ?>" >
 					<table class='wp-list-table widefat fixed table table-bordered'>
 						<tr>
-							<td  class='proVersion'><?php esc_html_e( 'filter by Taxonomy - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?></td>
 							<td><?php $this->vocabularySelect(); ?></td>
 						</tr>
 					</table>
 				</form>
 
-				<form name='exportProductsForm' id='exportProductsForm' method='post' action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ); ?>" >
+				<form name='exportProductsForm' id='exportProductsForm' method='post' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportProducts' ) ); ?>" >
 					<table class='wp-list-table widefat fixed table table-bordered'>
 
 						<tr>
@@ -125,48 +125,8 @@ class StoreMigrationWooCommerce_Products {
 							</td>
 							<td></td><td></td>
 						</tr>
-						<tr class='proVersion'>
-							<td>
-								<?php esc_html_e( 'Regular Price', 'store-migration-products-orders-import-export-with-excel' ); ?><?php esc_html_e( ' - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</td>
-							<td>
-								<input type='number' readonly disabled placeholder='<?php esc_html_e( 'Regular Price', 'store-migration-products-orders-import-export-with-excel' ); ?>'/>
-							</td>
-							<td>
-								<?php esc_html_e( 'Regular Price Selector', 'store-migration-products-orders-import-export-with-excel' ); ?><?php esc_html_e( ' - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</td>
-							<td>
-								<select readonly disabled>
-									<option value=">">></option>
-									<option value=">=">>=</option>
-									<option value="<="><=</option>
-									<option value="<"><</option>
-									<option value="==">==</option>
-									<option value="!=">!=</option>
-								</select>
-							</td>
-						</tr>
 						<tr>
-							<td class='proVersion'>
-								<?php esc_html_e( 'Sale Price', 'store-migration-products-orders-import-export-with-excel' ); ?><?php esc_html_e( ' - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</td>
-							<td class='proVersion'>
-								<input type='number' readonly disabled placeholder='<?php esc_html_e( 'Sale Price', 'store-migration-products-orders-import-export-with-excel' ); ?>'/>
-							</td>
 
-							<td class='proVersion'>
-								<?php esc_html_e( 'Sale Price Selector', 'store-migration-products-orders-import-export-with-excel' ); ?><?php esc_html_e( ' - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</td>
-							<td class='proVersion'>
-								<select readonly disabled >
-									<option value=">">></option>
-									<option value=">=">>=</option>
-									<option value="<="><=</option>
-									<option value="<"><</option>
-									<option value="==">==</option>
-									<option value="!=">!=</option>
-								</select>
-							</td>
 						</tr>
 
 						<tr>
@@ -206,13 +166,8 @@ class StoreMigrationWooCommerce_Products {
 
 								if ( $voc->name == 'product_cat' || $voc->name == 'product_tag' ) {
 									print "<td style='float:left'>
-									<input type='checkbox' class='fieldsToShow' " . $checked . " name='toShow" . esc_attr( $voc->name ) . "' value='1'/>
-								<label for='" . str_replace( '_', ' ', esc_attr( $voc->name ) ) . "'>" . str_replace( '_', ' ', esc_attr( $voc->name ) ) . '</label>
-								</td>';
-								} else {
-									print "<td style='float:left'>
-									<input type='checkbox' disabled readonly class='fieldsToShow proVersion' " . $checked . " name='" . esc_attr( $voc->name ) . "' value='1'/>
-								<label class='proVersion' for='" . str_replace( '_', ' ', esc_attr( $voc->name ) ) . "'>" . str_replace( '_', ' ', esc_attr( $voc->name ) ) . ' - PRO VERSION</label>
+									<input type='checkbox' class='fieldsToShow' " . esc_attr( $checked ) . " name='toShow" . esc_attr( $voc->name ) . "' value='1'/>
+								<label for='" . esc_attr( str_replace( '_', ' ', $voc->name ) ) . "'>" . esc_attr( str_replace( '_', ' ', $voc->name ) ) . '</label>
 								</td>';
 								}
 
@@ -230,7 +185,7 @@ class StoreMigrationWooCommerce_Products {
 						</legend>
 						<tr>
 							<td>
-								<input type="checkbox" name="check_all2" id="check_all2" ><label for="check_all2"><?php _e( 'Check All', 'store-migration-products-orders-import-export-with-excel' ); ?></label>
+								<input type="checkbox" name="check_all2" id="check_all2" ><label for="check_all2"><?php esc_html_e( 'Check All', 'store-migration-products-orders-import-export-with-excel' ); ?></label>
 							</td>
 						</tr>
 						<?php
@@ -243,18 +198,9 @@ class StoreMigrationWooCommerce_Products {
 						$checked = '';
 						foreach ( $cols as $col ) {
 							print "<td style='float:left'>
-								<input type='checkbox' class='fieldsToShow'  name='toShow" . $col . "' value='1'/>
-								<label for='" . $col . "'>" . $col . '</label>
+								<input type='checkbox' class='fieldsToShow'  name='toShow" . esc_attr( $col ) . "' value='1'/>
+								<label for='" . esc_attr( $col ) . "'>" . esc_attr( $col ) . '</label>
 								</td>';
-						}
-
-						if ( ! empty( $this->custom_product_fields() ) ) {
-							foreach ( $this->custom_product_fields() as $meta ) {
-								echo "<td style='float:left'>
-									<input type='checkbox' class='fieldsToShow proVersion' readonly  name='" . esc_attr( $meta ) . "' value='1'/>
-									<label class='proVersion' for='" . esc_attr( $meta ) . "'>" . esc_html( $meta ) . '- PRO VERSION</label>
-									</td>';
-							}
 						}
 
 						?>
@@ -281,7 +227,7 @@ class StoreMigrationWooCommerce_Products {
 
 	public function exportProducts() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && $_REQUEST['columnsToShow'] ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -406,7 +352,7 @@ class StoreMigrationWooCommerce_Products {
 
 	public function export_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -583,7 +529,7 @@ class StoreMigrationWooCommerce_Products {
 
 		<p>
 			<?php esc_html_e( 'Download the sample excel file, save it and add your Simple products. You can add your Custom Columns. Upload it using the form below.', 'store-migration-products-orders-import-export-with-excel' ); ?> <br/>
-			<a href='<?php echo plugins_url( '../example_excel/import-simple-products.xlsx', __FILE__ ); ?>'>
+			<a href='<?php echo esc_url( plugins_url( '../example_excel/import-simple-products.xlsx', __FILE__ ) ); ?>'>
 				<?php esc_html_e( 'Simple Products Sample', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</a>
 		</p>
@@ -599,28 +545,13 @@ class StoreMigrationWooCommerce_Products {
 				<?php esc_html_e( 'UPDATE Info', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</span>
 		</p>
-
-		<div class='imageinfo'>
-			<p>
-				<?php esc_html_e( 'You want to import Product Images? get ', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-			</p>
-		</div>
 		<div class='productInfo'>
 			<p>
-				<?php esc_html_e( 'Importing Products means 3 options:', 'store-migration-products-orders-import-export-with-excel' ); ?>
+				<?php esc_html_e( 'Simple products: one product (found by its title) per row.', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</p>
 
 			<p>
 				1) <?php esc_html_e( 'Simple Products with NO Atrributes  - 1 product (defined by unique title) per Excel row. Only one needed in the excel file.', 'store-migration-products-orders-import-export-with-excel' ); ?>
-			</p>
-			<p>
-				2) <?php esc_html_e( 'Simple Products with Atrributes (eg color) NO Variations - 1 Row per product Attribute (title of product is the same)  for Each Attribute.get ', 'store-migration-products-orders-import-export-with-excel' ); ?> <b><a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a></b>
-			</p>
-			<p>
-				3) <?php esc_html_e( 'You want to import Variable Products? get ', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-			</p>
-			<p>
-				4) <?php _e( 'Variable Products with Attributes (eg color,size)  comma separated from Only 1 excel row. This means the variations share the same meta data such as prices, sku, stock, dimensions, images etc . Get ', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
 			</p>
 		</div>
 
@@ -639,7 +570,7 @@ class StoreMigrationWooCommerce_Products {
 		</div>
 
 		<div>
-			<form method="post" id='product_import' enctype="multipart/form-data" action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=main' ); ?>">
+			<form method="post" id='product_import' enctype="multipart/form-data" action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=main' ) ); ?>">
 
 				<table class="form-table">
 						<tr valign="top">
@@ -664,7 +595,7 @@ class StoreMigrationWooCommerce_Products {
 
 	public function importProducts() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && isset( $_POST['importProducts'] ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importProducts'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
@@ -705,13 +636,10 @@ class StoreMigrationWooCommerce_Products {
 					<div class='ajaxResponse'></div>
 
 					<div class='woo-form-wrapper'>
-						<form method='POST' id ='product_process' action= "<?php print admin_url( 'admin.php?page=store-migration-woocommerce' ); ?>">
+						<form method='POST' id ='product_process' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce' ) ); ?>">
 
 							<p>
 								<?php esc_html_e( 'DATA MAPPING: Drag and drop excel columns on the right to product properties on the left.', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</p>
-							<p class='proVersion'>
-								<i ><b > <?php esc_html_e( 'Auto Match Columns - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?> <input type='checkbox' disabled  /> </b></i>
 							</p>
 
 							<div class='columns3 border'>
@@ -721,7 +649,6 @@ class StoreMigrationWooCommerce_Products {
 									<select name='updateby' id='productupdateBy'>
 										<option ><?php esc_html_e( 'update by...', 'store-migration-products-orders-import-export-with-excel' ); ?></option>
 										<option value='id'><?php esc_html_e( 'ID', 'store-migration-products-orders-import-export-with-excel' ); ?></option>
-										<option readonly disabled><?php esc_html_e( 'SKU - PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ); ?></option>
 										<option value='title'><?php esc_html_e( 'TITLE', 'store-migration-products-orders-import-export-with-excel' ); ?></option>
 									</select>
 
@@ -733,28 +660,6 @@ class StoreMigrationWooCommerce_Products {
 
 								<p class=''>
 									<input type='checkbox' name='selectparent' id='selectparent' value='yes'  /> <b> <?php esc_html_e( 'Select Parent Categories as well ', 'store-migration-products-orders-import-export-with-excel' ); ?></b>
-								</p>
-
-								<p class='hideOnUpdateById'>
-									<input type='checkbox' disabled readonly  /> <b> <?php esc_html_e( 'Create only Simple Product with Attributes, if any  ', 'store-migration-products-orders-import-export-with-excel' ); ?><strong><?php esc_html_e( 'ONLY,', 'store-migration-products-orders-import-export-with-excel' ); ?> <?php esc_html_e( 'Not Variations ', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-										</strong>
-									</b>
-
-								</p>
-								<p class='hideOnUpdateById'>
-									<input type='checkbox' disabled readonly  /> <b> <?php esc_html_e( 'Set Last Variation as Default (Variable Products)', 'store-migration-products-orders-import-export-with-excel' ); ?> 	<a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-									</b>
-								</p>
-								<p class='hideOnUpdateById' title='<?php esc_html_e( 'used in cases for adding multiple attribute combinations without having double rows for same attribute value that has been already imported', 'store-migration-products-orders-import-export-with-excel' ); ?>' >
-									<input type='checkbox' disabled readonly /> <b> <?php esc_html_e( 'Assign Attribute to product even if value is null', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-
-									</b>
-								</p>
-
-								<p class='hideOnUpdateById' title='<?php esc_html_e( 'used for variable products cases where all variations share same  prices, dimensions, descriptions, shipping, tax, images and in general data', 'store-migration-products-orders-import-export-with-excel' ); ?>'>
-									<input type='checkbox' disabled readonly  /> <b> <?php esc_html_e( 'Add Variable product from 1 row with attrributes comma separated ', 'store-migration-products-orders-import-export-with-excel' ); ?> <a target='_blank' href='<?php print esc_url( $this->proUrl ); ?>'><?php esc_html_e( 'PRO Version', 'store-migration-products-orders-import-export-with-excel' ); ?></a>
-
-									</b>
 								</p>
 
 								<h2>
@@ -798,36 +703,27 @@ class StoreMigrationWooCommerce_Products {
 										</p>";
 									} elseif ( $meta === 'post_title' ) {
 										echo "<p class=''>
-											<b>" . strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) . "</b> <input type='text' name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column' />
+											<b>" . esc_html( strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) ) . "</b> <input type='text' name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column' />
 										</p>";
 									} else {
 										echo '<p>
-										<b>' . strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
+										<b>' . esc_html( strtoupper( str_replace( '_', ' ', esc_attr( $meta ) ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
 									</p>";
 									}
 								}
 								?>
 
-								<p class='proVersion'>
-									<b><?php esc_html_e( 'IMAGE - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?></b>
-								</p>
 
-								<p class='proVersion'>
-									<b><?php esc_html_e( 'IMAGE GALLERY - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?></b>
-								</p>
 
 							</div>
 
 							<div class='columns3'>
-
-									<h2 class='proVersion' >
-										<?php esc_html_e( 'CUSTOM FIELDS - PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ); ?>
 									</h2>
 									<?php
 									if ( ! empty( $this->custom_product_fields() ) ) {
 										foreach ( $this->custom_product_fields() as $meta ) {
 											echo '<p>
-													<b>' . strtoupper( str_replace( '_', ' ', esc_html( $meta ) ) ) . '</b>
+													<b>' . esc_html( strtoupper( str_replace( '_', ' ', esc_html( $meta ) ) ) ) . '</b>
 											</p>';
 										}
 									} else {
@@ -845,12 +741,8 @@ class StoreMigrationWooCommerce_Products {
 									if ( $voc->name !== 'product_type' ) {
 										if ( ! strstr( $voc->name, 'pa_' ) ) {
 											if ( $voc->name === 'product_cat' || $voc->name === 'product_tag' ) {
-												echo '<p><b>' . strtoupper( str_replace( '_', ' ', esc_html( $voc->name ) ) ) . "</b> <input type='text' style='min-width:200px' name='" . $voc->name . "' required readonly class='droppable' placeholder='Drop here column' key /></p>";
-											} else {
-												echo '<p><b>' . strtoupper( str_replace( '_', ' ', esc_html( $voc->name ) ) ) . esc_html( '- PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ) . '</b></p>';
+												echo '<p><b>' . esc_html( strtoupper( str_replace( '_', ' ', esc_html( $voc->name ) ) ) ) . "</b> <input type='text' style='min-width:200px' name='" . esc_attr( $voc->name ) . "' required readonly class='droppable' placeholder='Drop here column' key /></p>";
 											}
-										} else {
-											echo "<p class='proVersion'><b>" . strtoupper( str_replace( '_', ' ', esc_html( $voc->name ) ) ) . esc_html( '- PRO VERSION', 'store-migration-products-orders-import-export-with-excel' ) . '</b> </p>';
 										}
 									}
 								}
@@ -887,7 +779,7 @@ class StoreMigrationWooCommerce_Products {
 				'numberposts'      => 1,
 				'orderby'          => 'ID',
 				'order'            => 'ASC',
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact title lookup; translation and query filters must not change it.
 			)
 		);
 		return $ids ? (int) $ids[0] : 0;
@@ -917,7 +809,7 @@ class StoreMigrationWooCommerce_Products {
 
 	public function import_process() {
 
-		if ( isset( $_POST['importfinalupload'] ) && current_user_can( 'administrator' ) ) {
+		if ( isset( $_POST['importfinalupload'] ) && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			$time_start = microtime( true );
 			$smx_new    = false;

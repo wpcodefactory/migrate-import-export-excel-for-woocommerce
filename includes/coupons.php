@@ -30,13 +30,13 @@ class StoreMigrationWooCommerce_Coupons {
 			<?php
 			esc_html_e( 'Download the sample excel file, save it and add your Product Reviews. Upload it using the form below.', 'store-migration-products-orders-import-export-with-excel' );
 			?>
-						<a href='<?php echo plugins_url( '../example_excel/import_coupons.xlsx', __FILE__ ); ?>'>
+						<a href='<?php echo esc_url( plugins_url( '../example_excel/import_coupons.xlsx', __FILE__ ) ); ?>'>
 				<?php esc_html_e( 'Coupons Excel Sample', 'store-migration-products-orders-import-export-with-excel' ); ?>
 			</a>
 		</p>
 
 		<div>
-			<form method="post" id='coupons_import' enctype="multipart/form-data" action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=coupons' ); ?>">
+			<form method="post" id='coupons_import' enctype="multipart/form-data" action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=coupons' ) ); ?>">
 
 				<table class="form-table">
 						<tr valign="top">
@@ -61,7 +61,7 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function importCoupons() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && isset( $_POST['importCoupons'] ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importCoupons'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
@@ -101,13 +101,10 @@ class StoreMigrationWooCommerce_Coupons {
 					<div class='ajaxResponse'></div>
 
 					<div class='woo-form-wrapper'>
-						<form method='POST' id ='coupons_process' action= "<?php print admin_url( 'admin.php??page=store-migration-woocommerce-pro&tab=reviews' ); ?>">
+						<form method='POST' id ='coupons_process' action= "<?php echo esc_url( admin_url( 'admin.php??page=store-migration-woocommerce-pro&tab=reviews' ) ); ?>">
 
 							<p>
 								<?php esc_html_e( 'DATA MAPPING: Drag and drop excel columns on the right to reviews properties on the left.', 'store-migration-products-orders-import-export-with-excel' ); ?>
-							</p>
-							<p class='proVersion'>
-								<i ><b > <?php esc_html_e( 'Auto Match Columns - PRO', 'store-migration-products-orders-import-export-with-excel' ); ?> <input type='checkbox' disabled  /> </b></i>
 							</p>
 
 							<div class='columns3 border'>
@@ -165,7 +162,7 @@ class StoreMigrationWooCommerce_Coupons {
 
 									} else {
 										echo '<p>
-												<b>' . strtoupper( str_replace( 'comment', '', str_replace( '_', ' ', esc_attr( $meta ) ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
+												<b>' . esc_html( strtoupper( str_replace( 'comment', '', str_replace( '_', ' ', esc_attr( $meta ) ) ) ) ) . "</b> <input type='text'  name='" . esc_attr( $meta ) . "' required readonly class='droppable' placeholder='Drop here column'  />
 										</p>";
 									}
 								}
@@ -188,7 +185,7 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function importCoupons_process() {
 
-		if ( isset( $_POST['couponsfinalupload'] ) && current_user_can( 'administrator' ) ) {
+		if ( isset( $_POST['couponsfinalupload'] ) && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			$time_start = microtime( true );
 
@@ -243,7 +240,7 @@ class StoreMigrationWooCommerce_Coupons {
 			$usage_limit         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['usage_limit'] ] );
 			$apply_before_tax    = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['apply_before_tax'] ] );
 			$free_shipping       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['free_shipping'] ] );
-			// $expiry_date = date('Y-m-d H:i:s',strtotime(sanitize_text_field($allDataInSheet[$i][$_POST['expiry_date']])) );
+			// $expiry_date = gmdate('Y-m-d H:i:s',strtotime(sanitize_text_field($allDataInSheet[$i][$_POST['expiry_date']])) );
 			$expiry_cell = isset( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ? trim( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ) : '';
 			$expiry_date = '' !== $expiry_cell && false !== strtotime( $expiry_cell ) ? gmdate( 'Y-m-d', strtotime( $expiry_cell ) ) : '';
 
@@ -316,7 +313,7 @@ class StoreMigrationWooCommerce_Coupons {
 					<?php esc_html_e( 'Filter & Fields to Show', 'store-migration-products-orders-import-export-with-excel' ); ?>
 				</p>
 
-				<form name='exportCouponsForm' id='exportCouponsForm' method='post' action= "<?php echo admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportCoupons' ); ?>" >
+				<form name='exportCouponsForm' id='exportCouponsForm' method='post' action= "<?php echo esc_url( admin_url( 'admin.php?page=store-migration-woocommerce&tab=exportCoupons' ) ); ?>" >
 					<table class='wp-list-table widefat fixed table table-bordered'>
 
 						<tr>
@@ -333,7 +330,7 @@ class StoreMigrationWooCommerce_Coupons {
 							<?php esc_html_e( 'Limit Results', 'store-migration-products-orders-import-export-with-excel' ); ?>
 							</td>
 							<td>
-								<input type='number' min="1" max="100000" style='width:100%;'  name='posts_per_page' id='posts_per_page' placeholder='<?php _e( 'Number to display..', 'store-migration-products-orders-import-export-with-excel' ); ?>' />
+								<input type='number' min="1" max="100000" style='width:100%;'  name='posts_per_page' id='posts_per_page' placeholder='<?php esc_attr_e( 'Number to display..', 'store-migration-products-orders-import-export-with-excel' ); ?>' />
 							</td>
 
 							<td>
@@ -395,7 +392,7 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function exportCoupons() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && $_REQUEST['columnsToShow'] ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -405,8 +402,8 @@ class StoreMigrationWooCommerce_Coupons {
 				$date_query = array(
 					'date_query' => array(
 						array(
-							'after'     => date( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => date( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
@@ -504,7 +501,7 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function exportCoupons_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) ) {
+		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
@@ -514,8 +511,8 @@ class StoreMigrationWooCommerce_Coupons {
 				$date_query = array(
 					'date_query' => array(
 						array(
-							'after'     => date( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => date( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
