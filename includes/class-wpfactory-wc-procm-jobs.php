@@ -77,7 +77,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 		/**
 		 * Registers a row handler.
 		 *
-		 * @param string   $action      AJAX action the screen sends for a row (import_process...).
+		 * @param string   $action      AJAX action the screen sends for a row.
 		 * @param callable $callback    Row handler.
 		 * @param string   $kind        products, customers, orders, coupons...
 		 * @param string   $total_field Form field with the number of rows (importfinalupload...).

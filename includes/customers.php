@@ -374,7 +374,7 @@ class StoreMigrationWooCommerce_Customers {
 								<input type='hidden' name='customersfinalupload' value='<?php print esc_attr( $total ); ?>' />
 								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
-								<input type='hidden' name='action' value='importCustomers_process' />
+								<input type='hidden' name='action' value='wpfactory_wc_procm_import_customers' />
 								<?php
 									wp_nonce_field( 'excel_process', 'secNonce' );
 									submit_button( esc_html( 'Upload', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'check' );
@@ -636,7 +636,7 @@ class StoreMigrationWooCommerce_Customers {
 					</table>
 
 					<input type='hidden' name='columnsToShow' value='1'  />
-					<input type='hidden' id='action' name='action' value='exportUsers_process' />
+					<input type='hidden' id='action' name='action' value='wpfactory_wc_procm_export_customers' />
 					<?php wp_nonce_field( 'columnsToShow' ); ?>
 
 					<?php submit_button( __( 'Search', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'Search' ); ?>

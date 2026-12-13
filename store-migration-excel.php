@@ -136,55 +136,29 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 		$orders   = new StoreMigrationWooCommerce_Orders();
 		$coupons  = new StoreMigrationWooCommerce_Coupons();
 
-		add_action( 'wp_ajax_import_process',        array( $products, 'import_process' ) );
-
-		add_action( 'wp_ajax_export_process',        array( $products, 'export_process' ) );
-
-		add_action( 'wp_ajax_exportUsers_process',        array( $users, 'exportUsers_process' ) );
-
-		add_action( 'wp_ajax_exportCoupons_process',        array( $coupons, 'exportCoupons_process' ) );
-
-		add_action( 'wp_ajax_exportOrders_process',        array( $orders, 'exportOrders_process' ) );
-
-		add_action( 'wp_ajax_importCustomers_process',        array( $users, 'importCustomers_process' ) );
-
-		add_action( 'wp_ajax_importCoupons_process',        array( $coupons, 'importCoupons_process' ) );
-
-		add_action( 'wp_ajax_importOrders_process',        array( $orders, 'importOrders_process' ) );
-
-		// The same row handlers run imports in the background (WPFactory_WC_PROCM_Jobs).
-		WPFactory_WC_PROCM_Jobs::register( 'import_process', array( $products, 'import_process' ), 'products', 'importfinalupload' );
-		WPFactory_WC_PROCM_Jobs::register( 'importCustomers_process', array( $users, 'importCustomers_process' ), 'customers', 'customersfinalupload' );
-		WPFactory_WC_PROCM_Jobs::register( 'importOrders_process', array( $orders, 'importOrders_process' ), 'orders', 'ordersfinalupload' );
-		WPFactory_WC_PROCM_Jobs::register( 'importCoupons_process', array( $coupons, 'importCoupons_process' ), 'coupons', 'couponsfinalupload' );
+		// AJAX actions of the earlier screens (one request per row or per export page). Their earlier names
+		// (import_process, export_process...) had no prefix; jobs stored under those names keep running.
+		$actions = array(
+			'wpfactory_wc_procm_import_products'  => array( $products, 'import_process', 'import_process', 'products', 'importfinalupload' ),
+			'wpfactory_wc_procm_import_customers' => array( $users, 'importCustomers_process', 'importCustomers_process', 'customers', 'customersfinalupload' ),
+			'wpfactory_wc_procm_import_orders'    => array( $orders, 'importOrders_process', 'importOrders_process', 'orders', 'ordersfinalupload' ),
+			'wpfactory_wc_procm_import_coupons'   => array( $coupons, 'importCoupons_process', 'importCoupons_process', 'coupons', 'couponsfinalupload' ),
+			'wpfactory_wc_procm_export_products'  => array( $products, 'export_process' ),
+			'wpfactory_wc_procm_export_customers' => array( $users, 'exportUsers_process' ),
+			'wpfactory_wc_procm_export_coupons'   => array( $coupons, 'exportCoupons_process' ),
+			'wpfactory_wc_procm_export_orders'    => array( $orders, 'exportOrders_process' ),
+		);
+		foreach ( $actions as $action => $handler ) {
+			add_action( 'wp_ajax_' . $action, array( $handler[0], $handler[1] ) );
+			if ( isset( $handler[2] ) ) {
+				// The same row handlers run imports in the background (WPFactory_WC_PROCM_Jobs).
+				WPFactory_WC_PROCM_Jobs::register( $action, array( $handler[0], $handler[1] ), $handler[3], $handler[4] );
+				WPFactory_WC_PROCM_Jobs::register( $handler[2], array( $handler[0], $handler[1] ), $handler[3], $handler[4] );
+			}
+		}
 
 		add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', array( $this, 'handle_custom_query_var' ), 10, 2 );
 
-		add_action( 'wp_ajax_push_not',        array( $this, 'push_not' ) );
-
-	}
-
-	/**
-	 * notification.
-	 *
-	 * @version 3.0.0
-	 */
-	public function notification() {
-		// The 3.0 email signup for a Pro discount is gone (it sent the email to another site).
-	}
-
-	/**
-	 * push_not.
-	 */
-	public function push_not() {
-		delete_transient( $this->plugin . '_notification' );
-	}
-
-	/**
-	 * notification_hook.
-	 */
-	public function notification_hook() {
-		set_transient( $this->plugin . '_notification', true );
 	}
 
 	/**
@@ -192,7 +166,7 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 	 */
 	public function handle_custom_query_var( $query, $query_vars ) {
 		if ( isset( $query_vars['s'] ) && ! empty( $query_vars['s'] ) ) {
-			$query['s'] = esc_attr( $query_vars['s'] );
+			$query['s'] = sanitize_text_field( $query_vars['s'] ); // A search term for WP_Query, not HTML.
 		}
 		return $query;
 	}

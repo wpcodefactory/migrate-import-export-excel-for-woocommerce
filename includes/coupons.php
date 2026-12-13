@@ -118,7 +118,7 @@ class StoreMigrationWooCommerce_Coupons {
 								<input type='hidden' name='couponsfinalupload' value='<?php print esc_attr( $total ); ?>' />
 								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
-								<input type='hidden' name='action' value='importCoupons_process' />
+								<input type='hidden' name='action' value='wpfactory_wc_procm_import_coupons' />
 								<?php
 									wp_nonce_field( 'excel_process', 'secNonce' );
 									submit_button( __( 'Upload', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'check' );
@@ -371,7 +371,7 @@ class StoreMigrationWooCommerce_Coupons {
 					</table>
 
 					<input type='hidden' name='columnsToShow' value='1'  />
-					<input type='hidden' id='action' name='action' value='exportCoupons_process' />
+					<input type='hidden' id='action' name='action' value='wpfactory_wc_procm_export_coupons' />
 					<?php wp_nonce_field( 'columnsToShow' ); ?>
 
 					<?php submit_button( esc_html__( 'Search', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'Search' ); ?>
