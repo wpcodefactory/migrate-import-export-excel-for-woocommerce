@@ -27,6 +27,7 @@ composer.lock
 /vendor/**/*.dist.*
 /vendor/**/phpunit.xml*
 /vendor/**/psalm.xml*
+/vendor/**/*.neon
 /vendor/**/composer.json
 /vendor/**/composer.lock
 /vendor/**/README.md

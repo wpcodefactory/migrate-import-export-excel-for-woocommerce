@@ -38,6 +38,7 @@ $dead = array(
 	'phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Pdf.php',
 	'phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Pdf',
 	'composer/pcre/src/PHPStan',
+	'composer/pcre/extension.neon',
 	'maennchen/zipstream-php/results.sarif',
 	'maennchen/zipstream-php/guides',
 	'markbaker/matrix/buildPhar.php',

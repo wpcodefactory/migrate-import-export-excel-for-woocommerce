@@ -24,6 +24,7 @@ composer.lock export-ignore
 /vendor/**/*.dist.* export-ignore
 /vendor/**/phpunit.xml* export-ignore
 /vendor/**/psalm.xml* export-ignore
+/vendor/**/*.neon export-ignore
 /vendor/**/composer.json export-ignore
 /vendor/**/composer.lock export-ignore
 /vendor/**/README.md export-ignore
