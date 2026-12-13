@@ -61,6 +61,11 @@ defined( 'WPFACTORY_WC_PROCM_VERSION' ) || define( 'WPFACTORY_WC_PROCM_VERSION',
 
 defined( 'WPFACTORY_WC_PROCM_FILE' ) || define( 'WPFACTORY_WC_PROCM_FILE', __FILE__ );
 
+// Bundled libraries (one Composer tree). PhpSpreadsheet and its dependencies are bundled under the plugin's own
+// namespace prefix (composer-build/prefix.php), so another plugin's copy of them never clashes with this one.
+defined( 'WPFACTORY_WC_PROCM_SPREADSHEET_NS' ) || define( 'WPFACTORY_WC_PROCM_SPREADSHEET_NS', 'WPFactory\\PROCM\\Vendor\\PhpOffice\\PhpSpreadsheet\\' );
+require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
+
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wpfactory-wc-procm.php';
 
 if ( ! function_exists( 'wpfactory_wc_procm' ) ) {
@@ -89,11 +94,8 @@ require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-u
 WPFactory_WC_PROCM_Uploads::init();
 require_once plugin_dir_path( __FILE__ ) . '/includes/class-wpfactory-wc-procm-jobs.php';
 WPFactory_WC_PROCM_Jobs::init();
-// WPFactory AI (credits for the AI helpers; nothing is sent until an administrator connects the site). The newest
-// copy of the library among the active plugins loads, once.
-if ( file_exists( __DIR__ . '/vendor/wpfactory/wpfactory-ai/wpfactory-ai.php' ) ) {
-	require_once __DIR__ . '/vendor/wpfactory/wpfactory-ai/wpfactory-ai.php';
-}
+// WPFactory AI (credits for the AI helpers; nothing is sent until an administrator connects the site): loaded by the
+// Composer autoloader above; the newest copy of the library among the active plugins loads, once.
 foreach ( array( 'processor', 'processor-products', 'processor-customers', 'processor-coupons', 'processor-orders', 'report', 'matcher', 'export', 'history', 'ai', 'admin', 'engine' ) as $wpfactory_wc_procm_part ) {
 	require_once plugin_dir_path( __FILE__ ) . '/includes/engine/class-wpfactory-wc-procm-' . $wpfactory_wc_procm_part . '.php';
 }

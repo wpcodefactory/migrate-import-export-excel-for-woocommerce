@@ -7,12 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'PhpOffice\PhpSpreadsheet\IOFactory' ) ) {
-	include plugin_dir_path( __FILE__ ) . '../Classes/vendor/autoload.php';
-}
-
-use PhpOffice\PhpSpreadsheet\IOFactory;
-
 class StoreMigrationWooCommerce_Customers {
 
 	public $numberOfRows   = 1;

@@ -154,17 +154,32 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
+		 * Full name of a PhpSpreadsheet class. The plugin bundles PhpSpreadsheet under its own namespace prefix
+		 * (composer-build/prefix.php), named by WPFACTORY_WC_PROCM_SPREADSHEET_NS; without that constant the library's
+		 * own namespace is used.
+		 *
+		 * @param string $name Class name below PhpOffice\PhpSpreadsheet\, for example Reader\Csv.
+		 * @return string
+		 */
+		public static function sheet_class( $name ) {
+			$ns = defined( 'WPFACTORY_WC_PROCM_SPREADSHEET_NS' ) ? WPFACTORY_WC_PROCM_SPREADSHEET_NS : 'PhpOffice\\PhpSpreadsheet\\';
+			return '\\' . $ns . $name;
+		}
+
+		/**
 		 * Opens a stored sheet with the reader for its type (CSV: separator and encoding detected).
 		 *
 		 * @param string $path Path from store() or path().
-		 * @return \PhpOffice\PhpSpreadsheet\Spreadsheet
+		 * @return object The Spreadsheet.
 		 */
 		public static function load( $path ) {
-			$ext    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-			$reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader( isset( self::READERS[ $ext ] ) ? self::READERS[ $ext ] : 'Xlsx' );
-			if ( $reader instanceof \PhpOffice\PhpSpreadsheet\Reader\Csv ) {
+			$ext     = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+			$factory = self::sheet_class( 'IOFactory' );
+			$csv     = self::sheet_class( 'Reader\\Csv' );
+			$reader  = $factory::createReader( isset( self::READERS[ $ext ] ) ? self::READERS[ $ext ] : 'Xlsx' );
+			if ( $reader instanceof $csv ) {
 				$reader->setDelimiter( null );
-				$reader->setInputEncoding( \PhpOffice\PhpSpreadsheet\Reader\Csv::GUESS_ENCODING );
+				$reader->setInputEncoding( constant( $csv . '::GUESS_ENCODING' ) );
 			}
 			return $reader->load( $path );
 		}
