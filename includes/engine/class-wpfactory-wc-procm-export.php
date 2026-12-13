@@ -544,7 +544,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
 			$kind = isset( $_POST['smx_kind'] ) ? sanitize_key( wp_unslash( $_POST['smx_kind'] ) ) : '';
-			$job  = self::start( $kind, isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx', self::args( $kind, isset( $_POST['filters'] ) ? $_POST['filters'] : array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in args().
+			$job  = self::start( $kind, isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx', self::args( $kind, isset( $_POST['filters'] ) ? $_POST['filters'] : array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized per filter in args().
 			if ( is_wp_error( $job ) ) {
 				wp_send_json_error( array( 'message' => $job->get_error_message() ) );
 			}

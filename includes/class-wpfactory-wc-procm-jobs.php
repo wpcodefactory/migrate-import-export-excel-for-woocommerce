@@ -289,7 +289,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 			$start = microtime( true );
 			wp_set_current_user( (int) $job['user'] );
 			if ( function_exists( 'set_time_limit' ) ) {
-				@set_time_limit( $seconds + 60 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				@set_time_limit( $seconds + 60 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,Squiz.PHP.DiscouragedFunctions.Discouraged -- a background slice needs its seconds plus a margin; hosts that forbid it keep their limit.
 			}
 			self::$active = true;
 			try {
@@ -303,7 +303,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 					} else {
 						self::put_job( $job );
 						$_POST    = array_merge( $job['request'], array( 'start' => (string) $row ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-						$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+						$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- the job's own stored request, checked when the job started.
 						ob_start();
 						/**
 						 * Whether each row runs in a database transaction (default true).

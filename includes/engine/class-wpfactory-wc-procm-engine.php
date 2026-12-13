@@ -220,7 +220,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			} else {
 				$rows = WPFactory_WC_PROCM_Uploads::rows( $path );
 				$row  = isset( $rows[ $i ] ) && is_array( $rows[ $i ] ) ? $rows[ $i ] : array();
-				$map  = self::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in map().
+				$map  = self::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed, sanitized and checked against A to ZZZ in map().
 				$opts = array(
 					'mode'  => isset( $_POST['smx_mode'] ) ? sanitize_key( wp_unslash( $_POST['smx_mode'] ) ) : 'upsert',
 					'match' => isset( $_POST['smx_match'] ) ? sanitize_key( wp_unslash( $_POST['smx_match'] ) ) : '',
@@ -326,7 +326,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			if ( ! self::processor( $kind ) ) {
 				wp_send_json_error( array( 'message' => __( 'This kind of import is not available.', 'store-migration-products-orders-import-export-with-excel' ) ) );
 			}
-			$file = isset( $_FILES['file'] ) ? $_FILES['file'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by accepted() and stored under a random name.
+			$file = (array) WPFactory_WC_PROCM_Uploads::uploaded();
 			$ext  = empty( $file['tmp_name'] ) ? '' : WPFactory_WC_PROCM_Uploads::accepted( $file );
 			if ( '' === $ext ) {
 				wp_send_json_error( array( 'message' => wp_strip_all_tags( WPFactory_WC_PROCM_Uploads::unreadable() ) ) );

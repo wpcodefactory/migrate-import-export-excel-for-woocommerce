@@ -75,6 +75,26 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
+		 * The file sent by an upload form (field "file"), or null when none came. The callers check the form's nonce
+		 * first. The name is sanitized; the temporary file is checked by wp_handle_upload() (is_uploaded_file) when it
+		 * is stored, and never read before.
+		 *
+		 * @return array|null { name, tmp_name, size, error }
+		 */
+		public static function uploaded() {
+			if ( empty( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller checked the nonce.
+				return null;
+			}
+			$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the caller checked the nonce; each part is sanitized below.
+			return array(
+				'name'     => isset( $file['name'] ) ? sanitize_file_name( (string) $file['name'] ) : '',
+				'tmp_name' => isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '', // A server path, checked by wp_handle_upload().
+				'size'     => isset( $file['size'] ) ? (int) $file['size'] : 0,
+				'error'    => isset( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE,
+			);
+		}
+
+		/**
 		 * Extension of an uploaded file when the importer can read it, else ''.
 		 *
 		 * @param array $file Entry of $_FILES.

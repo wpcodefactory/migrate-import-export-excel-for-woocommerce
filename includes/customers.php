@@ -311,19 +311,20 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function importUsers() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && current_user_can( 'administrator' ) && isset( $_POST['importUsers'] ) ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && current_user_can( 'manage_options' ) && isset( $_POST['importUsers'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
 
-			$filename = $_FILES['file']['tmp_name'];
+			$smx_file = WPFactory_WC_PROCM_Uploads::uploaded();
+			$filename = $smx_file ? $smx_file['tmp_name'] : '';
 
-			if ( $_FILES['file']['size'] > 0 ) {
-				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $_FILES['file'] );
+			if ( $smx_file && $smx_file['size'] > 0 ) {
+				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $smx_file );
 				if ( '' !== $smx_ext ) {
 
 					$smx_token = WPFactory_WC_PROCM_Uploads::token();
-					$filename  = WPFactory_WC_PROCM_Uploads::store( $_FILES['file']['tmp_name'], 'customers', $smx_token, $smx_ext );
+					$filename  = WPFactory_WC_PROCM_Uploads::store( $smx_file['tmp_name'], 'customers', $smx_token, $smx_ext );
 
 					try {
 						$objPHPExcel = WPFactory_WC_PROCM_Uploads::load( $filename );
@@ -432,7 +433,7 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function importCustomers_process() {
 
-		if ( isset( $_POST['customersfinalupload'] ) && current_user_can( 'administrator' ) ) {
+		if ( isset( $_POST['customersfinalupload'] ) && current_user_can( 'manage_options' ) ) {
 
 			$time_start = microtime( true );
 
@@ -442,6 +443,9 @@ class StoreMigrationWooCommerce_Customers {
 				check_admin_referer( 'excel_process', 'secNonce' );
 				check_ajax_referer( 'excel_process', 'secNonce' );
 			}
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -460,16 +464,16 @@ class StoreMigrationWooCommerce_Customers {
 			$data           = count( $allDataInSheet );  // Here get total count of row in that Excel sheet
 
 			// parameters for running with ajax - no php timeouts
-			$i     = sanitize_text_field( $_POST['start'] );
+			$i     = sanitize_text_field( $smx_post['start'] );
 			$start = $i - 1;
 
 			// SANITIZE AND VALIDATE title and description
-			$email    = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['email'] ] );
-			$url      = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['url'] ] );
-			$name     = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['first_name'] ] );
-			$nickname = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['nickname'] ] );
-			$username = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['username'] ] );
-			$password = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['password'] ] );
+			$email    = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['email'] ] );
+			$url      = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['url'] ] );
+			$name     = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['first_name'] ] );
+			$nickname = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['nickname'] ] );
+			$username = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['username'] ] );
+			$password = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['password'] ] );
 
 			$x = 0;
 
@@ -513,33 +517,33 @@ class StoreMigrationWooCommerce_Customers {
 				// CUSTOM FIELDS UPDATE START
 			if ( ! empty( $this->customers_meta_keys() ) ) {
 				foreach ( $this->customers_meta_keys() as $meta ) {
-					if ( isset( $allDataInSheet[ $i ][ $_POST[ $meta ] ] ) && ! empty( $allDataInSheet[ $i ][ $_POST[ $meta ] ] ) ) {
+					if ( isset( $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ) && ! empty( $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ) ) {
 
 						if ( $meta == 'billing_country' || $meta == 'shipping_country' || $meta == 'country' ) {
 
-							if ( strlen( $allDataInSheet[ $i ][ $_POST[ $meta ] ] ) == 2 ) {
-								update_user_meta( $id, $meta, sanitize_text_field( $allDataInSheet[ $i ][ $_POST[ $meta ] ] ) );
+							if ( strlen( $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ) == 2 ) {
+								update_user_meta( $id, $meta, sanitize_text_field( $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ) );
 							} else {
-								update_user_meta( $id, $meta, sanitize_text_field( $this->countrycodes[ $allDataInSheet[ $i ][ $_POST[ $meta ] ] ] ) );
+								update_user_meta( $id, $meta, sanitize_text_field( $this->countrycodes[ $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ] ) );
 
 							}
 						} else {
-							update_user_meta( $id, $meta, sanitize_text_field( $allDataInSheet[ $i ][ $_POST[ $meta ] ] ) );
+							update_user_meta( $id, $meta, sanitize_text_field( $allDataInSheet[ $i ][ $smx_post[ $meta ] ] ) );
 						}
 					}
 				}
 			}
 				// CUSTOM FIELDS UPDATE END
 
-			if ( $i === $_REQUEST['customersfinalupload'] ) {
-				$tota = $_REQUEST['customersfinalupload'] - 1;
-				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['customersfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'users.php?role=customer' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Customers', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
+			if ( $i === $smx_request['customersfinalupload'] ) {
+				$tota = $smx_request['customersfinalupload'] - 1;
+				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['customersfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'users.php?role=customer' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Customers', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
 
 				WPFactory_WC_PROCM_Uploads::delete( $filename );
 			} else {
 
 				print "<div class='importMessage'>
-							<h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['customersfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
+							<h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['customersfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
 								<p>
 									<img  src='" . esc_url( plugins_url( '../images/loading.gif', __FILE__ ) ) . "' />
 								</p>
@@ -651,24 +655,27 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function exportUsers() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && ! empty( $_REQUEST['columnsToShow'] ) ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			if ( ! empty( $_POST['role'] ) ) {
-				$this->role = sanitize_text_field( $_POST['role'] );
+			if ( ! empty( $smx_post['role'] ) ) {
+				$this->role = sanitize_text_field( $smx_post['role'] );
 			} else {
 				$this->role = 'customer';
 			}
 
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 				$args = array(
 					'role'       => 'customer',
 					'date_query' => array(
 						array(
-							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $smx_post['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $smx_post['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
@@ -721,7 +728,7 @@ class StoreMigrationWooCommerce_Customers {
 								</th>
 								<?php
 								foreach ( $column_name as $d ) {
-									if ( isset( $_REQUEST[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
+									if ( isset( $smx_request[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
 										$d = strtoupper( str_replace( '_', ' ', $d ) );
 										print '<th>' . esc_html( $d ) . '</th>';
 									}
@@ -730,7 +737,7 @@ class StoreMigrationWooCommerce_Customers {
 									$dontUse = array( 'syntax_highlighting', 'rich_editing', 'comment_shortcuts', 'admin_color', 'wp_user_level', 'dismissed_wp_pointers', 'show_welcome_panel', 'wp_dashboard_quick_press_last_post_id', 'session_tokens', 'use_ssl', 'show_admin_bar_front', '_woocommerce_persistent_cart_1', 'closedpostboxes_dashboard', 'dismissed_store_notice_setting_moved_notice', 'dismissed_no_secure_connection_notice', 'jetpack_tracks_anon_id', 'last_update', '_woocommerce_tracks_anon_id', 'tgmpa_dismissed_notice_tgm_foody_pro', 'dismissed_wc_admin_notice', 'paying_customer', 'erp_hr_disable_notification', 'erp_hr_disable_notification', 'wp_user-settings-time', 'wp_user-settings', 'wc_last_active', 'metaboxhidden_dashboard', 'wp_capabilities', 'locale' );
 								foreach ( $this->customers_meta_keys() as $meta ) {
 									if ( ! in_array( $meta, $dontUse ) ) {
-										if ( isset( $_REQUEST[ 'toShow' . $meta ] ) ) { // show columns according to what is checked
+										if ( isset( $smx_request[ 'toShow' . $meta ] ) ) { // show columns according to what is checked
 											// array_push($column_name,esc_html($meta) );
 											// print "<th>".esc_html($meta)."</th>";
 											if ( is_array( $meta ) ) {
@@ -763,24 +770,27 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function exportUsers_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			if ( ! empty( $_POST['role'] ) ) {
-				$role = sanitize_text_field( $_POST['role'] );
+			if ( ! empty( $smx_post['role'] ) ) {
+				$role = sanitize_text_field( $smx_post['role'] );
 			} else {
 				$role = 'customer';
 			}
 
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 				$args = array(
 					'role'       => 'customer',
 					'date_query' => array(
 						array(
-							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $smx_post['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $smx_post['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
@@ -809,7 +819,7 @@ class StoreMigrationWooCommerce_Customers {
 							<td><?php print esc_attr( $user->ID ); ?></td>
 							<?php
 							foreach ( $cols as $meta ) {
-								if ( isset( $_REQUEST[ 'toShow' . $meta ] ) ) {
+								if ( isset( $smx_request[ 'toShow' . $meta ] ) ) {
 									if ( $meta == 'role' ) {
 										?>
 											<td><?php print esc_html( implode( ',', $user->roles ) ); ?></td>
@@ -827,7 +837,7 @@ class StoreMigrationWooCommerce_Customers {
 							}
 							if ( ! empty( $this->customers_meta_keys() ) ) {
 								foreach ( $this->customers_meta_keys() as $meta ) {
-									if ( isset( $_REQUEST[ 'toShow' . $meta ] ) ) {
+									if ( isset( $smx_request[ 'toShow' . $meta ] ) ) {
 										print '<td>' . esc_html( get_user_meta( $user->ID, $meta, true ) ) . '</td>';
 									}
 								}
