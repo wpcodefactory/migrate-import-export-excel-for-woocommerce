@@ -107,9 +107,6 @@ register_deactivation_hook( __FILE__, array( 'WPFactory_WC_PROCM_Uploads', 'unsc
  * StoreMigrationWooCommerce class.
  *
  * @version 3.0.0
- *
- * @todo    (v3.0.0) remove all `extend-wp` mentions
- * @todo    (v3.0.0) rename plugin to "... for WooCommerce"
  */
 class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 
@@ -184,7 +181,9 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 
 		wp_enqueue_style(
 			$this->plugin . 'adminCss',
-			plugins_url( '/css/backend.css?v=olu', __FILE__ )
+			plugins_url( '/css/backend.css', __FILE__ ),
+			array(),
+			WPFACTORY_WC_PROCM_VERSION
 		);
 
 		wp_enqueue_script( 'jquery' );
@@ -197,7 +196,9 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 
 		wp_enqueue_style(
 			$this->plugin . 'ui_style',
-			plugins_url( '/css/jquery-ui.css', __FILE__ )
+			plugins_url( '/css/jquery-ui.css', __FILE__ ),
+			array(),
+			WPFACTORY_WC_PROCM_VERSION
 		);
 
 
@@ -206,13 +207,15 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 		if ( ! wp_script_is( $this->plugin . '_fa', 'enqueued' ) ) {
 			wp_enqueue_style(
 				$this->plugin . '_fa',
-				plugins_url( '/css/font-awesome.min.css', __FILE__ )
+				plugins_url( '/css/font-awesome.min.css', __FILE__ ),
+				array(),
+				'4.6.3'
 			);
 		}
 
 		wp_enqueue_script(
 			$this->plugin . 'adminJs',
-			plugins_url( '/js/backend.js?v=olu', __FILE__ ),
+			plugins_url( '/js/backend.js', __FILE__ ),
 			array(
 				'jquery',
 				'wp-color-picker',
@@ -221,7 +224,7 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 				'jquery-ui-droppable',
 				'jquery-ui-accordion'
 			),
-			null,
+			WPFACTORY_WC_PROCM_VERSION,
 			true
 		);
 
@@ -254,13 +257,6 @@ class StoreMigrationWooCommerce extends StoreMigrationWooCommerceInit {
 		print '</div>';
 	}
 
-	/**
-	 * proModal.
-	 */
-	public function proModal() {
-		// No Pro popup in free.
-	}
-
 }
 
-$instantiate = new StoreMigrationWooCommerce();
+new StoreMigrationWooCommerce();

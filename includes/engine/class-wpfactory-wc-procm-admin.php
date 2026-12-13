@@ -204,9 +204,9 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Admin' ) ) :
 			}
 			$url = plugin_dir_url( self::$file );
 			$dir = plugin_dir_path( self::$file );
-			wp_enqueue_style( 'smx-admin', $url . 'assets/css/smx-admin.css', array(), (string) filemtime( $dir . 'assets/css/smx-admin.css' ) );
-			wp_enqueue_script( 'smx-admin', $url . 'assets/js/smx-admin.js', array( 'wp-i18n' ), (string) filemtime( $dir . 'assets/js/smx-admin.js' ), true );
-			wp_set_script_translations( 'smx-admin', 'store-migration-products-orders-import-export-with-excel', $dir . 'langs' );
+			wp_enqueue_style( 'wpfactory-wc-procm-admin', $url . 'assets/css/smx-admin.css', array(), (string) filemtime( $dir . 'assets/css/smx-admin.css' ) );
+			wp_enqueue_script( 'wpfactory-wc-procm-admin', $url . 'assets/js/smx-admin.js', array( 'wp-i18n' ), (string) filemtime( $dir . 'assets/js/smx-admin.js' ), true );
+			wp_set_script_translations( 'wpfactory-wc-procm-admin', 'store-migration-products-orders-import-export-with-excel', $dir . 'langs' );
 			$ai = class_exists( 'WPFactory_WC_PROCM_AI' ) && function_exists( 'wpfactory_ai' );
 			/**
 			 * Settings of the Store Migration screens (Pro adds its parts and script).
@@ -253,7 +253,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Admin' ) ) :
 					),
 				)
 			);
-			wp_add_inline_script( 'smx-admin', 'window.SMX_CONFIG = ' . wp_json_encode( $config ) . ';', 'before' );
+			wp_add_inline_script( 'wpfactory-wc-procm-admin', 'window.wpfactoryWcProcmConfig = ' . wp_json_encode( $config ) . ';', 'before' );
 		}
 
 		/**
