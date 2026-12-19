@@ -198,6 +198,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 				'gallery'            => array( 'label' => __( 'Gallery images', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'images' ),
 				'images'             => array( 'label' => __( 'Images (first is the main image)', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'images' ),
 			);
+			if ( method_exists( 'WC_Product', 'get_global_unique_id' ) ) {
+				// WooCommerce 9.2 and later: the product's own "GTIN, UPC, EAN, or ISBN" field, right after the SKU.
+				$at     = (int) array_search( 'sku', array_keys( $fields ), true ) + 1;
+				$fields = array_slice( $fields, 0, $at, true )
+					+ array( 'global_unique_id' => array( 'label' => __( 'GTIN, UPC, EAN, or ISBN', 'store-migration-products-orders-import-export-with-excel' ), 'type' => 'text' ) )
+					+ array_slice( $fields, $at, null, true );
+			}
 			for ( $n = 1; $n <= self::attribute_count(); $n++ ) {
 				/* translators: %d: attribute number */
 				$fields[ "attribute_{$n}_name" ] = array( 'label' => sprintf( __( 'Attribute %d name', 'store-migration-products-orders-import-export-with-excel' ), $n ), 'type' => 'text', 'ci' => true );
@@ -243,6 +250,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 			return array(
 				'id'                 => array( 'post id' ),
 				'sku'                => array( 'product sku', 'variant sku', 'item sku', 'article number', 'item number', 'part number', 'product code', 'item code', 'reference' ),
+				'global_unique_id'   => array( 'gtin', 'upc', 'isbn', 'gtin upc ean isbn', 'global unique id', 'barcode', 'variant barcode' ),
 				'name'               => array( 'title', 'product name', 'product title', 'post title', 'item name' ),
 				'slug'               => array( 'post name', 'handle', 'permalink' ),
 				'status'             => array( 'post status', 'product status' ),
@@ -786,6 +794,13 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 				if ( $other && ( ! $p || $other !== $p->get_id() ) ) {
 					/* translators: %s: SKU */
 					$out['errors'][] = sprintf( __( 'Another product already has the SKU %s.', 'store-migration-products-orders-import-export-with-excel' ), $values['sku'] );
+				}
+			}
+			if ( ! empty( $values['global_unique_id'] ) && function_exists( 'wc_get_product_id_by_global_unique_id' ) ) {
+				$other = (int) wc_get_product_id_by_global_unique_id( (string) $values['global_unique_id'] );
+				if ( $other && ( ! $p || $other !== $p->get_id() ) ) {
+					/* translators: %s: GTIN, UPC, EAN or ISBN */
+					$out['errors'][] = sprintf( __( 'Another product already has the GTIN, UPC, EAN, or ISBN %s.', 'store-migration-products-orders-import-export-with-excel' ), $values['global_unique_id'] );
 				}
 			}
 			foreach ( array( 'image', 'gallery', 'images' ) as $field ) {
