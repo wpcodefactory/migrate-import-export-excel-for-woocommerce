@@ -4,7 +4,7 @@ Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6
 Requires PHP: 8.1
 Tested up to: 7.1
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFact
 After that, data is sent only when a user clicks an AI button. For product, coupon and review files: the column names and up to 3 sample rows, each cell cut to 60 characters; columns that look personal (email, phone, name, address, IP, note, password) are sent as a description of their shape only. For customer, order and subscription files: the column names and a description of each column's shape (for example "email" or "date"), never a cell value. Value matching sends the distinct values of columns that are not personal. Product text sends that product's own name, categories, attributes and existing text. WPFactory AI passes the request to its AI provider, Anthropic, to produce the answer. WPFactory AI keeps only numbers about each request (credits, time), never the text. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
 
 == Changelog ==
+
+= 4.0.1 - 19/12/2026 =
+* New - Products: WooCommerce's "GTIN, UPC, EAN, or ISBN" field in exports and imports, for products and variations. Files with GTIN, UPC, ISBN or Barcode columns match it too.
 
 = 4.0.0 - 30/11/2026 =
 * New - New screens: a start screen with the migration checklist, an import in four steps (file, columns, check, import), exports, history and settings. Works on phones.
