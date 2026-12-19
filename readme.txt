@@ -4,7 +4,7 @@ Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6
 Requires PHP: 8.1
 Tested up to: 7.2
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,14 @@ After that, data is sent only when a user clicks an AI button. For product, coup
 
 == Changelog ==
 
+= 4.0.2 - 19/12/2026 =
+* Tested up to: 7.2.
+* Dev - PhpSpreadsheet and its libraries are loaded by Composer from vendor/, under the plugin's own namespace; hidden, test and tooling files of bundled libraries left out of the plugin.
+* Dev - AJAX actions, script handles and JavaScript globals use the plugin's prefix; background imports started before the update keep running.
+* Dev - Request fields are unslashed and sanitized after the nonce check; tabs are whitelisted.
+* Dev - Real asset versions; leftover Pro popup stub removed.
+* Dev - Readme title is the plugin name.
+
 = 4.0.1 - 19/12/2026 =
 * New - Products: WooCommerce's "GTIN, UPC, EAN, or ISBN" field in exports and imports, for products and variations. Files with GTIN, UPC, ISBN or Barcode columns match it too.
 
@@ -117,8 +125,7 @@ After that, data is sent only when a user clicks an AI button. For product, coup
 * Fix - Coupons without an expiry date no longer expire in 1970; decimal amounts and amount 0 work.
 * Fix - The catalog price filter and sorting use the imported price.
 * Fix - PHP 8 errors on some exports and imports.
-* Dev - PhpSpreadsheet 3.10.10 and its libraries are loaded by Composer from vendor/, under the plugin's own namespace. SheetJS, TableExport and FileSaver removed.
-* Dev - AJAX actions, script handles and JavaScript globals use the plugin's prefix; background imports started before the update keep running. Request fields are unslashed and sanitized after the nonce check.
+* Dev - PhpSpreadsheet 3.10.10. SheetJS, TableExport and FileSaver removed.
 * Dev - The Pro pop-up, locked Pro controls, the email sign-up and the deactivation survey are removed.
 * Dev - Requires WordPress 6.6 and WooCommerce 8.0. WC tested up to: 11.3.
 

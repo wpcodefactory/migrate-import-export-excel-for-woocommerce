@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Store Migration for WooCommerce
  * Description: Migrate - import and/or export - your Products, Reviews, Customers, Orders to WooCommerce with Excel.
- * Version: 4.0.1
+ * Version: 4.0.2
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  *
@@ -57,7 +57,7 @@ if ( wpfactory_wc_procm_pro_is_active() ) {
 }
 
 
-defined( 'WPFACTORY_WC_PROCM_VERSION' ) || define( 'WPFACTORY_WC_PROCM_VERSION', '4.0.1' );
+defined( 'WPFACTORY_WC_PROCM_VERSION' ) || define( 'WPFACTORY_WC_PROCM_VERSION', '4.0.2' );
 
 defined( 'WPFACTORY_WC_PROCM_FILE' ) || define( 'WPFACTORY_WC_PROCM_FILE', __FILE__ );
 
