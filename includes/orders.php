@@ -7,12 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'PhpOffice\PhpSpreadsheet\IOFactory' ) ) {
-	include plugin_dir_path( __FILE__ ) . '../Classes/vendor/autoload.php';
-}
-
-use PhpOffice\PhpSpreadsheet\IOFactory;
-
 class StoreMigrationWooCommerce_Orders {
 
 	public $numberOfRows   = 1;
@@ -327,19 +321,20 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function importOrders() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importOrders'] ) ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importOrders'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
 
-			$filename = $_FILES['file']['tmp_name'];
+			$smx_file = WPFactory_WC_PROCM_Uploads::uploaded();
+			$filename = $smx_file ? $smx_file['tmp_name'] : '';
 
-			if ( $_FILES['file']['size'] > 0 ) {
-				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $_FILES['file'] );
+			if ( $smx_file && $smx_file['size'] > 0 ) {
+				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $smx_file );
 				if ( '' !== $smx_ext ) {
 
 					$smx_token = WPFactory_WC_PROCM_Uploads::token();
-					$filename  = WPFactory_WC_PROCM_Uploads::store( $_FILES['file']['tmp_name'], 'orders', $smx_token, $smx_ext );
+					$filename  = WPFactory_WC_PROCM_Uploads::store( $smx_file['tmp_name'], 'orders', $smx_token, $smx_ext );
 
 					try {
 						$objPHPExcel = WPFactory_WC_PROCM_Uploads::load( $filename );
@@ -403,7 +398,7 @@ class StoreMigrationWooCommerce_Orders {
 								<input type='hidden' name='ordersfinalupload' value='<?php print esc_attr( $total ); ?>' />
 								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
-								<input type='hidden' name='action' value='importOrders_process' />
+								<input type='hidden' name='action' value='wpfactory_wc_procm_import_orders' />
 								<?php
 									wp_nonce_field( 'excel_process', 'secNonce' );
 									submit_button( __( 'Upload', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'check' );
@@ -470,6 +465,9 @@ class StoreMigrationWooCommerce_Orders {
 				check_admin_referer( 'excel_process', 'secNonce' );
 				check_ajax_referer( 'excel_process', 'secNonce' );
 			}
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -488,10 +486,10 @@ class StoreMigrationWooCommerce_Orders {
 			$data           = count( $allDataInSheet );  // Here get total count of row in that Excel sheet
 
 			// parameters for running with ajax - no php timeouts
-			$i     = sanitize_text_field( $_POST['start'] );
+			$i     = sanitize_text_field( $smx_post['start'] );
 			$start = $i - 1;
 
-			$email = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['email'] ] );
+			$email = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['email'] ] );
 
 			$default_password = wp_generate_password();
 			if ( ! $user = get_user_by( 'email', $email ) ) {
@@ -502,32 +500,32 @@ class StoreMigrationWooCommerce_Orders {
 				$user_id = (int) $user->ID; // FOR ADDRESS USE ONLY
 			}
 
-			$date           = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_date'] ] ) ) );
-			$order_pay_date = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] ) ) );
+			$date           = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['order_date'] ] ) ) );
+			$order_pay_date = gmdate( 'Y-m-d H:i:s', strtotime( sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['order_pay_date'] ] ) ) );
 
-			$first_name = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['first_name'] ] );
-			$last_name  = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['last_name'] ] );
-			$company    = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['company'] ] );
-			$phone      = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['phone'] ] );
-			$address_1  = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['address_1'] ] );
-			$address_2  = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['address_2'] ] );
-			$city       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['city'] ] );
-			$state      = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['state'] ] );
-			$postcode   = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['postcode'] ] );
+			$first_name = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['first_name'] ] );
+			$last_name  = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['last_name'] ] );
+			$company    = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['company'] ] );
+			$phone      = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['phone'] ] );
+			$address_1  = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['address_1'] ] );
+			$address_2  = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['address_2'] ] );
+			$city       = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['city'] ] );
+			$state      = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['state'] ] );
+			$postcode   = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['postcode'] ] );
 
-			if ( strlen( $allDataInSheet[ $i ][ $_POST['country'] ] ) == 2 ) {
-				$country = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['country'] ] );
+			if ( strlen( $allDataInSheet[ $i ][ $smx_post['country'] ] ) == 2 ) {
+				$country = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['country'] ] );
 			} else {
-				$country = $this->countrycodes[ sanitize_text_field( $allDataInSheet[ $i ][ $_POST['country'] ] ) ];
+				$country = $this->countrycodes[ sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['country'] ] ) ];
 			}
 
-			if ( isset( $allDataInSheet[ $i ][ $_POST['order_status'] ] ) && $allDataInSheet[ $i ][ $_POST['order_status'] ] !== '' ) {
-				$status = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['order_status'] ] );
+			if ( isset( $allDataInSheet[ $i ][ $smx_post['order_status'] ] ) && $allDataInSheet[ $i ][ $smx_post['order_status'] ] !== '' ) {
+				$status = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['order_status'] ] );
 			} else {
 				$status = '';
 			}
 
-			$payment_method = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['payment_method'] ] );
+			$payment_method = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['payment_method'] ] );
 
 			global $woocommerce;
 
@@ -634,20 +632,20 @@ class StoreMigrationWooCommerce_Orders {
 				$order = wc_create_order();
 			}
 
-			$products   = explode( ',', sanitize_text_field( str_replace( '.', ',', $allDataInSheet[ $i ][ $_POST['product_ids'] ] ) ) );
-			$quantities = explode( ',', sanitize_text_field( str_replace( '.', ',', $allDataInSheet[ $i ][ $_POST['quantities'] ] ) ) );
+			$products   = explode( ',', sanitize_text_field( str_replace( '.', ',', $allDataInSheet[ $i ][ $smx_post['product_ids'] ] ) ) );
+			$quantities = explode( ',', sanitize_text_field( str_replace( '.', ',', $allDataInSheet[ $i ][ $smx_post['quantities'] ] ) ) );
 
 			$numberProducts = count( $products );
 
 			$productss = '';
 			for ( $x = 0; $x < $numberProducts; $x++ ) {
 
-				if ( $_POST['product_by'] == 'sku' ) {
+				if ( $smx_post['product_by'] == 'sku' ) {
 					$products[ $x ] = $this->get_product_by_sku( $products[ $x ] );
-				} elseif ( $_POST['product_by'] == 'title' ) {
+				} elseif ( $smx_post['product_by'] == 'title' ) {
 					$found          = get_posts( array( 'post_type' => 'product', 'title' => sanitize_text_field( $products[ $x ] ), 'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future' ), 'fields' => 'ids', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC' ) );
 					$products[ $x ] = $found ? (int) $found[0] : 0;
-				} elseif ( $_POST['product_by'] == 'id' ) {
+				} elseif ( $smx_post['product_by'] == 'id' ) {
 					$products[ $x ] = (int) $products[ $x ];
 				}
 
@@ -668,7 +666,7 @@ class StoreMigrationWooCommerce_Orders {
 
 				$order->set_address( $address, 'billing' );
 
-				if ( ! empty( $_POST['same_address'] ) ) {
+				if ( ! empty( $smx_post['same_address'] ) ) {
 					$order->set_address( $address, 'shipping' );
 				}
 
@@ -684,10 +682,10 @@ class StoreMigrationWooCommerce_Orders {
 					'city'     => '', // Can be set (optional)
 				);
 				// set a total shipping amount
-				$shipping_amount = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['shipping_amount'] ] );
+				$shipping_amount = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['shipping_amount'] ] );
 				// Get a new instance of the WC_Order_Item_Shipping Object
 				$item = new WC_Order_Item_Shipping();
-				$item->set_method_title( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['shipping_method'] ] ) );
+				$item->set_method_title( sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['shipping_method'] ] ) );
 				// $item->set_method_id( "flat_rate:14" ); // set an existing Shipping method rate ID
 				$item->set_total( $shipping_amount ); // (optional)
 				$item->calculate_taxes( $calculate_tax_for );
@@ -702,10 +700,10 @@ class StoreMigrationWooCommerce_Orders {
 				$order->update_status( $status, 'Imported order', true );
 
 				// The order keeps the date from the sheet (also with HPOS order storage).
-				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $_POST['order_date'] ] ) ? $allDataInSheet[ $i ][ $_POST['order_date'] ] : '' ) ) ) {
+				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $smx_post['order_date'] ] ) ? $allDataInSheet[ $i ][ $smx_post['order_date'] ] : '' ) ) ) {
 					$order->set_date_created( $date );
 				}
-				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] ) ? $allDataInSheet[ $i ][ $_POST['order_pay_date'] ] : '' ) ) ) {
+				if ( '' !== trim( (string) ( isset( $allDataInSheet[ $i ][ $smx_post['order_pay_date'] ] ) ? $allDataInSheet[ $i ][ $smx_post['order_pay_date'] ] : '' ) ) ) {
 					$order->set_date_paid( $order_pay_date );
 				}
 
@@ -723,15 +721,15 @@ class StoreMigrationWooCommerce_Orders {
 				<a href='" . esc_url( $order->get_edit_order_url() ) . "' target='_blank'>Order " . esc_html( $order->get_order_number() ) . ' </a> ' . esc_html__( 'created', 'store-migration-products-orders-import-export-with-excel' ) . '.</p>';
 			}
 
-			if ( $i === $_REQUEST['ordersfinalupload'] ) {
-				$tota = $_REQUEST['ordersfinalupload'] - 1;
-				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['ordersfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( '/admin.php?page=wc-orders' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Orders', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
+			if ( $i === $smx_request['ordersfinalupload'] ) {
+				$tota = $smx_request['ordersfinalupload'] - 1;
+				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['ordersfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( '/admin.php?page=wc-orders' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Orders', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
 
 				WPFactory_WC_PROCM_Uploads::delete( $filename );
 			} else {
 
 				print "<div class='importMessage'>
-							<h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['ordersfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
+							<h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['ordersfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
 								<p>
 									<img  src='" . esc_url( plugins_url( '../images/loading.gif', __FILE__ ) ) . "' />
 								</p>
@@ -844,7 +842,7 @@ class StoreMigrationWooCommerce_Orders {
 					</table>
 
 					<input type='hidden' name='columnsToShow' value='1'  />
-					<input type='hidden' id='action' name='action' value='exportOrders_process' />
+					<input type='hidden' id='action' name='action' value='wpfactory_wc_procm_export_orders' />
 					<?php wp_nonce_field( 'columnsToShow' ); ?>
 
 					<?php submit_button( esc_html__( 'Search', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'Search' ); ?>
@@ -859,13 +857,16 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function exportOrders() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && ! empty( $_REQUEST['columnsToShow'] ) ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			if ( ! empty( $_POST['posts_per_page'] ) ) {
-				$this->posts_per_page = (int) $_POST['posts_per_page'];
+			if ( ! empty( $smx_post['posts_per_page'] ) ) {
+				$this->posts_per_page = (int) $smx_post['posts_per_page'];
 			} else {
 				$this->posts_per_page = '-1';
 			}
@@ -877,25 +878,25 @@ class StoreMigrationWooCommerce_Orders {
 				'order'   => 'DESC',
 			);
 
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 
-				$from                 = sanitize_text_field( $_POST['fromDate'] );
-				$to                   = sanitize_text_field( $_POST['toDate'] );
+				$from                 = sanitize_text_field( $smx_post['fromDate'] );
+				$to                   = sanitize_text_field( $smx_post['toDate'] );
 				$args['date_created'] = $from . '...' . $to;
 			}
 
-			if ( ! empty( $_POST['offset'] ) ) {
-				$this->offset = (int) $_POST['offset'];
+			if ( ! empty( $smx_post['offset'] ) ) {
+				$this->offset = (int) $smx_post['offset'];
 			} else {
 				$this->offset = '-1';
 			}
 
-			if ( ! empty( $_POST['keyword'] ) ) {
-				$this->keyword = sanitize_text_field( $_POST['keyword'] );
+			if ( ! empty( $smx_post['keyword'] ) ) {
+				$this->keyword = sanitize_text_field( $smx_post['keyword'] );
 				$args['s']     = $this->keyword;
 			}
-			if ( ! empty( $_POST['status'] ) ) {
-				$this->status   = sanitize_text_field( $_POST['status'] );
+			if ( ! empty( $smx_post['status'] ) ) {
+				$this->status   = sanitize_text_field( $smx_post['status'] );
 				$args['status'] = $this->status;
 			}
 
@@ -935,7 +936,7 @@ class StoreMigrationWooCommerce_Orders {
 								<?php
 								foreach ( $column_name as $d ) {
 
-									if ( isset( $_REQUEST[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
+									if ( isset( $smx_request[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
 										$d = strtoupper( str_replace( '_', ' ', $d ) );
 										$d = str_replace( '()', '', $d );
 										$d = str_replace( 'GET', '', $d );
@@ -966,13 +967,16 @@ class StoreMigrationWooCommerce_Orders {
 
 	public function exportOrders_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			if ( ! empty( $_POST['posts_per_page'] ) ) {
-				$this->posts_per_page = (int) $_POST['posts_per_page'];
+			if ( ! empty( $smx_post['posts_per_page'] ) ) {
+				$this->posts_per_page = (int) $smx_post['posts_per_page'];
 			} else {
 				$this->posts_per_page = '-1';
 			}
@@ -984,25 +988,25 @@ class StoreMigrationWooCommerce_Orders {
 				'order'   => 'DESC',
 			);
 
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 
-				$from                 = sanitize_text_field( $_POST['fromDate'] );
-				$to                   = sanitize_text_field( $_POST['toDate'] );
+				$from                 = sanitize_text_field( $smx_post['fromDate'] );
+				$to                   = sanitize_text_field( $smx_post['toDate'] );
 				$args['date_created'] = $from . '...' . $to;
 			}
 
-			if ( ! empty( $_POST['offset'] ) ) {
-				$this->offset = (int) $_POST['offset'];
+			if ( ! empty( $smx_post['offset'] ) ) {
+				$this->offset = (int) $smx_post['offset'];
 			} else {
 				$this->offset = '-1';
 			}
 
-			if ( ! empty( $_POST['keyword'] ) ) {
-				$this->keyword = sanitize_text_field( $_POST['keyword'] );
+			if ( ! empty( $smx_post['keyword'] ) ) {
+				$this->keyword = sanitize_text_field( $smx_post['keyword'] );
 				$args['s']     = $this->keyword;
 			}
-			if ( ! empty( $_POST['status'] ) ) {
-				$this->status   = sanitize_text_field( $_POST['status'] );
+			if ( ! empty( $smx_post['status'] ) ) {
+				$this->status   = sanitize_text_field( $smx_post['status'] );
 				$args['status'] = $this->status;
 			}
 
@@ -1019,7 +1023,7 @@ class StoreMigrationWooCommerce_Orders {
 											<tr>
 							<?php
 							foreach ( $cols as $meta ) {
-								if ( isset( $_REQUEST[ 'toShow' . $meta ] ) ) {
+								if ( isset( $smx_request[ 'toShow' . $meta ] ) ) {
 									?>
 
 									<?php if ( $meta === 'get_id()' ) { ?>

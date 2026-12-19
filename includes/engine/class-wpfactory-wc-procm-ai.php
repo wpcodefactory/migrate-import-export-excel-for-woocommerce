@@ -458,7 +458,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 		public static function ajax_values() {
 			self::guard();
 			list( $kind, $proc, $rows ) = self::upload();
-			$map                        = WPFactory_WC_PROCM_Engine::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- sanitized in map(), checked in guard().
+			$map                        = WPFactory_WC_PROCM_Engine::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- unslashed and sanitized in map(); nonce checked in guard().
 			$fields                     = $proc->fields();
 			$groups                     = array();
 			foreach ( $map as $field => $col ) {
@@ -909,8 +909,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 		 */
 		public static function ajax_text() {
 			self::guard();
-			$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
-			$r   = self::write( $ids, isset( $_POST['tone'] ) ? sanitize_key( wp_unslash( $_POST['tone'] ) ) : 'plain', ! empty( $_POST['better'] ) );
+			$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			$r   = self::write( $ids, isset( $_POST['tone'] ) ? sanitize_key( wp_unslash( $_POST['tone'] ) ) : 'plain', ! empty( $_POST['better'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
 			if ( is_wp_error( $r ) ) {
 				wp_send_json_error( array( 'message' => $r->get_error_message() ) );
 			}

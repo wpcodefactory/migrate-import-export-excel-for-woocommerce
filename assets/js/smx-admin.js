@@ -1,12 +1,12 @@
 /**
  * Store Migration screens: Start, Export, Import (file, match columns, check, import, result), History, Settings.
- * Plain JavaScript on the engine's AJAX actions. Pro adds its parts with window.SMX.extend( function ( api ) {...} ).
+ * Plain JavaScript on the engine's AJAX actions. Pro adds its parts with window.wpfactoryWcProcm.extend( function ( api ) {...} ).
  * The same file ships in the Pro plugin.
  */
 ( function () {
 	'use strict';
 
-	var C = window.SMX_CONFIG || {};
+	var C = window.wpfactoryWcProcmConfig || {};
 	var root = document.getElementById( 'smx-app' );
 	if ( ! root || ! window.wp || ! wp.i18n ) {
 		return;
@@ -1093,13 +1093,13 @@
 	var api = {
 		config: C, state: state, ext: ext, el: el, post: post, btn: btn, link: link, card: card, head: head, seg: seg, notice: notice, chip: chip, num: num, when: when, label: label, frame: frame, go: go, show: show, pollJob: pollJob, counts: counts, request: request,
 	};
-	window.SMX = {
+	window.wpfactoryWcProcm = {
 		extend: function ( fn ) {
 			fn( api );
 			show();
 		},
 	};
-	( window.SMX_EXT || [] ).forEach( function ( fn ) {
+	( window.wpfactoryWcProcmExt || [] ).forEach( function ( fn ) {
 		fn( api );
 	} );
 	window.addEventListener( 'hashchange', show );

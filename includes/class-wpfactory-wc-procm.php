@@ -61,9 +61,6 @@ final class WPFactory_WC_PROCM {
 			return;
 		}
 
-		// Set up localisation
-		add_action( 'init', array( $this, 'localize' ) );
-
 		// Declare compatibility with custom order tables for WooCommerce
 		add_action( 'before_woocommerce_init', array( $this, 'wc_declare_compatibility' ) );
 
@@ -72,20 +69,6 @@ final class WPFactory_WC_PROCM {
 			$this->admin();
 		}
 
-	}
-
-	/**
-	 * localize.
-	 *
-	 * @version 3.0.0
-	 * @since   3.0.0
-	 */
-	function localize() {
-		load_plugin_textdomain(
-			'store-migration-products-orders-import-export-with-excel',
-			false,
-			dirname( plugin_basename( WPFACTORY_WC_PROCM_FILE ) ) . '/langs/'
-		);
 	}
 
 	/**

@@ -294,17 +294,20 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Report' ) ) :
 				}
 				$out[] = $line;
 			}
-			$book  = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-			$sheet = $book->getActiveSheet();
+			$book_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Spreadsheet' );
+			$coordinate = WPFactory_WC_PROCM_Uploads::sheet_class( 'Cell\\Coordinate' );
+			$as_text    = constant( WPFactory_WC_PROCM_Uploads::sheet_class( 'Cell\\DataType' ) . '::TYPE_STRING' );
+			$book       = new $book_class();
+			$sheet      = $book->getActiveSheet();
 			foreach ( $out as $r => $line ) {
 				foreach ( $line as $c => $value ) {
 					if ( null === $value || '' === $value ) {
 						continue;
 					}
-					$cell = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex( $c + 1 ) . ( $r + 1 );
+					$cell = $coordinate::stringFromColumnIndex( $c + 1 ) . ( $r + 1 );
 					// Text stays text: a cell that starts with = is not turned into a formula.
 					if ( is_string( $value ) ) {
-						$sheet->setCellValueExplicit( $cell, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING );
+						$sheet->setCellValueExplicit( $cell, $value, $as_text );
 					} else {
 						$sheet->setCellValue( $cell, $value );
 					}
@@ -315,7 +318,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Report' ) ) :
 			nocache_headers();
 			header( 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' );
 			header( 'Content-Disposition: attachment; filename="' . $name . '"' );
-			( new \PhpOffice\PhpSpreadsheet\Writer\Xlsx( $book ) )->save( 'php://output' );
+			$writer_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Writer\\Xlsx' );
+			( new $writer_class( $book ) )->save( 'php://output' );
 			exit;
 		}
 	}

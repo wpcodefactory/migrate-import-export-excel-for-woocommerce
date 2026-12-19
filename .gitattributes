@@ -1,16 +1,35 @@
+# Release zip (git archive) and WordPress.org build (.distignore) leave out the same files: keep both lists in step.
+
+# Repository and build tooling.
 .gitattributes export-ignore
 .distignore export-ignore
-.wordpress-org/ export-ignore
 .gitignore export-ignore
 .github export-ignore
-README.md export-ignore
-composer.lock export-ignore
-
-# GIT - Release version
+.wordpress-org export-ignore
+.idea export-ignore
+/README.md export-ignore
 /git-tag.sh export-ignore
-
-# Composer
-composer.json
+/composer-build/ export-ignore
 composer.lock export-ignore
-includes/pro/composer.lock export-ignore
-includes/pro/composer.json
+/lib/ export-ignore
+
+# Bundled libraries: no hidden files, tests, docs, examples or tooling files (Plugin Check, wp.org review).
+/vendor/**/.* export-ignore
+/vendor/**/.github/ export-ignore
+/vendor/**/test/ export-ignore
+/vendor/**/tests/ export-ignore
+/vendor/**/docs/ export-ignore
+/vendor/**/examples/ export-ignore
+/vendor/**/*.dist export-ignore
+/vendor/**/*.dist.* export-ignore
+/vendor/**/phpunit.xml* export-ignore
+/vendor/**/psalm.xml* export-ignore
+/vendor/**/*.neon export-ignore
+/vendor/**/composer.json export-ignore
+/vendor/**/composer.lock export-ignore
+/vendor/**/README.md export-ignore
+/vendor/**/CHANGELOG.md export-ignore
+/vendor/**/CONTRIBUTING.md export-ignore
+/vendor/phpoffice/phpspreadsheet/end-of-support.md export-ignore
+/vendor/wpfactory/wpfactory-cross-selling/src/js/ export-ignore
+/vendor/wpfactory/wpfactory-cross-selling/src/scss/ export-ignore

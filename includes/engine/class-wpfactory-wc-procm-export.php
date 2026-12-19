@@ -218,13 +218,16 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 				do_action( 'wpfactory_wc_procm_write_' . $format, $table, $path );
 				return;
 			}
-			$book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+			$book_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Spreadsheet' );
+			$book       = new $book_class();
 			self::fill( $book->getActiveSheet(), $table );
 			if ( 'csv' === $format ) {
-				$writer = new \PhpOffice\PhpSpreadsheet\Writer\Csv( $book );
+				$writer_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Writer\\Csv' );
+				$writer       = new $writer_class( $book );
 				$writer->setUseBOM( true );
 			} else {
-				$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx( $book );
+				$writer_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Writer\\Xlsx' );
+				$writer       = new $writer_class( $book );
 			}
 			$writer->save( $path );
 			$book->disconnectWorksheets();
@@ -233,24 +236,28 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 		/**
 		 * Writes a table into a sheet (header row, then the rows; numbers as numbers, the rest as text).
 		 *
-		 * @param \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet $sheet Sheet.
-		 * @param array                                        $table Table (head, types, rows).
+		 * @param object $sheet Sheet (a PhpSpreadsheet Worksheet).
+		 * @param array  $table Table (head, types, rows).
 		 */
 		public static function fill( $sheet, $table ) {
+			$coordinate = WPFactory_WC_PROCM_Uploads::sheet_class( 'Cell\\Coordinate' );
+			$type       = WPFactory_WC_PROCM_Uploads::sheet_class( 'Cell\\DataType' );
+			$as_text    = constant( $type . '::TYPE_STRING' );
+			$as_number  = constant( $type . '::TYPE_NUMERIC' );
 			foreach ( $table['head'] as $c => $label ) {
-				$sheet->setCellValueExplicit( \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex( $c + 1 ) . '1', (string) $label, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING );
+				$sheet->setCellValueExplicit( $coordinate::stringFromColumnIndex( $c + 1 ) . '1', (string) $label, $as_text );
 			}
 			foreach ( $table['rows'] as $r => $line ) {
 				foreach ( array_values( $line ) as $c => $value ) {
 					if ( '' === $value ) {
 						continue;
 					}
-					$cell    = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex( $c + 1 ) . ( $r + 2 );
+					$cell    = $coordinate::stringFromColumnIndex( $c + 1 ) . ( $r + 2 );
 					$numeric = in_array( $table['types'][ $c ], array( 'int', 'decimal', 'price' ), true ) && is_numeric( $value ) && strlen( $value ) < 15;
 					if ( $numeric ) {
-						$sheet->setCellValueExplicit( $cell, (float) $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_NUMERIC );
+						$sheet->setCellValueExplicit( $cell, (float) $value, $as_number );
 					} else {
-						$sheet->setCellValueExplicit( $cell, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING );
+						$sheet->setCellValueExplicit( $cell, $value, $as_text );
 					}
 				}
 			}
@@ -537,7 +544,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
 			$kind = isset( $_POST['smx_kind'] ) ? sanitize_key( wp_unslash( $_POST['smx_kind'] ) ) : '';
-			$job  = self::start( $kind, isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx', self::args( $kind, isset( $_POST['filters'] ) ? $_POST['filters'] : array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in args().
+			$job  = self::start( $kind, isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx', self::args( $kind, isset( $_POST['filters'] ) ? $_POST['filters'] : array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized per filter in args().
 			if ( is_wp_error( $job ) ) {
 				wp_send_json_error( array( 'message' => $job->get_error_message() ) );
 			}

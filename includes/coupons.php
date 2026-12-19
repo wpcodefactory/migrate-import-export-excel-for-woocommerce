@@ -7,12 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'PhpOffice\PhpSpreadsheet\IOFactory' ) ) {
-	include plugin_dir_path( __FILE__ ) . '../Classes/vendor/autoload.php';
-}
-
-use PhpOffice\PhpSpreadsheet\IOFactory;
-
 class StoreMigrationWooCommerce_Coupons {
 
 	public $numberOfRows   = 1;
@@ -61,19 +55,20 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function importCoupons() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importCoupons'] ) ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importCoupons'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
 
-			$filename = $_FILES['file']['tmp_name'];
+			$smx_file = WPFactory_WC_PROCM_Uploads::uploaded();
+			$filename = $smx_file ? $smx_file['tmp_name'] : '';
 
-			if ( $_FILES['file']['size'] > 0 ) {
-				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $_FILES['file'] );
+			if ( $smx_file && $smx_file['size'] > 0 ) {
+				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $smx_file );
 				if ( '' !== $smx_ext ) {
 
 					$smx_token = WPFactory_WC_PROCM_Uploads::token();
-					$filename  = WPFactory_WC_PROCM_Uploads::store( $_FILES['file']['tmp_name'], 'coupons', $smx_token, $smx_ext );
+					$filename  = WPFactory_WC_PROCM_Uploads::store( $smx_file['tmp_name'], 'coupons', $smx_token, $smx_ext );
 
 					try {
 						$objPHPExcel = WPFactory_WC_PROCM_Uploads::load( $filename );
@@ -124,7 +119,7 @@ class StoreMigrationWooCommerce_Coupons {
 								<input type='hidden' name='couponsfinalupload' value='<?php print esc_attr( $total ); ?>' />
 								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
-								<input type='hidden' name='action' value='importCoupons_process' />
+								<input type='hidden' name='action' value='wpfactory_wc_procm_import_coupons' />
 								<?php
 									wp_nonce_field( 'excel_process', 'secNonce' );
 									submit_button( __( 'Upload', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'check' );
@@ -195,6 +190,9 @@ class StoreMigrationWooCommerce_Coupons {
 				check_admin_referer( 'excel_process', 'secNonce' );
 				check_ajax_referer( 'excel_process', 'secNonce' );
 			}
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -213,35 +211,35 @@ class StoreMigrationWooCommerce_Coupons {
 			$data           = count( $allDataInSheet );  // Here get total count of row in that Excel sheet
 
 			// parameters for running with ajax - no php timeouts
-			$i     = sanitize_text_field( $_POST['start'] );
+			$i     = sanitize_text_field( $smx_post['start'] );
 			$start = $i - 1;
 
-			$description = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['coupon_description'] ] );
+			$description = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['coupon_description'] ] );
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['status'] ] ) ) {
-				$status = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['status'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['status'] ] ) ) {
+				$status = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['status'] ] );
 			} else {
 				$status = 'publish';
 			}
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['author'] ] ) ) {
-				$post_author = (int) $allDataInSheet[ $i ][ $_POST['author'] ];
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['author'] ] ) ) {
+				$post_author = (int) $allDataInSheet[ $i ][ $smx_post['author'] ];
 			} else {
 				$post_author = 1;
 			}
 
-			$coupon_code         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['coupon_code'] ] );
-			$coupon_amount_cell  = isset( $allDataInSheet[ $i ][ $_POST['coupon_amount'] ] ) ? trim( (string) $allDataInSheet[ $i ][ $_POST['coupon_amount'] ] ) : '';
+			$coupon_code         = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['coupon_code'] ] );
+			$coupon_amount_cell  = isset( $allDataInSheet[ $i ][ $smx_post['coupon_amount'] ] ) ? trim( (string) $allDataInSheet[ $i ][ $smx_post['coupon_amount'] ] ) : '';
 			$coupon_amount       = '' === $coupon_amount_cell ? '' : wc_format_decimal( str_replace( ',', '.', $coupon_amount_cell ) );
-			$discount_type       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['discount_type'] ] );
-			$individual_use      = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['individual_use'] ] );
-			$product_ids         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['product_ids'] ] );
-			$exclude_product_ids = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['exclude_product_ids'] ] );
-			$usage_limit         = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['usage_limit'] ] );
-			$apply_before_tax    = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['apply_before_tax'] ] );
-			$free_shipping       = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['free_shipping'] ] );
-			// $expiry_date = gmdate('Y-m-d H:i:s',strtotime(sanitize_text_field($allDataInSheet[$i][$_POST['expiry_date']])) );
-			$expiry_cell = isset( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ? trim( sanitize_text_field( $allDataInSheet[ $i ][ $_POST['expiry_date'] ] ) ) : '';
+			$discount_type       = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['discount_type'] ] );
+			$individual_use      = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['individual_use'] ] );
+			$product_ids         = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['product_ids'] ] );
+			$exclude_product_ids = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['exclude_product_ids'] ] );
+			$usage_limit         = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['usage_limit'] ] );
+			$apply_before_tax    = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['apply_before_tax'] ] );
+			$free_shipping       = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['free_shipping'] ] );
+			// $expiry_date = gmdate('Y-m-d H:i:s',strtotime(sanitize_text_field($allDataInSheet[$i][$smx_post['expiry_date']])) );
+			$expiry_cell = isset( $allDataInSheet[ $i ][ $smx_post['expiry_date'] ] ) ? trim( sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['expiry_date'] ] ) ) : '';
 			$expiry_date = '' !== $expiry_cell && false !== strtotime( $expiry_cell ) ? gmdate( 'Y-m-d', strtotime( $expiry_cell ) ) : '';
 
 			if ( ! empty( $coupon_code ) && '' !== $coupon_amount ) {
@@ -286,15 +284,15 @@ class StoreMigrationWooCommerce_Coupons {
 				}
 			}
 
-			if ( $i === $_REQUEST['couponsfinalupload'] ) {
-				$tota = $_REQUEST['couponsfinalupload'] - 1;
-				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['couponsfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'edit.php?post_type=shop_coupon' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Coupons', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
+			if ( $i === $smx_request['couponsfinalupload'] ) {
+				$tota = $smx_request['couponsfinalupload'] - 1;
+				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['couponsfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'edit.php?post_type=shop_coupon' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'View Coupons', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
 
 				WPFactory_WC_PROCM_Uploads::delete( $filename );
 			} else {
 
 				print "<div class='importMessage'>
-							<h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['couponsfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
+							<h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['couponsfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
 								<p>
 									<img  src='" . esc_url( plugins_url( '../images/loading.gif', __FILE__ ) ) . "' />
 								</p>
@@ -377,7 +375,7 @@ class StoreMigrationWooCommerce_Coupons {
 					</table>
 
 					<input type='hidden' name='columnsToShow' value='1'  />
-					<input type='hidden' id='action' name='action' value='exportCoupons_process' />
+					<input type='hidden' id='action' name='action' value='wpfactory_wc_procm_export_coupons' />
 					<?php wp_nonce_field( 'columnsToShow' ); ?>
 
 					<?php submit_button( esc_html__( 'Search', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'Search' ); ?>
@@ -392,37 +390,40 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function exportCoupons() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && ! empty( $_REQUEST['columnsToShow'] ) ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			$date_query = 1;
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 				$date_query = array(
 					'date_query' => array(
 						array(
-							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $smx_post['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $smx_post['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
 				);
 			}
-			if ( ! empty( $_POST['posts_per_page'] ) ) {
-				$this->posts_per_page = (int) $_POST['posts_per_page'];
+			if ( ! empty( $smx_post['posts_per_page'] ) ) {
+				$this->posts_per_page = (int) $smx_post['posts_per_page'];
 			} else {
 				$this->posts_per_page = '-1';
 			}
 
-			if ( ! empty( $_POST['offset'] ) ) {
-				$this->offset = (int) $_POST['offset'];
+			if ( ! empty( $smx_post['offset'] ) ) {
+				$this->offset = (int) $smx_post['offset'];
 			} else {
 				$this->offset = '-1';
 			}
 
-			if ( ! empty( $_POST['keyword'] ) ) {
-				$this->keyword = sanitize_text_field( $_POST['keyword'] );
+			if ( ! empty( $smx_post['keyword'] ) ) {
+				$this->keyword = sanitize_text_field( $smx_post['keyword'] );
 			}
 
 			$query = new WP_Query(
@@ -474,7 +475,7 @@ class StoreMigrationWooCommerce_Coupons {
 								<?php
 								foreach ( $column_name as $d ) {
 
-									if ( isset( $_REQUEST[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
+									if ( isset( $smx_request[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
 										$d = strtoupper( str_replace( '_', ' ', $d ) );
 										print '<th>' . esc_html( $d ) . '</th>';
 									}
@@ -501,37 +502,40 @@ class StoreMigrationWooCommerce_Coupons {
 
 	public function exportCoupons_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			$date_query = 1;
-			if ( ! empty( $_POST['fromDate'] ) ) {
+			if ( ! empty( $smx_post['fromDate'] ) ) {
 				$date_query = array(
 					'date_query' => array(
 						array(
-							'after'     => gmdate( sanitize_text_field( $_POST['fromDate'] ) ),
-							'before'    => gmdate( sanitize_text_field( $_POST['toDate'] ) ),
+							'after'     => gmdate( sanitize_text_field( $smx_post['fromDate'] ) ),
+							'before'    => gmdate( sanitize_text_field( $smx_post['toDate'] ) ),
 							'inclusive' => true,
 						),
 					),
 				);
 			}
-			if ( ! empty( $_POST['posts_per_page'] ) ) {
-				$this->posts_per_page = (int) $_POST['posts_per_page'];
+			if ( ! empty( $smx_post['posts_per_page'] ) ) {
+				$this->posts_per_page = (int) $smx_post['posts_per_page'];
 			} else {
 				$this->posts_per_page = '-1';
 			}
 
-			if ( ! empty( $_POST['offset'] ) ) {
-				$this->offset = (int) $_POST['offset'];
+			if ( ! empty( $smx_post['offset'] ) ) {
+				$this->offset = (int) $smx_post['offset'];
 			} else {
 				$this->offset = '-1';
 			}
 
-			if ( ! empty( $_POST['keyword'] ) ) {
-				$this->keyword = sanitize_text_field( $_POST['keyword'] );
+			if ( ! empty( $smx_post['keyword'] ) ) {
+				$this->keyword = sanitize_text_field( $smx_post['keyword'] );
 			}
 
 			$query = new WP_Query(
@@ -555,27 +559,27 @@ class StoreMigrationWooCommerce_Coupons {
 											<tr>
 							<td><?php print esc_attr( get_the_ID() ); ?></td>
 
-							<?php if ( $_REQUEST['toShowcoupon_code'] ) { ?>
+							<?php if ( $smx_request['toShowcoupon_code'] ) { ?>
 								<td><?php esc_html( the_title() ); ?></td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowcoupon_description'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowcoupon_description'] ) ) { ?>
 								<td>
 									<?php print esc_html( get_post_field( 'post_excerpt', get_the_ID() ) ); ?>
 								</td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowstatus'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowstatus'] ) ) { ?>
 								<td>
 									<?php print esc_html( get_post_field( 'post_status', get_the_ID() ) ); ?>
 								</td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowauthor'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowauthor'] ) ) { ?>
 								<td>
 									<?php print esc_html( get_post_field( 'post_author', get_the_ID() ) ); ?>
 								</td>
 							<?php } ?>
 							<?php
 							foreach ( $cols as $meta ) {
-								if ( isset( $_REQUEST[ 'toShow' . $meta ] ) && $_REQUEST[ 'toShow' . $meta ] !== 'toShowcoupon_description' && $_REQUEST[ 'toShow' . $meta ] !== 'toShowstatus' && $_REQUEST[ 'toShow' . $meta ] !== 'toShowauthor' && $_REQUEST[ 'toShow' . $meta ] !== 'toShowcoupon_code' ) {
+								if ( isset( $smx_request[ 'toShow' . $meta ] ) && $smx_request[ 'toShow' . $meta ] !== 'toShowcoupon_description' && $smx_request[ 'toShow' . $meta ] !== 'toShowstatus' && $smx_request[ 'toShow' . $meta ] !== 'toShowauthor' && $smx_request[ 'toShow' . $meta ] !== 'toShowcoupon_code' ) {
 									?>
 
 										<td>

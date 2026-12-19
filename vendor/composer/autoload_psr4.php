@@ -6,4 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'WPFactory\\PROCM\\Vendor\\ZipStream\\' => array($vendorDir . '/maennchen/zipstream-php/src'),
+    'WPFactory\\PROCM\\Vendor\\Psr\\SimpleCache\\' => array($vendorDir . '/psr/simple-cache/src'),
+    'WPFactory\\PROCM\\Vendor\\PhpOffice\\PhpSpreadsheet\\' => array($vendorDir . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet'),
+    'WPFactory\\PROCM\\Vendor\\Matrix\\' => array($vendorDir . '/markbaker/matrix/classes/src'),
+    'WPFactory\\PROCM\\Vendor\\Composer\\Pcre\\' => array($vendorDir . '/composer/pcre/src'),
+    'WPFactory\\PROCM\\Vendor\\Complex\\' => array($vendorDir . '/markbaker/complex/classes/src'),
 );

@@ -7,12 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'PhpOffice\PhpSpreadsheet\IOFactory' ) ) {
-	include plugin_dir_path( __FILE__ ) . '../Classes/vendor/autoload.php';
-}
-
-use PhpOffice\PhpSpreadsheet\IOFactory;
-
 class StoreMigrationWooCommerce_Products {
 
 	public $numberOfRows        = 1;
@@ -209,7 +203,7 @@ class StoreMigrationWooCommerce_Products {
 					</table>
 
 					<input type='hidden' name='columnsToShow' value='1'  />
-					<input type='hidden' id='action' name='action' value='export_process' />
+					<input type='hidden' id='action' name='action' value='wpfactory_wc_procm_export_products' />
 					<?php wp_nonce_field( 'columnsToShow' ); ?>
 
 					<?php submit_button( esc_html__( 'Search', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'Search' ); ?>
@@ -227,10 +221,13 @@ class StoreMigrationWooCommerce_Products {
 
 	public function exportProducts() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && $_REQUEST['columnsToShow'] ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && ! empty( $_REQUEST['columnsToShow'] ) ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			$meta_query = array();
 
@@ -242,8 +239,8 @@ class StoreMigrationWooCommerce_Products {
 						),
 					);
 
-					if ( ! empty( $_POST['sku'] ) ) {
-						$this->sku = sanitize_text_field( $_POST['sku'] );
+					if ( ! empty( $smx_post['sku'] ) ) {
+						$this->sku = sanitize_text_field( $smx_post['sku'] );
 						$sku       = array(
 							'key'     => '_sku',
 							'value'   => $this->sku,
@@ -255,18 +252,18 @@ class StoreMigrationWooCommerce_Products {
 						$this->sku = '';
 					}
 
-					if ( ! empty( $_POST['keyword'] ) ) {
-						$this->keyword = sanitize_text_field( $_POST['keyword'] );
+					if ( ! empty( $smx_post['keyword'] ) ) {
+						$this->keyword = sanitize_text_field( $smx_post['keyword'] );
 					}
 
-					if ( ! empty( $_POST['posts_per_page'] ) ) {
-						$this->posts_per_page = (int) $_POST['posts_per_page'];
+					if ( ! empty( $smx_post['posts_per_page'] ) ) {
+						$this->posts_per_page = (int) $smx_post['posts_per_page'];
 					} else {
 						$this->posts_per_page = '-1';
 					}
 
-					if ( ! empty( $_POST['offset'] ) ) {
-						$this->offset = (int) $_POST['offset'];
+					if ( ! empty( $smx_post['offset'] ) ) {
+						$this->offset = (int) $smx_post['offset'];
 					} else {
 						$this->offset = '-1';
 					}
@@ -325,13 +322,13 @@ class StoreMigrationWooCommerce_Products {
 
 							foreach ( $taxonomy_objects as $tax ) {
 								if ( ! strstr( $tax->name, 'pa_' ) ) {
-									if ( isset( $_REQUEST[ 'toShow' . $tax->name ] ) ) { // show columns according to what is checked
+									if ( isset( $smx_request[ 'toShow' . $tax->name ] ) ) { // show columns according to what is checked
 										array_push( $column_name, esc_html( $tax->name ) );
 									}
 								}
 							}
 							foreach ( $column_name as $d ) {
-								if ( isset( $_REQUEST[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
+								if ( isset( $smx_request[ 'toShow' . strtolower( str_replace( ' ', '_', $d ) ) ] ) ) {
 									$d = strtoupper( str_replace( '_', ' ', $d ) );
 									print '<th>' . esc_html( $d ) . '</th>';
 								}
@@ -352,10 +349,13 @@ class StoreMigrationWooCommerce_Products {
 
 	public function export_process() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() ) {
 
 			check_admin_referer( 'columnsToShow' );
 			check_ajax_referer( 'columnsToShow' );
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			$meta_query = array();
 
@@ -366,8 +366,8 @@ class StoreMigrationWooCommerce_Products {
 							'terms'    => 'simple',
 						),
 					);
-					if ( ! empty( $_POST['sku'] ) ) {
-						$sku = sanitize_text_field( $_POST['sku'] );
+					if ( ! empty( $smx_post['sku'] ) ) {
+						$sku = sanitize_text_field( $smx_post['sku'] );
 						$sku = array(
 							'key'     => '_sku',
 							'value'   => $sku,
@@ -378,18 +378,18 @@ class StoreMigrationWooCommerce_Products {
 					} else {
 						$sku = '';
 					}
-					if ( ! empty( $_POST['keyword'] ) ) {
-						$keyword = sanitize_text_field( $_POST['keyword'] );
+					if ( ! empty( $smx_post['keyword'] ) ) {
+						$keyword = sanitize_text_field( $smx_post['keyword'] );
 					}
 
-					if ( ! empty( $_POST['posts_per_page'] ) ) {
-						$posts_per_page = (int) $_POST['posts_per_page'];
+					if ( ! empty( $smx_post['posts_per_page'] ) ) {
+						$posts_per_page = (int) $smx_post['posts_per_page'];
 					} else {
 						$posts_per_page = '-1';
 					}
 
-					if ( ! empty( $_POST['offset'] ) ) {
-						$offset = (int) $_POST['offset'];
+					if ( ! empty( $smx_post['offset'] ) ) {
+						$offset = (int) $smx_post['offset'];
 					} else {
 						$offset = '0';
 					}
@@ -419,26 +419,26 @@ class StoreMigrationWooCommerce_Products {
 					?>
 											<tr>
 							<td><?php print esc_attr( get_the_ID() ); ?></td>
-							<?php if ( $_REQUEST['toShowtitle'] ) { ?>
+							<?php if ( $smx_request['toShowtitle'] ) { ?>
 								<td><?php esc_html( the_title() ); ?></td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowdescription'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowdescription'] ) ) { ?>
 								<td>
 									<?php print esc_html( get_post_field( 'post_content', get_the_ID() ) ); ?>
 								</td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowexcerpt'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowexcerpt'] ) ) { ?>
 								<td>
 									<?php print esc_html( get_post_field( 'post_excerpt', get_the_ID() ) ); ?>
 								</td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShowpost_name'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShowpost_name'] ) ) { ?>
 									<td>
 										<?php print esc_html( $post->post_name ); ?>
 										<?php // print esc_html(get_post_field('post_name', get_the_ID()) )  ; ?>
 									</td>
 							<?php } ?>
-							<?php if ( isset( $_REQUEST['toShow_variation_description'] ) ) { ?>
+							<?php if ( isset( $smx_request['toShow_variation_description'] ) ) { ?>
 								<td></td>
 								<?php
 							}
@@ -446,7 +446,7 @@ class StoreMigrationWooCommerce_Products {
 
 							<?php
 							foreach ( $post_meta as $meta ) {
-								if ( isset( $_REQUEST[ 'toShow' . $meta ] ) ) {
+								if ( isset( $smx_request[ 'toShow' . $meta ] ) ) {
 									if ( $meta != '_upsell_ids' && $meta != '_crosssell_ids' && $meta != '_thumbnail_id' && $meta != '_product_image_gallery' && $meta !== '_tax_class' ) {
 										?>
 										<td><?php print esc_html( get_post_meta( get_the_ID(), $meta, true ) ); ?></td>
@@ -490,7 +490,7 @@ class StoreMigrationWooCommerce_Products {
 								if ( ! is_array( $term ) ) {
 									$term = array();
 								}
-								if ( isset( $_REQUEST[ 'toShow' . $tax ] ) ) {// show columns according to what is checked
+								if ( isset( $smx_request[ 'toShow' . $tax ] ) ) {// show columns according to what is checked
 									if ( ! strstr( $tax, 'pa_' ) ) {
 										$countTerms = count( $term );
 										$i          = 0;
@@ -595,19 +595,20 @@ class StoreMigrationWooCommerce_Products {
 
 	public function importProducts() {
 
-		if ( $_SERVER['REQUEST_METHOD'] === 'POST' && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importProducts'] ) ) {
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && WPFactory_WC_PROCM_Jobs::allowed() && isset( $_POST['importProducts'] ) ) {
 
 			check_admin_referer( 'excel_upload' );
 			check_ajax_referer( 'excel_upload' );
 
-			$filename = $_FILES['file']['tmp_name'];
+			$smx_file = WPFactory_WC_PROCM_Uploads::uploaded();
+			$filename = $smx_file ? $smx_file['tmp_name'] : '';
 
-			if ( $_FILES['file']['size'] > 0 ) {
-				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $_FILES['file'] );
+			if ( $smx_file && $smx_file['size'] > 0 ) {
+				$smx_ext = WPFactory_WC_PROCM_Uploads::accepted( $smx_file );
 				if ( '' !== $smx_ext ) {
 
 					$smx_token = WPFactory_WC_PROCM_Uploads::token();
-					$filename  = WPFactory_WC_PROCM_Uploads::store( $_FILES['file']['tmp_name'], 'products', $smx_token, $smx_ext );
+					$filename  = WPFactory_WC_PROCM_Uploads::store( $smx_file['tmp_name'], 'products', $smx_token, $smx_ext );
 
 					try {
 						$objPHPExcel = WPFactory_WC_PROCM_Uploads::load( $filename );
@@ -677,7 +678,7 @@ class StoreMigrationWooCommerce_Products {
 								<input type='hidden' name='importfinalupload' value='<?php print esc_attr( $total ); ?>' />
 								<?php WPFactory_WC_PROCM_Uploads::field( $smx_token ); ?>
 								<input type='hidden' name='start' value='2' />
-								<input type='hidden' name='action' value='import_process' />
+								<input type='hidden' name='action' value='wpfactory_wc_procm_import_products' />
 								<?php
 									wp_nonce_field( 'excel_process', 'secNonce' );
 									submit_button( esc_html__( 'Upload', 'store-migration-products-orders-import-export-with-excel' ), 'primary', 'check' );
@@ -820,6 +821,9 @@ class StoreMigrationWooCommerce_Products {
 				check_admin_referer( 'excel_process', 'secNonce' );
 				check_ajax_referer( 'excel_process', 'secNonce' );
 			}
+			// The fields of this request (column letters and options), unslashed and sanitized once.
+			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -844,180 +848,180 @@ class StoreMigrationWooCommerce_Products {
 			$idsArray         = array();
 
 			// parameters for running with ajax - no php timeouts
-			$i     = sanitize_text_field( $_POST['start'] );
+			$i     = sanitize_text_field( $smx_post['start'] );
 			$start = $i - 1;
 
 			// SANITIZE AND VALIDATE title and description
-			$status = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['post_status'] ] );
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['post_status'] ] ) ) {
-				$status = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['post_status'] ] );
+			$status = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['post_status'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['post_status'] ] ) ) {
+				$status = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['post_status'] ] );
 			} else {
 				$status = 'publish';
 			}
 
-			$sku = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_sku'] ] );
-			if ( ! $sku && ! empty( $allDataInSheet[ $i ][ $_POST['_sku'] ] ) ) {
+			$sku = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_sku'] ] );
+			if ( ! $sku && ! empty( $allDataInSheet[ $i ][ $smx_post['_sku'] ] ) ) {
 				$sku = '';
 			}
 
-			$title = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['post_title'] ] );
+			$title = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['post_title'] ] );
 
-			$post_id = (int) $allDataInSheet[ $i ][ $_POST['ID'] ];
+			$post_id = (int) $allDataInSheet[ $i ][ $smx_post['ID'] ];
 
-			if ( ! empty( $_POST['update_only'] ) && ! empty( $_POST['updateby'] ) ) {
-				if ( $_POST['updateby'] == 'title' ) {
+			if ( ! empty( $smx_post['update_only'] ) && ! empty( $smx_post['updateby'] ) ) {
+				if ( $smx_post['updateby'] == 'title' ) {
 					$post_id = $this->smx_product_by_title( $title );
-				} elseif ( $_POST['updateby'] == 'id' ) {
-					$post_id = (int) $allDataInSheet[ $i ][ $_POST['ID'] ];
+				} elseif ( $smx_post['updateby'] == 'id' ) {
+					$post_id = (int) $allDataInSheet[ $i ][ $smx_post['ID'] ];
 				}
-			} elseif ( $post_id === 0 && empty( $_POST['update_only'] ) ) {
+			} elseif ( $post_id === 0 && empty( $smx_post['update_only'] ) ) {
 
 				if ( $sku == '' && $title !== '' ) {
 					$post_id = $this->smx_product_by_title( $title );
 				}
 			} else {
-				$post_id = (int) $allDataInSheet[ $i ][ $_POST['ID'] ];
+				$post_id = (int) $allDataInSheet[ $i ][ $smx_post['ID'] ];
 			}
 
-			$excerpt = wp_specialchars_decode( $allDataInSheet[ $i ][ $_POST['post_excerpt'] ], $quote_style = ENT_QUOTES );
+			$excerpt = wp_specialchars_decode( $allDataInSheet[ $i ][ $smx_post['post_excerpt'] ], $quote_style = ENT_QUOTES );
 			$excerpt = preg_replace( '#<script(.*?)>(.*?)</script>#is', '', $excerpt );
 
-			$content = wp_specialchars_decode( $allDataInSheet[ $i ][ $_POST['post_content'] ], $quote_style = ENT_QUOTES );
+			$content = wp_specialchars_decode( $allDataInSheet[ $i ][ $smx_post['post_content'] ], $quote_style = ENT_QUOTES );
 			$content = preg_replace( '#<script(.*?)>(.*?)</script>#is', '', $content );
 
-			$author = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['post_author'] ] );
+			$author = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['post_author'] ] );
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['post_name'] ] ) ) {
-				$url = sanitize_title_with_dashes( $allDataInSheet[ $i ][ $_POST['post_name'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['post_name'] ] ) ) {
+				$url = sanitize_title_with_dashes( $allDataInSheet[ $i ][ $smx_post['post_name'] ] );
 			}
 
 			// SANITIZE AND VALIDATE meta data
-			$sale_price = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_sale_price'] ] );
-			if ( ! $sale_price && ! empty( $allDataInSheet[ $i ][ $_POST['_sale_price'] ] ) ) {
+			$sale_price = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_sale_price'] ] );
+			if ( ! $sale_price && ! empty( $allDataInSheet[ $i ][ $smx_post['_sale_price'] ] ) ) {
 				$sale_price = '';
 				if ( ! empty( $sale_price ) ) {
 					print esc_html__( 'For Sale price of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
-			$regular_price = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_regular_price'] ] );
-			if ( ! $regular_price && ! empty( $allDataInSheet[ $i ][ $_POST['_regular_price'] ] ) ) {
+			$regular_price = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_regular_price'] ] );
+			if ( ! $regular_price && ! empty( $allDataInSheet[ $i ][ $smx_post['_regular_price'] ] ) ) {
 				$regular_price = '';
 				if ( ! empty( $regular_price ) ) {
 					print esc_html__( 'For Regular price of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
 
-			$weight = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_weight'] ] );
-			if ( ! $weight && ! empty( $allDataInSheet[ $i ][ $_POST['_weight'] ] ) ) {
+			$weight = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_weight'] ] );
+			if ( ! $weight && ! empty( $allDataInSheet[ $i ][ $smx_post['_weight'] ] ) ) {
 				$weight = '';
 				if ( ! empty( $weight ) ) {
 					print esc_html__( 'For Weight of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
 
-			$stock = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_stock'] ] );
-			if ( ! $stock && ! empty( $allDataInSheet[ $i ][ $_POST['_stock'] ] ) ) {
+			$stock = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_stock'] ] );
+			if ( ! $stock && ! empty( $allDataInSheet[ $i ][ $smx_post['_stock'] ] ) ) {
 				$stock = '';
 				if ( ! empty( $stock ) ) {
 					print esc_html__( 'For Stock of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
-			$varDescription = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_variation_description'] ] );
-			if ( ! $varDescription && ! empty( $_POST['_variation_description'] ) ) {
+			$varDescription = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_variation_description'] ] );
+			if ( ! $varDescription && ! empty( $smx_post['_variation_description'] ) ) {
 				$varDescription = '';
 			}
-			$length = (int) $allDataInSheet[ $i ][ $_POST['_length'] ];
-			if ( ! $length && ! empty( $allDataInSheet[ $i ][ $_POST['_length'] ] ) ) {
+			$length = (int) $allDataInSheet[ $i ][ $smx_post['_length'] ];
+			if ( ! $length && ! empty( $allDataInSheet[ $i ][ $smx_post['_length'] ] ) ) {
 				$length = '';
 				if ( ! empty( $weight ) ) {
 					print esc_html__( 'For Length of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
 
-			$width = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_width'] ] );
-			if ( ! $width && ! empty( $allDataInSheet[ $i ][ $_POST['_width'] ] ) ) {
+			$width = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_width'] ] );
+			if ( ! $width && ! empty( $allDataInSheet[ $i ][ $smx_post['_width'] ] ) ) {
 				$width = '';
 				if ( ! empty( $width ) ) {
 					print esc_html__( 'For Width of', 'store-migration-products-orders-import-export-with-excel' ) . ' ' . esc_html( $title ) . ' ' . esc_html__( 'you need numbers entered', 'store-migration-products-orders-import-export-with-excel' ) . '.<br/>';
 				}
 			}
 
-			$height = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_height'] ] );
-			if ( ! $height && ! empty( $_POST['_height'] ) ) {
+			$height = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_height'] ] );
+			if ( ! $height && ! empty( $smx_post['_height'] ) ) {
 				$height = '';
 			}
 
-			$downloadable = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_downloadable'] ] );
-			if ( ! $downloadable && ! empty( $allDataInSheet[ $i ][ $_POST['_downloadable'] ] ) ) {
+			$downloadable = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_downloadable'] ] );
+			if ( ! $downloadable && ! empty( $allDataInSheet[ $i ][ $smx_post['_downloadable'] ] ) ) {
 				$downloadable = '';
 			}
 
-			$downloadable_files = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_downloadable_files'] ] );
-			if ( ! $downloadable_files && ! empty( $allDataInSheet[ $i ][ $_POST['_downloadable_files'] ] ) ) {
+			$downloadable_files = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_downloadable_files'] ] );
+			if ( ! $downloadable_files && ! empty( $allDataInSheet[ $i ][ $smx_post['_downloadable_files'] ] ) ) {
 				$downloadable_files = '';
 			}
 
 			$downdloadArray            = array(
-				'name' => sanitize_text_field( $allDataInSheet[ $i ][ $_POST['download_name'] ] ),
-				'file' => sanitize_text_field( $allDataInSheet[ $i ][ $_POST['download_file'] ] ),
+				'name' => sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['download_name'] ] ),
+				'file' => sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['download_file'] ] ),
 			);
 			$_file_paths[ $file_path ] = $downdloadArray;
 
-			$downloadlimit = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_download_limit'] ] );
-			if ( ! $downloadlimit && ! empty( $allDataInSheet[ $i ][ $_POST['_download_limit'] ] ) ) {
+			$downloadlimit = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_download_limit'] ] );
+			if ( ! $downloadlimit && ! empty( $allDataInSheet[ $i ][ $smx_post['_download_limit'] ] ) ) {
 				$downloadlimit = '';
 			}
 
-			$downloadexpiry = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_download_expiry'] ] );
-			if ( ! $downloadlimit && ! empty( $allDataInSheet[ $i ][ $_POST['_download_expiry'] ] ) ) {
+			$downloadexpiry = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_download_expiry'] ] );
+			if ( ! $downloadlimit && ! empty( $allDataInSheet[ $i ][ $smx_post['_download_expiry'] ] ) ) {
 				$downloadexpiry = '';
 			}
 
-			$virtual = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_virtual'] ] );
-			if ( ! $virtual && ! empty( $allDataInSheet[ $i ][ $_POST['_virtual'] ] ) ) {
+			$virtual = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_virtual'] ] );
+			if ( ! $virtual && ! empty( $allDataInSheet[ $i ][ $smx_post['_virtual'] ] ) ) {
 				$virtual = '';
 			}
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['_upsell_ids'] ] ) ) {
-				$upsell = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_upsell_ids'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['_upsell_ids'] ] ) ) {
+				$upsell = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_upsell_ids'] ] );
 				$upsell = explode( ',', $upsell );
 			}
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['_crosssell_ids'] ] ) ) {
-				$crosssell = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_crosssell_ids'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['_crosssell_ids'] ] ) ) {
+				$crosssell = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_crosssell_ids'] ] );
 				$crosssell = explode( ',', $crosssell );
 			}
 
-			if ( ! empty( $allDataInSheet[ $i ][ $_POST['_crosssell_ids'] ] ) ) {
-				$crosssell = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_crosssell_ids'] ] );
+			if ( ! empty( $allDataInSheet[ $i ][ $smx_post['_crosssell_ids'] ] ) ) {
+				$crosssell = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_crosssell_ids'] ] );
 				$crosssell = explode( ',', $crosssell );
 			}
 
-			$backorders = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_backorders'] ] );
-			if ( ! $backorders && ! empty( $allDataInSheet[ $i ][ $_POST['_backorders'] ] ) ) {
+			$backorders = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_backorders'] ] );
+			if ( ! $backorders && ! empty( $allDataInSheet[ $i ][ $smx_post['_backorders'] ] ) ) {
 				$backorders = '';
 			}
-			$sold_individually = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_sold_individually'] ] );
-			if ( ! $sold_individually && ! empty( $allDataInSheet[ $i ][ $_POST['_sold_individually'] ] ) ) {
+			$sold_individually = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_sold_individually'] ] );
+			if ( ! $sold_individually && ! empty( $allDataInSheet[ $i ][ $smx_post['_sold_individually'] ] ) ) {
 				$sold_individually = '';
 			}
-			$featured = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_featured'] ] );
-			if ( ! $featured && ! empty( $allDataInSheet[ $i ][ $_POST['_featured'] ] ) ) {
+			$featured = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_featured'] ] );
+			if ( ! $featured && ! empty( $allDataInSheet[ $i ][ $smx_post['_featured'] ] ) ) {
 				$featured = '';
 			}
 
-			$purchaseNote = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_purchase_note'] ] );
-			if ( ! $purchaseNote && ! empty( $allDataInSheet[ $i ][ $_POST['_purchase_note'] ] ) ) {
+			$purchaseNote = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_purchase_note'] ] );
+			if ( ! $purchaseNote && ! empty( $allDataInSheet[ $i ][ $smx_post['_purchase_note'] ] ) ) {
 				$purchaseNote = '';
 			}
 
-			$taxstatus = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_tax_status'] ] );
-			if ( ! $taxstatus && ! empty( $allDataInSheet[ $i ][ $_POST['_tax_status'] ] ) ) {
+			$taxstatus = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_tax_status'] ] );
+			if ( ! $taxstatus && ! empty( $allDataInSheet[ $i ][ $smx_post['_tax_status'] ] ) ) {
 				$taxstatus = '';
 
 			}
-			$taxrate = sanitize_text_field( $allDataInSheet[ $i ][ $_POST['_tax_class'] ] );
-			if ( ! $taxrate && ! empty( $allDataInSheet[ $i ][ $_POST['_tax_class'] ] ) ) {
+			$taxrate = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['_tax_class'] ] );
+			if ( ! $taxrate && ! empty( $allDataInSheet[ $i ][ $smx_post['_tax_class'] ] ) ) {
 				$taxrate = '';
 			}
 
@@ -1029,7 +1033,7 @@ class StoreMigrationWooCommerce_Products {
 			if ( $post_id === 0 ) { // POST ID NOT USED
 
 				// check if post exists
-				if ( ( $this->smx_product_by_title( $title ) === 0 || ! empty( $_POST['add_always_new'] ) ) && empty( $_POST['update_only'] ) ) {
+				if ( ( $this->smx_product_by_title( $title ) === 0 || ! empty( $smx_post['add_always_new'] ) ) && empty( $smx_post['update_only'] ) ) {
 					$post = array(
 						'post_author'  => $author,
 						'post_title'   => $title,
@@ -1101,7 +1105,7 @@ class StoreMigrationWooCommerce_Products {
 
 			} else {
 
-				if ( ! empty( $_POST['update_only'] && $_POST['updateBy'] !== 'title' && $title !== '' ) ) {
+				if ( ! empty( $smx_post['update_only'] && $smx_post['updateBy'] !== 'title' && $title !== '' ) ) {
 					if ( $content != '' ) {
 						$post = array(
 							'ID'           => $post_id,
@@ -1253,15 +1257,15 @@ class StoreMigrationWooCommerce_Products {
 
 				$taxonomy_objects = get_object_taxonomies( 'product', 'objects' );
 			foreach ( $taxonomy_objects as $voc ) {
-				if ( isset( $allDataInSheet[ $i ][ $_POST[ $voc->name ] ] ) ) {
+				if ( isset( $allDataInSheet[ $i ][ $smx_post[ $voc->name ] ] ) ) {
 
-						$taxToImport = explode( ',', sanitize_text_field( $allDataInSheet[ $i ][ $_POST[ $voc->name ] ] ) );
+						$taxToImport = explode( ',', sanitize_text_field( $allDataInSheet[ $i ][ $smx_post[ $voc->name ] ] ) );
 					foreach ( $taxToImport as $taxonomy ) {
 						wp_set_object_terms( $id, $taxonomy, sanitize_text_field( $voc->name ), true ); // true is critical to append the values
 
 						// GET ALL ASSIGNED TERMS AND ADD PARENT FOR PRODUCT_CAT TAXONOMY!!!
 
-						if ( $_POST['selectparent'] ) {
+						if ( $smx_post['selectparent'] ) {
 							$terms = wp_get_post_terms( $id, $voc->name );
 							foreach ( $terms as $term ) {
 								while ( $term->parent != 0 && ! has_term( $term->parent, sanitize_text_field( $voc->name ), $post ) ) {
@@ -1296,15 +1300,15 @@ class StoreMigrationWooCommerce_Products {
 				}
 			}
 
-			if ( $i === $_REQUEST['importfinalupload'] ) {
-				$tota = $_REQUEST['importfinalupload'] - 1;
-				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['importfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'edit.php?post_type=product' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'GO VIEW YOUR PRODUCTS!', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
+			if ( $i === $smx_request['importfinalupload'] ) {
+				$tota = $smx_request['importfinalupload'] - 1;
+				print "<div class='importMessageSussess'><h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['importfinalupload'] ) . ' ' . esc_html__( '- JOB DONE!', 'store-migration-products-orders-import-export-with-excel' ) . " <a href='" . esc_url( admin_url( 'edit.php?post_type=product' ) ) . "' target='_blank'><i class='fa fa-eye'></i> " . esc_html__( 'GO VIEW YOUR PRODUCTS!', 'store-migration-products-orders-import-export-with-excel' ) . '</a></h2></div>';
 
 				WPFactory_WC_PROCM_Uploads::delete( $filename );
 			} else {
 
 				print "<div class='importMessage'>
-							<h2>" . esc_html( $i ) . ' / ' . esc_html( $_REQUEST['importfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
+							<h2>" . esc_html( $i ) . ' / ' . esc_html( $smx_request['importfinalupload'] ) . ' ' . esc_html__( 'Please dont close this page... Loading...', 'store-migration-products-orders-import-export-with-excel' ) . "</h2>
 								<p>
 									<img  src='" . esc_url( plugins_url( '../images/loading.gif', __FILE__ ) ) . "' />
 								</p>

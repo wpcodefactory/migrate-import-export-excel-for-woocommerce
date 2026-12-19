@@ -9,11 +9,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'PhpOffice\PhpSpreadsheet\IOFactory' ) ) {
-	include plugin_dir_path( __FILE__ ) . '/Classes/vendor/autoload.php';
-}
-use PhpOffice\PhpSpreadsheet\IOFactory;
-
 class StoreMigrationWooCommerceInit {
 
 	public $tab;
@@ -34,13 +29,32 @@ class StoreMigrationWooCommerceInit {
 	public $productCustomFields = 'productCustomFields';
 
 	/**
+	 * Whether the address names a tab of the earlier screens.
+	 *
+	 * @return bool
+	 */
+	protected function smx_has_tab() {
+		return isset( $_GET['tab'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; no action is taken.
+	}
+
+	/**
+	 * The tab of the earlier screens asked for in the address, when it is one of them, else ''.
+	 *
+	 * @return string
+	 */
+	protected function smx_tab() {
+		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; no action is taken.
+		return in_array( $tab, array( 'intro', 'faq', 'importProducts', 'exportProducts', 'customers', 'exportCustomers', 'coupons', 'exportCoupons', 'orders', 'exportOrders' ), true ) ? $tab : '';
+	}
+
+	/**
 	 * adminHeader.
 	 *
 	 * @version 3.0.0
 	 */
 	public function adminHeader() {
 		echo '<h1>';
-		if ( ! isset( $_GET['tab'] ) || $this->activeTab == 'intro' ) {
+		if ( ! $this->smx_has_tab() || $this->activeTab == 'intro' ) {
 		} else {
 			echo "<a class='arrows' href='?page=" . esc_html( $this->slug ) . "'><i class='arrows fa fa-arrow-left'></i></a>";
 		}
@@ -58,8 +72,8 @@ class StoreMigrationWooCommerceInit {
 				'faq'                 => 'Faq',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = '';
 			}
@@ -130,13 +144,13 @@ class StoreMigrationWooCommerceInit {
 			$coupons  = new StoreMigrationWooCommerce_Coupons();
 
 			$this->adminTabs();
-		if ( isset( $_GET['tab'] ) ) {
-			$this->activeTab = $_GET['tab'];
+		if ( $this->smx_has_tab() ) {
+			$this->activeTab = $this->smx_tab();
 		} else {
 			$this->activeTab = 'intro';
 		}
 
-		if ( ! isset( $_GET['tab'] ) || $this->activeTab == 'intro' ) {
+		if ( ! $this->smx_has_tab() || $this->activeTab == 'intro' ) {
 			?>
 				<div class='procsmeIntro'>
 				<h2><?php print esc_html( 'migration process', 'store-migration-products-orders-import-export-with-excel' ); ?></h2>
@@ -182,14 +196,14 @@ class StoreMigrationWooCommerceInit {
 			?>
 				<div class='result'><?php $this->adminFaq(); ?> </div>
 				<?php
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'importProducts' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'importProducts' ) {
 
 			$this->tab = array(
 				'importProducts' => 'Import Products',
 				'exportProducts' => 'Export Products',
 			);
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'importProducts';
 			}
@@ -204,15 +218,15 @@ class StoreMigrationWooCommerceInit {
 
 				$products->importProductsDisplay();
 
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'exportProducts' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'exportProducts' ) {
 
 			$this->tab = array(
 				'importProducts' => 'Import Products',
 				'exportProducts' => 'Export Products',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'exportProducts';
 			}
@@ -226,15 +240,15 @@ class StoreMigrationWooCommerceInit {
 				echo '</h2>';
 
 				$products->exportProductsDisplay();
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'customers' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'customers' ) {
 
 			$this->tab = array(
 				'customers'       => 'Import Customers',
 				'exportCustomers' => 'Export Customers',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'customers';
 			}
@@ -248,15 +262,15 @@ class StoreMigrationWooCommerceInit {
 				echo '</h2>';
 
 				$users->importUsersDisplay();
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'exportCustomers' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'exportCustomers' ) {
 
 			$this->tab = array(
 				'customers'       => 'Import Customers',
 				'exportCustomers' => 'Export Customers',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'exportCustomers';
 			}
@@ -270,15 +284,15 @@ class StoreMigrationWooCommerceInit {
 				echo '</h2>';
 
 				$users->exportUsersForm();
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'exportCoupons' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'exportCoupons' ) {
 
 			$this->tab = array(
 				'coupons'       => 'Import Coupons',
 				'exportCoupons' => 'Export Coupons',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'exportCoupons';
 			}
@@ -293,15 +307,15 @@ class StoreMigrationWooCommerceInit {
 
 				$coupons->exportCouponsForm();
 
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'orders' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'orders' ) {
 
 			$this->tab = array(
 				'orders'       => 'Import Orders',
 				'exportOrders' => 'Export Orders',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'orders';
 			}
@@ -315,15 +329,15 @@ class StoreMigrationWooCommerceInit {
 				echo '</h2>';
 
 				$orders->importOrdersDisplay();
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'exportOrders' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'exportOrders' ) {
 
 			$this->tab = array(
 				'orders'       => 'Import Orders',
 				'exportOrders' => 'Export Orders',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'exportOrders';
 			}
@@ -338,15 +352,15 @@ class StoreMigrationWooCommerceInit {
 
 				$orders->exportOrdersForm();
 
-		} elseif ( ! isset( $_GET['tab'] ) || $this->activeTab == 'coupons' ) {
+		} elseif ( ! $this->smx_has_tab() || $this->activeTab == 'coupons' ) {
 
 			$this->tab = array(
 				'coupons'       => 'Import Coupons',
 				'exportCoupons' => 'Export Coupons',
 			);
 
-			if ( isset( $_GET['tab'] ) ) {
-				$this->activeTab = esc_html( $_GET['tab'] );
+			if ( $this->smx_has_tab() ) {
+				$this->activeTab = $this->smx_tab();
 			} else {
 				$this->activeTab = 'coupons';
 			}
