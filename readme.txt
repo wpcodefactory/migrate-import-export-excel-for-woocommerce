@@ -4,7 +4,7 @@ Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6
 Requires PHP: 8.1
 Tested up to: 7.2
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,7 +93,7 @@ After that, data is sent only when a user clicks an AI button. For product, coup
 
 == Changelog ==
 
-= Next release =
+= 4.0.3 - 27/12/2026 =
 * Fix - "Match your columns": the names of the fields show again in every list (they were blank).
 * Fix - Prices typed as "1,299" are read as 1299 (they became 1.299). "0,125" and "12,5" stay decimals, and stores with a decimal comma read "1,299" as before.
 * Fix - Product exports say how many products of other types (for example subscriptions) were left out, and an import row with such a type says so.
