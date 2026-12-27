@@ -271,6 +271,17 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 		}
 
 		/**
+		 * Fields that tell two rows with the same match key apart (Pro terms: the taxonomy). Two rows are the same
+		 * record only when these columns match too.
+		 *
+		 * @param string $match Match key chosen for the import.
+		 * @return array Field keys.
+		 */
+		public function duplicate_scope( $match ) {
+			return array();
+		}
+
+		/**
 		 * Changes the parsed values of a row before it is matched (a variation row drops the fields variations do not
 		 * have...). Returns the values, or a WP_Error that fails the row.
 		 *
@@ -901,7 +912,10 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			if ( false !== $last_comma && false !== $last_dot ) {
 				$s = $last_comma > $last_dot ? str_replace( array( '.', ',' ), array( '', '.' ), $s ) : str_replace( ',', '', $s );
 			} elseif ( false !== $last_comma ) {
-				$s = ( 3 === strlen( $s ) - $last_comma - 1 && substr_count( $s, ',' ) > 1 ) ? str_replace( ',', '', $s ) : str_replace( ',', '.', $s );
+				// "1,299" is one thousand two hundred ninety-nine unless the store writes decimals with a comma; "0,125"
+				// and "12,5" stay decimals.
+				$thousands = 3 === strlen( $s ) - $last_comma - 1 && ( substr_count( $s, ',' ) > 1 || ( ',' !== get_option( 'woocommerce_price_decimal_sep', '.' ) && ! preg_match( '/^-?0*,/', $s ) ) );
+				$s         = $thousands ? str_replace( ',', '', $s ) : str_replace( ',', '.', $s );
 			}
 			return is_numeric( $s ) ? (float) $s : null;
 		}

@@ -11,7 +11,8 @@
  *   the merchant applies (and can undo; undone within 30 minutes is refunded).
  * Nothing is sent until an administrator connects the site on the AI Credits screen. No personal data leaves the
  * site: for customer, order and subscription files only the column names and a shape computed here (email, date,
- * money...) are sent, never a cell; for other files up to 3 sample rows, without columns that look personal. AI never
+ * money...) are sent for column matching; for other files up to 3 sample rows, without columns that look personal.
+ * Value matching sends the distinct values of status, category and country columns that do not match the store. AI never
  * writes to the store by itself: the merchant accepts, and the check still runs before anything is saved.
  * Filters: wpfactory_wc_procm_ai_complete (an answer instead of the service: tests, or another provider),
  * wpfactory_wc_procm_ai_personal_columns (more header words kept on the site). The same file ships in Pro.

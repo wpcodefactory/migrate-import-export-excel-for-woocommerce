@@ -168,21 +168,32 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 		 * @param string $col   Column letter of the match key.
 		 * @param int    $i     Row number.
 		 * @param string $token Upload token (the index is built once per request).
+		 * @param array  $scope Column letters that must match too (the same slug in two taxonomies is two terms).
 		 * @return int
 		 */
-		private static function duplicate_of( $rows, $col, $i, $token ) {
+		private static function duplicate_of( $rows, $col, $i, $token, $scope = array() ) {
 			static $index = array();
-			$key = $token . '|' . $col;
+			$key  = $token . '|' . $col . '|' . implode( ',', $scope );
+			$cell = function ( $row ) use ( $col, $scope ) {
+				$v = isset( $row[ $col ] ) ? strtolower( trim( (string) $row[ $col ] ) ) : '';
+				if ( '' === $v ) {
+					return '';
+				}
+				foreach ( $scope as $s ) {
+					$v .= "\0" . ( isset( $row[ $s ] ) ? strtolower( trim( (string) $row[ $s ] ) ) : '' );
+				}
+				return $v;
+			};
 			if ( ! isset( $index[ $key ] ) ) {
 				$index[ $key ] = array();
 				foreach ( $rows as $n => $row ) {
-					$v = isset( $row[ $col ] ) ? strtolower( trim( (string) $row[ $col ] ) ) : '';
+					$v = $cell( $row );
 					if ( '' !== $v && (int) $n > 1 && ! isset( $index[ $key ][ $v ] ) ) {
 						$index[ $key ][ $v ] = (int) $n;
 					}
 				}
 			}
-			$v = isset( $rows[ $i ][ $col ] ) ? strtolower( trim( (string) $rows[ $i ][ $col ] ) ) : '';
+			$v = isset( $rows[ $i ] ) ? $cell( $rows[ $i ] ) : '';
 			return ( '' !== $v && isset( $index[ $key ][ $v ] ) && $index[ $key ][ $v ] < $i ) ? $index[ $key ][ $v ] : 0;
 		}
 
@@ -241,7 +252,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 				$keys  = $proc->match_keys();
 				$match = isset( $keys[ $opts['match'] ] ) ? $opts['match'] : key( $keys );
 				// Rows with the same key are one record for processors that group rows (an order and its lines).
-				$first = ( empty( $proc->grouped ) && isset( $map[ $match ] ) ) ? self::duplicate_of( $rows, $map[ $match ], $i, $token ) : 0;
+				$scope = array_values( array_intersect_key( $map, array_flip( $proc->duplicate_scope( $match ) ) ) );
+				$first = ( empty( $proc->grouped ) && isset( $map[ $match ] ) ) ? self::duplicate_of( $rows, $map[ $match ], $i, $token, $scope ) : 0;
 				$check = $dry ? null : WPFactory_WC_PROCM_Report::load( $kind, $token );
 				if ( 2 === $i && $map ) {
 					// The matching a check or an import starts with is filled in for the next file with the same headers.

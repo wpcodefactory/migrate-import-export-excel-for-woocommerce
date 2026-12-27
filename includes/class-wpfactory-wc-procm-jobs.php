@@ -149,7 +149,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 				'state'   => $job['state'],
 				'last'    => $job['last'],
 				'started' => (int) $job['started'],
-				'updated' => (int) $job['updated'],
+				'updated' => isset( $job['updated'] ) ? (int) $job['updated'] : time(), // Set when the job is saved.
 			);
 		}
 

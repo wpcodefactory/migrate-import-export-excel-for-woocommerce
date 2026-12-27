@@ -31,6 +31,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		const STATUSES = array( 'publish', 'private', 'draft', 'pending', 'future' );
 
 		/**
+		 * Product types the import and export handle (variations come with their variable product).
+		 */
+		const TYPES = array( 'simple', 'variable', 'grouped', 'external' );
+
+		/**
 		 * Fields a variation does not have; a variation row ignores them.
 		 */
 		const NOT_FOR_VARIATIONS = array( 'name', 'slug', 'short_description', 'categories', 'tags', 'featured', 'catalog_visibility', 'reviews_allowed', 'upsell_ids', 'cross_sell_ids', 'grouped_products', 'product_url', 'button_text', 'gallery', 'purchase_note', 'sold_individually' );
@@ -495,6 +500,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 				}
 			}
 			if ( null === $type ) {
+				$other = isset( $n ) ? self::other_type_label( $n ) : '';
+				if ( '' !== $other ) {
+					/* translators: %s: product type, for example Simple subscription */
+					return new WP_Error( 'smx_enum', sprintf( __( 'the product type "%s" is not in this import yet, so the row is left out', 'store-migration-products-orders-import-export-with-excel' ), $other ) );
+				}
 				/* translators: %s: allowed values */
 				return new WP_Error( 'smx_enum', sprintf( __( 'needs one of: %s', 'store-migration-products-orders-import-export-with-excel' ), implode( ', ', array_keys( $field['options'] ) ) ) );
 			}
@@ -1626,7 +1636,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		 */
 		public function record_ids( $args = array() ) {
 			global $wpdb;
-			$types = array( 'simple', 'variable', 'grouped', 'external' );
+			$types = self::TYPES;
 			$query = array(
 				'post_type'        => 'product',
 				'post_status'      => ! empty( $args['status'] ) ? array_values( array_intersect( (array) $args['status'], self::STATUSES ) ) : self::STATUSES,
@@ -1703,7 +1713,83 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Products' ) ) :
 		 */
 		public function record( $id ) {
 			$p = wc_get_product( (int) $id );
-			return ( $p && in_array( $p->get_type(), array( 'simple', 'variable', 'grouped', 'external', 'variation' ), true ) ) ? $p : null;
+			return ( $p && in_array( $p->get_type(), array_merge( self::TYPES, array( 'variation' ) ), true ) ) ? $p : null;
+		}
+
+		/**
+		 * Products of other types (subscriptions, bundles...) the export leaves out: type label => count, for the
+		 * screen to say so instead of leaving them out without a word.
+		 *
+		 * @param array $args status filter of the export.
+		 * @return array
+		 */
+		public function other_types( $args = array() ) {
+			$out   = array();
+			$terms = get_terms(
+				array(
+					'taxonomy'   => 'product_type',
+					'hide_empty' => false,
+				)
+			);
+			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+				if ( in_array( $term->slug, self::TYPES, true ) ) {
+					continue;
+				}
+				$ids = get_posts(
+					array(
+						'post_type'        => 'product',
+						'post_status'      => ! empty( $args['status'] ) ? array_values( array_intersect( (array) $args['status'], self::STATUSES ) ) : self::STATUSES,
+						'numberposts'      => -1,
+						'fields'           => 'ids',
+						'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an exact count; query filters must not change it.
+						'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+							array(
+								'taxonomy' => 'product_type',
+								'field'    => 'term_id',
+								'terms'    => array( (int) $term->term_id ),
+							),
+						),
+					)
+				);
+				if ( empty( $args['type'] ) ) {
+					// Without a type filter a product whose own plugin is off is read, and exported, as a simple one.
+					$ids = array_filter(
+						$ids,
+						function ( $id ) {
+							return ! $this->record( $id );
+						}
+					);
+				}
+				if ( $ids ) {
+					$label = self::other_type_label( $term->slug );
+					$label = '' !== $label ? $label : $term->slug;
+
+					$out[ $label ] = count( $ids );
+				}
+			}
+			return $out;
+		}
+
+		/**
+		 * The name of a product type this import does not handle, or '' for one it handles or does not know.
+		 *
+		 * @param string $type Type slug or name from a cell.
+		 * @return string
+		 */
+		public static function other_type_label( $type ) {
+			$type = strtolower( trim( (string) $type ) );
+			if ( '' === $type || in_array( $type, array_merge( self::TYPES, array( 'variation' ) ), true ) ) {
+				return '';
+			}
+			foreach ( function_exists( 'wc_get_product_types' ) ? wc_get_product_types() : array() as $slug => $label ) {
+				if ( $type === $slug || strtolower( $label ) === $type ) {
+					return in_array( $slug, self::TYPES, true ) ? '' : $label;
+				}
+			}
+			if ( false !== strpos( $type, 'subscription' ) ) {
+				return __( 'Subscription', 'store-migration-products-orders-import-export-with-excel' );
+			}
+			return term_exists( $type, 'product_type' ) ? $type : '';
 		}
 
 		/**

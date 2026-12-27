@@ -394,6 +394,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 				'state'   => 'running',
 				'started' => time(),
 				'name'    => self::name( $kind, $format ),
+				'other'   => method_exists( $proc, 'other_types' ) ? $proc->other_types( $args ) : array(), // Left out: type => count.
 			);
 			$job = array_merge( $extra, $job ); // Extra keys for extensions (Pro: the schedule that started it).
 			self::put( $job );
@@ -521,6 +522,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 				'rows'    => (int) $job['rows'],
 				'name'    => $job['name'],
 				'message' => isset( $job['message'] ) ? $job['message'] : '',
+				'other'   => isset( $job['other'] ) ? (array) $job['other'] : array(),
 			);
 			if ( 'done' === $job['state'] ) {
 				$out['url'] = add_query_arg(
@@ -598,6 +600,14 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 					$out[] = self::view( $job ) + array( 'started' => (int) $job['started'] );
 				}
 			}
+			/**
+			 * Finished files of other exports to list under "Your files" (Pro: whole store workbooks). Each item: job,
+			 * state, name, total, url, started.
+			 *
+			 * @param array $out  Items so far.
+			 * @param int   $user Current user ID.
+			 */
+			$out = (array) apply_filters( 'wpfactory_wc_procm_export_list', $out, get_current_user_id() );
 			usort(
 				$out,
 				function ( $a, $b ) {

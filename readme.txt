@@ -37,7 +37,7 @@ Move your products, customers, coupons and orders into WooCommerce, or out of it
 
 = AI help on WPFactory AI credits =
 
-Optional, and only when you click an AI button: match unusual column names, match values (for example another shop's order statuses), explain the problems a check found in plain words, and write missing product descriptions as drafts you accept or undo. Customer and order cells are never sent. Sites with a public HTTPS address get 100 free credits a month. See "External services" below.
+Optional, and only when you click an AI button: match unusual column names, match values (for example another shop's order statuses), explain the problems a check found in plain words, and write missing product descriptions as drafts you accept or undo. Names, emails, phone numbers and addresses are never sent. Sites with a public HTTPS address get 100 free credits a month. See "External services" below.
 
 = What Pro adds =
 
@@ -76,7 +76,7 @@ Yes. Choose "Update existing" or "Add and update" and match by SKU, ID or name.
 Administrators and shop managers. A setting limits it to administrators.
 
 = Is my customers' data sent to AI? =
-Only column names and a description of each column's shape (for example "email"), never a cell value, and only when you click an AI button. See "External services".
+Names, emails, phone numbers and addresses are never sent, and nothing is sent until you click an AI button. For customer and order files, matching columns sends the column names and a description of each column's shape (for example "email"); matching values sends only the statuses, categories and countries that do not match your store. See "External services".
 
 == Screenshots ==
 
@@ -92,6 +92,13 @@ This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFact
 After that, data is sent only when a user clicks an AI button. For product, coupon and review files: the column names and up to 3 sample rows, each cell cut to 60 characters; columns that look personal (email, phone, name, address, IP, note, password) are sent as a description of their shape only. For customer, order and subscription files: the column names and a description of each column's shape (for example "email" or "date"), never a cell value. Value matching sends the distinct values of columns that are not personal. Product text sends that product's own name, categories, attributes and existing text. WPFactory AI passes the request to its AI provider, Anthropic, to produce the answer. WPFactory AI keeps only numbers about each request (credits, time), never the text. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
 
 == Changelog ==
+
+= Next release =
+* Fix - "Match your columns": the names of the fields show again in every list (they were blank).
+* Fix - Prices typed as "1,299" are read as 1299 (they became 1.299). "0,125" and "12,5" stay decimals, and stores with a decimal comma read "1,299" as before.
+* Fix - Product exports say how many products of other types (for example subscriptions) were left out, and an import row with such a type says so.
+* Fix - The AI privacy text says exactly what is sent and what never is.
+* Fix - A PHP warning in the log when an import started.
 
 = 4.0.2 - 19/12/2026 =
 * Tested up to: 7.2.

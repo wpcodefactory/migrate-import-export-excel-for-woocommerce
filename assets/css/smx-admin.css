@@ -42,7 +42,7 @@
 .smx-btn-text{color:var(--accent-ink);padding:0 8px}
 .smx-btn-danger{color:var(--bad);padding:0 8px}
 .smx-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.smx-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:3px;gap:2px;flex-wrap:wrap;background:var(--surface);max-width:100%}
+.smx-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:22px;padding:3px;gap:2px;flex-wrap:wrap;background:var(--surface);max-width:100%}
 .smx-seg label{position:relative;cursor:pointer;font-weight:600;margin:0}
 .smx-seg label span{display:inline-block;padding:7px 14px;border-radius:var(--r-pill)}
 .smx-seg input{position:absolute;opacity:0;pointer-events:none;margin:0}

@@ -357,7 +357,13 @@
 			state.exports.forEach( function ( j ) {
 				var right = 'done' === j.state ? link( __( 'Download', 'store-migration-products-orders-import-export-with-excel' ), j.url ) : ( 'failed' === j.state ? chip( __( 'Failed', 'store-migration-products-orders-import-export-with-excel' ), 'bad' ) : chip( __( 'Working', 'store-migration-products-orders-import-export-with-excel' ) ) );
 				var sub = 'done' === j.state ? sprintf( _n( '%s record', '%s records', j.total, 'store-migration-products-orders-import-export-with-excel' ), num( j.total ) ) : sprintf( __( 'Preparing: %1$s of %2$s', 'store-migration-products-orders-import-export-with-excel' ), num( j.done ), num( j.total ) );
-				files.appendChild( el( 'li', {}, [ el( 'span', {}, [ el( 'b', { text: j.name } ), el( 'br' ), el( 'span', { class: 'smx-muted smx-small', text: sub } ) ] ), right ] ) );
+				// Products of types the export does not handle yet (subscriptions, bundles...) are named, never dropped silently.
+				var other = j.other && ! Array.isArray( j.other ) ? Object.keys( j.other ) : [];
+				var left = other.reduce( function ( s, k ) {
+					return s + j.other[ k ];
+				}, 0 );
+				var note = left ? el( 'span', { class: 'smx-small', style: 'display:block', text: sprintf( _n( '%1$s product of another type was left out (%2$s): this export does not have that type yet.', '%1$s products of other types were left out (%2$s): this export does not have those types yet.', left, 'store-migration-products-orders-import-export-with-excel' ), num( left ), other.join( ', ' ) ) } ) : null;
+				files.appendChild( el( 'li', {}, [ el( 'span', {}, [ el( 'b', { text: j.name } ), el( 'br' ), el( 'span', { class: 'smx-muted smx-small', text: sub } ), note ] ), right ] ) );
 			} );
 		}
 		function poll( j, c ) {
@@ -476,6 +482,7 @@
 				state.report = null;
 				state.mode = 'upsert';
 				state.key = '';
+				state.template = '';
 				state.skipBad = false;
 				state.opts = { smx_emails: C.settings.emails ? '1' : '' };
 				go( custom ? custom.next : '#match' );
@@ -524,7 +531,7 @@
 		var lead = el( 'p', { class: 'smx-lead' } );
 		var side = el( 'div', { class: 'smx-stack' } );
 		frame( 'import', [
-			head( sprintf( __( 'Import, step 2 of 3, %1$s, %2$s rows', 'store-migration-products-orders-import-export-with-excel' ), state.upload.file, num( state.upload.total - 1 ) ), __( 'Match your columns', 'store-migration-products-orders-import-export-with-excel' ), null, aiButton() ),
+			head( sprintf( _n( 'Import, step 2 of 3, %1$s, %2$s row', 'Import, step 2 of 3, %1$s, %2$s rows', state.upload.total - 1, 'store-migration-products-orders-import-export-with-excel' ), state.upload.file, num( state.upload.total - 1 ) ), __( 'Match your columns', 'store-migration-products-orders-import-export-with-excel' ), null, aiButton() ),
 			lead,
 			msg,
 			el( 'div', { class: 'smx-grid' }, [
@@ -603,7 +610,9 @@
 					c.status = e.target.value ? 'matched' : 'skipped';
 					rows();
 				} }, [ el( 'option', { value: '', text: __( 'Skip this column', 'store-migration-products-orders-import-export-with-excel' ) } ) ].concat( Object.keys( fields ).map( function ( k ) {
-					return el( 'option', { value: k, selected: k === c.field, text: fields[ k ].label } );
+					// The server sends each field as its label (text); an object with a label is read too.
+					var f = fields[ k ];
+					return el( 'option', { value: k, selected: k === c.field, text: ( f && 'object' === typeof f ? f.label : f ) || k } );
 				} ) ) );
 				var st = c.field ? ( 'check' === c.status ? chip( __( 'Check', 'store-migration-products-orders-import-export-with-excel' ), 'warn' ) : ( 'ai' === c.status ? chip( 'AI', 'info' ) : chip( __( 'Matched', 'store-migration-products-orders-import-export-with-excel' ), 'ok' ) ) ) : chip( 'not_imported' === c.status ? __( 'Not imported', 'store-migration-products-orders-import-export-with-excel' ) : __( 'Skipped', 'store-migration-products-orders-import-export-with-excel' ) );
 				tbody.appendChild( el( 'tr', {}, [ el( 'td', {}, el( 'b', { text: c.header || c.col } ) ), el( 'td', { class: 'smx-muted', text: c.sample || '' } ), el( 'td', {}, sel ), el( 'td', {}, st ) ] ) );
@@ -647,7 +656,7 @@
 			} );
 			side.appendChild( card( __( 'Import settings', 'store-migration-products-orders-import-export-with-excel' ), body, el( 'span', { class: 'smx-muted smx-small', text: 'overwrite' === state.mode ? __( 'Overwrite: an empty cell clears that field.', 'store-migration-products-orders-import-export-with-excel' ) : __( 'Only the columns in your file change. Imports never email your customers.', 'store-migration-products-orders-import-export-with-excel' ) } ) ) );
 		}
-		post( 'wpfactory_wc_procm_match', { smx_kind: state.kind, smx_file: state.upload.token } ).then( function ( r ) {
+		post( 'wpfactory_wc_procm_match', { smx_kind: state.kind, smx_file: state.upload.token, smx_template: state.template || '' } ).then( function ( r ) {
 			if ( ! r.success ) {
 				msg.appendChild( notice( r.data && r.data.message ? r.data.message : __( 'The file could not be read.', 'store-migration-products-orders-import-export-with-excel' ) ) );
 				return;
@@ -655,6 +664,11 @@
 			state.match = r.data;
 			if ( ! Object.keys( state.map ).length ) {
 				state.map = Object.assign( {}, r.data.map );
+				// A saved matching chosen on this screen (Pro) also brings its import mode and lookup key.
+				if ( r.data.template ) {
+					state.mode = r.data.template.mode || state.mode;
+					state.key = r.data.template.match || state.key;
+				}
 			}
 			rows();
 			options();
@@ -1046,7 +1060,7 @@
 		} );
 		var aiCard = C.ai && C.ai.available ? card( __( 'AI credits', 'store-migration-products-orders-import-export-with-excel' ), [
 			el( 'b', { style: 'font-size:22px;display:block', text: C.ai.ready ? ( C.ai.pill || __( 'Connected', 'store-migration-products-orders-import-export-with-excel' ) ) : __( 'Not connected', 'store-migration-products-orders-import-export-with-excel' ) } ),
-			el( 'p', { class: 'smx-muted', style: 'margin:6px 0 12px', text: __( 'Match columns and values from other systems, explain problem rows, write missing product text. Free monthly credits, no API key. Customer and order values never leave your site.', 'store-migration-products-orders-import-export-with-excel' ) } ),
+			el( 'p', { class: 'smx-muted', style: 'margin:6px 0 12px', text: __( 'Match columns and values from other systems, explain problem rows, write missing product text. Free monthly credits, no API key. Names, emails, phone numbers and addresses never leave your site.', 'store-migration-products-orders-import-export-with-excel' ) } ),
 			link( C.ai.ready ? __( 'Credits and usage', 'store-migration-products-orders-import-export-with-excel' ) : __( 'Connect', 'store-migration-products-orders-import-export-with-excel' ), C.ai.connect, 'smx-btn smx-btn-secondary' ),
 		] ) : null;
 		frame( 'settings', [
