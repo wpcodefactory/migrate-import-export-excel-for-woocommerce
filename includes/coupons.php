@@ -194,9 +194,6 @@ class StoreMigrationWooCommerce_Coupons {
 			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
 			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-
 			$filename = WPFactory_WC_PROCM_Uploads::path( 'coupons' );
 			if ( '' === $filename ) {
 				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().

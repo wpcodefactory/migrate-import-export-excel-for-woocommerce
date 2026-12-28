@@ -231,7 +231,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Engine' ) ) :
 			} else {
 				$rows = WPFactory_WC_PROCM_Uploads::rows( $path );
 				$row  = isset( $rows[ $i ] ) && is_array( $rows[ $i ] ) ? $rows[ $i ] : array();
-				$map  = self::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed, sanitized and checked against A to ZZZ in map().
+				$map  = self::map( isset( $_POST['smx_map'] ) ? map_deep( wp_unslash( $_POST['smx_map'] ), 'sanitize_text_field' ) : array() );
 				$opts = array(
 					'mode'  => isset( $_POST['smx_mode'] ) ? sanitize_key( wp_unslash( $_POST['smx_mode'] ) ) : 'upsert',
 					'match' => isset( $_POST['smx_match'] ) ? sanitize_key( wp_unslash( $_POST['smx_match'] ) ) : '',

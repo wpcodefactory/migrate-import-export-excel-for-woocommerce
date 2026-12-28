@@ -459,7 +459,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 		public static function ajax_values() {
 			self::guard();
 			list( $kind, $proc, $rows ) = self::upload();
-			$map                        = WPFactory_WC_PROCM_Engine::map( isset( $_POST['smx_map'] ) ? $_POST['smx_map'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- unslashed and sanitized in map(); nonce checked in guard().
+			$map                        = WPFactory_WC_PROCM_Engine::map( isset( $_POST['smx_map'] ) ? map_deep( wp_unslash( $_POST['smx_map'] ), 'sanitize_text_field' ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked before this runs.
 			$fields                     = $proc->fields();
 			$groups                     = array();
 			foreach ( $map as $field => $col ) {
@@ -638,10 +638,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
 			$kind    = isset( $_POST['smx_kind'] ) ? sanitize_key( wp_unslash( $_POST['smx_kind'] ) ) : '';
-			$matches = isset( $_POST['matches'] ) ? json_decode( wp_unslash( (string) $_POST['matches'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every match is sanitized below.
+			$matches = isset( $_POST['matches'] ) ? json_decode( wp_unslash( (string) $_POST['matches'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; every value is sanitized on the next line.
+			$matches = map_deep( (array) $matches, 'sanitize_text_field' );
 			$mem     = (array) get_option( self::VALUES, array() );
 			$n       = 0;
-			foreach ( (array) $matches as $m ) {
+			foreach ( $matches as $m ) {
 				if ( empty( $m['field'] ) || ! isset( $m['value'], $m['target'] ) ) {
 					continue;
 				}
@@ -973,6 +974,29 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 		}
 
 		/**
+		 * Drafts from the screen: the fields a draft has, each cleaned for what it holds.
+		 *
+		 * @param mixed $drafts Decoded JSON.
+		 * @return array
+		 */
+		private static function clean_drafts( $drafts ) {
+			$out = array();
+			foreach ( is_array( $drafts ) ? $drafts : array() as $d ) {
+				if ( ! is_array( $d ) || empty( $d['id'] ) || ! is_scalar( $d['id'] ) ) {
+					continue;
+				}
+				$clean = array( 'id' => absint( $d['id'] ) );
+				foreach ( array( 'description', 'short_description', 'seo_title', 'seo_description', 'alt_text' ) as $field ) {
+					if ( isset( $d[ $field ] ) && is_scalar( $d[ $field ] ) ) {
+						$clean[ $field ] = in_array( $field, array( 'description', 'short_description' ), true ) ? wp_kses_post( (string) $d[ $field ] ) : sanitize_text_field( (string) $d[ $field ] );
+					}
+				}
+				$out[] = $clean;
+			}
+			return $out;
+		}
+
+		/**
 		 * AJAX: apply drafts.
 		 */
 		public static function ajax_text_apply() {
@@ -980,8 +1004,8 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_AI' ) ) :
 				wp_send_json_error( array(), 403 );
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
-			$drafts = isset( $_POST['drafts'] ) ? json_decode( wp_unslash( (string) $_POST['drafts'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in apply().
-			$undo   = self::apply( (array) $drafts, isset( $_POST['request_id'] ) ? sanitize_text_field( wp_unslash( $_POST['request_id'] ) ) : '' );
+			$drafts = isset( $_POST['drafts'] ) ? json_decode( wp_unslash( (string) $_POST['drafts'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; every value is sanitized in clean_drafts().
+			$undo   = self::apply( self::clean_drafts( $drafts ), isset( $_POST['request_id'] ) ? sanitize_text_field( wp_unslash( $_POST['request_id'] ) ) : '' );
 			wp_send_json_success( array( 'undo' => $undo ) );
 		}
 

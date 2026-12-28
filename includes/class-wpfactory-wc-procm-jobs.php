@@ -279,10 +279,6 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 				return true;
 			}
 			$handler = self::$handlers[ $job['action'] ][0];
-			require_once ABSPATH . 'wp-admin/includes/post.php';
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-			require_once ABSPATH . 'wp-admin/includes/image.php';
 			$user  = get_current_user_id();
 			$post  = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$req   = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -406,12 +402,30 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 				wp_send_json_error( array( 'message' => __( 'Sorry, you are not allowed to import.', 'store-migration-products-orders-import-export-with-excel' ) ), 403 );
 			}
 			check_ajax_referer( 'excel_process', 'secNonce' );
-			// Kept as WordPress hands it to the row handler (slashed): the rows run exactly as when the screen sends them.
-			$job = self::start_job( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized where the row handler uses it.
+			// Sanitized here, then slashed again: the row handlers read the fields the way WordPress hands them a request.
+			$request = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$job     = self::start_job( wp_slash( $request ) );
 			if ( is_wp_error( $job ) ) {
 				wp_send_json_error( array( 'message' => $job->get_error_message() ) );
 			}
 			wp_send_json_success( self::view( $job ) );
+		}
+
+		/**
+		 * The fields of a row request that may be kept with a job: names and values as clean text.
+		 *
+		 * @param array $fields Fields (unslashed).
+		 * @return array
+		 */
+		private static function clean_fields( $fields ) {
+			$out = array();
+			foreach ( (array) $fields as $name => $value ) {
+				if ( is_string( $name ) && sanitize_text_field( $name ) !== $name ) {
+					continue; // Not a field name the screens send.
+				}
+				$out[ $name ] = is_array( $value ) ? self::clean_fields( $value ) : sanitize_text_field( (string) $value );
+			}
+			return $out;
 		}
 
 		/**
@@ -422,6 +436,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Jobs' ) ) :
 		 * @return array|WP_Error
 		 */
 		public static function start_job( $request ) {
+			$request = wp_slash( self::clean_fields( wp_unslash( $request ) ) );
 			$action = isset( $request['row_action'] ) ? sanitize_key( wp_unslash( $request['row_action'] ) ) : '';
 			$token  = isset( $request[ WPFactory_WC_PROCM_Uploads::FIELD ] ) && preg_match( '/^[a-z0-9]{32}$/', (string) $request[ WPFactory_WC_PROCM_Uploads::FIELD ] ) ? (string) $request[ WPFactory_WC_PROCM_Uploads::FIELD ] : '';
 			if ( ! isset( self::$handlers[ $action ] ) ) {

@@ -220,7 +220,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			}
 			$book_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Spreadsheet' );
 			$book       = new $book_class();
-			self::fill( $book->getActiveSheet(), $table );
+			self::fill( $book->getActiveSheet(), 'csv' === $format ? self::csv_table( $table ) : $table );
 			if ( 'csv' === $format ) {
 				$writer_class = WPFactory_WC_PROCM_Uploads::sheet_class( 'Writer\\Csv' );
 				$writer       = new $writer_class( $book );
@@ -231,6 +231,31 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Export' ) ) :
 			}
 			$writer->save( $path );
 			$book->disconnectWorksheets();
+		}
+
+		/**
+		 * A text a spreadsheet does not run as a formula when it opens the CSV: = + - @, a tab or a line break at the
+		 * start gets a ' before it. Numbers stay numbers. The import takes the ' out again.
+		 *
+		 * @param mixed $value Cell.
+		 * @return mixed
+		 */
+		public static function csv_safe( $value ) {
+			return is_string( $value ) && '' !== $value && false !== strpos( "=+-@\t\r\n", $value[0] ) && ! is_numeric( $value ) ? "'" . $value : $value;
+		}
+
+		/**
+		 * A table with every heading and cell safe for a CSV file.
+		 *
+		 * @param array $table Table (head, types, rows).
+		 * @return array
+		 */
+		private static function csv_table( $table ) {
+			$table['head'] = array_map( array( __CLASS__, 'csv_safe' ), $table['head'] );
+			foreach ( $table['rows'] as $r => $line ) {
+				$table['rows'][ $r ] = array_map( array( __CLASS__, 'csv_safe' ), $line );
+			}
+			return $table;
 		}
 
 		/**

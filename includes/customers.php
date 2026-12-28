@@ -433,7 +433,7 @@ class StoreMigrationWooCommerce_Customers {
 
 	public function importCustomers_process() {
 
-		if ( isset( $_POST['customersfinalupload'] ) && current_user_can( 'manage_options' ) ) {
+		if ( isset( $_POST['customersfinalupload'] ) && current_user_can( 'manage_options' ) && current_user_can( 'create_users' ) ) {
 
 			$time_start = microtime( true );
 
@@ -446,9 +446,6 @@ class StoreMigrationWooCommerce_Customers {
 			// The fields of this request (column letters and options), unslashed and sanitized once.
 			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
 			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
-
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
 
 			$filename = WPFactory_WC_PROCM_Uploads::path( 'customers' );
 			if ( '' === $filename ) {

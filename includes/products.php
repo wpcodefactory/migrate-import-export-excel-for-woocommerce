@@ -825,9 +825,6 @@ class StoreMigrationWooCommerce_Products {
 			$smx_post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
 			$smx_request = map_deep( wp_unslash( $_REQUEST ), 'sanitize_text_field' );
 
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-
 			$filename = WPFactory_WC_PROCM_Uploads::path( 'products' );
 			if ( '' === $filename ) {
 				print WPFactory_WC_PROCM_Uploads::missing(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in missing().
@@ -884,10 +881,10 @@ class StoreMigrationWooCommerce_Products {
 			}
 
 			$excerpt = wp_specialchars_decode( $allDataInSheet[ $i ][ $smx_post['post_excerpt'] ], $quote_style = ENT_QUOTES );
-			$excerpt = preg_replace( '#<script(.*?)>(.*?)</script>#is', '', $excerpt );
+			$excerpt = wp_kses_post( (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $excerpt ) );
 
 			$content = wp_specialchars_decode( $allDataInSheet[ $i ][ $smx_post['post_content'] ], $quote_style = ENT_QUOTES );
-			$content = preg_replace( '#<script(.*?)>(.*?)</script>#is', '', $content );
+			$content = wp_kses_post( (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $content ) );
 
 			$author = sanitize_text_field( $allDataInSheet[ $i ][ $smx_post['post_author'] ] );
 

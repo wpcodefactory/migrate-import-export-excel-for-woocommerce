@@ -37,12 +37,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		);
 
 		/**
-		 * File names earlier versions left inside the plugin folders.
-		 */
-		const LEGACY = array( 'importProducts.xlsx', 'import_customers.xlsx', 'import_orders.xlsx', 'import_coupons.xlsx', 'import_reviews.xlsx', 'import_subscriptions.xlsx', 'import_categories.xlsx', 'export.xlsx' );
-
-		/**
-		 * Hooks: clean-up event and removal of files earlier versions left in the plugin folders.
+		 * Hooks: the clean-up event.
 		 */
 		public static function init() {
 			add_action( self::CRON, array( __CLASS__, 'clean' ) );
@@ -201,7 +196,27 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 				$reader->setDelimiter( null );
 				$reader->setInputEncoding( constant( $csv . '::GUESS_ENCODING' ) );
 			}
-			return $reader->load( $path );
+			$book = $reader->load( $path );
+			if ( $reader instanceof $csv ) {
+				self::unquote( $book->getActiveSheet() );
+			}
+			return $book;
+		}
+
+		/**
+		 * Takes out the ' our CSV exports put before a text that starts with = + - @ (WPFactory_WC_PROCM_Export::csv_safe()),
+		 * so a phone number such as +49 30 1234 comes back as it was. The cell stays text, never a formula.
+		 *
+		 * @param object $sheet Sheet (a PhpSpreadsheet Worksheet).
+		 */
+		private static function unquote( $sheet ) {
+			$text = constant( self::sheet_class( 'Cell\\DataType' ) . '::TYPE_STRING' );
+			foreach ( $sheet->getCoordinates() as $at ) {
+				$value = $sheet->getCell( $at )->getValue();
+				if ( is_string( $value ) && preg_match( "/^'[=+\-@\t\r\n]/", $value ) ) {
+					$sheet->setCellValueExplicit( $at, substr( $value, 1 ), $text );
+				}
+			}
 		}
 
 		/**
@@ -325,19 +340,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Uploads' ) ) :
 		}
 
 		/**
-		 * Schedules the daily clean-up and removes sheets earlier versions left in the plugin folders.
+		 * Schedules the daily clean-up of the plugin's folder in uploads.
 		 */
 		public static function maintain() {
 			if ( ! wp_next_scheduled( self::CRON ) ) {
 				wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
-			}
-			foreach ( array( 'store-migration-products-orders-import-export-with-excel', 'store-migration-excel-pro' ) as $slug ) {
-				foreach ( self::LEGACY as $name ) {
-					$legacy = WP_PLUGIN_DIR . '/' . $slug . '/includes/' . $name;
-					if ( file_exists( $legacy ) ) {
-						wp_delete_file( $legacy );
-					}
-				}
 			}
 			// Once: the 3.0 sign-up notice flags (the notice and its sign-up are gone).
 			if ( '1' !== get_option( 'wpfactory_wc_procm_legacy_cleaned' ) ) {

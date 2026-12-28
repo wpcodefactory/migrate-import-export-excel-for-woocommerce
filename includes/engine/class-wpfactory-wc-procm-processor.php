@@ -790,10 +790,12 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor' ) ) :
 			$s = is_scalar( $raw ) ? (string) $raw : '';
 			switch ( $field['type'] ) {
 				case 'html':
-					// As in the editor: kept as written for users who may post any HTML, cleaned for everyone else.
-					return current_user_can( 'unfiltered_html' ) ? $s : wp_kses_post( $s );
+					// The HTML a post may hold (no scripts, event handlers or frames), whoever imports.
+					return wp_kses_post( (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $s ) );
 				case 'title':
-					return current_user_can( 'unfiltered_html' ) ? trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', wp_check_invalid_utf8( $s ) ) ) : sanitize_text_field( $s );
+					$s = trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', wp_check_invalid_utf8( $s ) ) );
+					// A name without < holds no tag and stays as written ("Fish & Chips"); any other is cleaned like a description.
+					return false === strpos( $s, '<' ) ? $s : wp_kses_post( (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $s ) );
 				case 'int':
 					$n = str_replace( array( ' ', ',' ), array( '', '.' ), $s );
 					if ( ! is_numeric( $n ) || floor( (float) $n ) != (float) $n ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual

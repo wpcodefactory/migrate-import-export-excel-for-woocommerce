@@ -297,6 +297,17 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 			if ( ! $c->get_id() && '' === $c->get_username( 'edit' ) ) {
 				$c->set_username( function_exists( 'wc_create_new_customer_username' ) ? wc_create_new_customer_username( $c->get_email() ) : sanitize_user( current( explode( '@', $c->get_email() ) ), true ) );
 			}
+			// Asked again right before anything is saved: the account, and every role it would get.
+			if ( $c->get_id() && ! current_user_can( 'edit_user', $c->get_id() ) ) {
+				/* translators: %s: email address */
+				return new WP_Error( 'smx_customer', sprintf( __( 'You are not allowed to change the account %s.', 'store-migration-products-orders-import-export-with-excel' ), $c->get_email() ) );
+			}
+			foreach ( isset( $values['role'] ) ? (array) $values['role'] : array() as $role ) {
+				if ( ! self::may_give( $role ) ) {
+					/* translators: %s: role */
+					return new WP_Error( 'smx_role', sprintf( __( 'you cannot give the role "%s"', 'store-migration-products-orders-import-export-with-excel' ), $role ) );
+				}
+			}
 			$quiet = array( 'woocommerce_email_enabled_customer_new_account', 'send_password_change_email', 'send_email_change_email' );
 			if ( ! $this->emails ) {
 				foreach ( $quiet as $hook ) {
@@ -378,7 +389,32 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_Processor_Customers' ) ) :
 			if ( ! function_exists( 'get_editable_roles' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 			}
-			return (array) get_editable_roles();
+			$roles = (array) get_editable_roles();
+			foreach ( array_keys( $roles ) as $role ) {
+				if ( ! self::may_give( $role ) ) {
+					unset( $roles[ $role ] );
+				}
+			}
+			return $roles;
+		}
+
+		/**
+		 * Whether the importing user may give a role. Only an administrator who may promote users can give a role that can
+		 * do more than read; everyone else can give plain roles such as customer and subscriber, whatever other plugins
+		 * add to the list of editable roles.
+		 *
+		 * @param string $role Role key.
+		 * @return bool
+		 */
+		private static function may_give( $role ) {
+			$object = get_role( $role );
+			if ( ! $object ) {
+				return false;
+			}
+			if ( current_user_can( 'manage_options' ) && current_user_can( 'promote_users' ) ) {
+				return true;
+			}
+			return ! array_diff( array_keys( array_filter( $object->capabilities ) ), array( 'read', 'level_0' ) );
 		}
 
 		/**

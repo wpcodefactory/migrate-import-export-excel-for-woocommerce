@@ -26,6 +26,11 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_History' ) ) :
 		const FILE   = 'wpfactory_wc_procm_history_file';
 
 		/**
+		 * Option with the site's random key for the names of the history files.
+		 */
+		const KEY = 'wpfactory_wc_procm_history_key';
+
+		/**
 		 * Hooks.
 		 */
 		public static function init() {
@@ -54,7 +59,31 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_History' ) ) :
 		 * @return string
 		 */
 		private static function entry_file( $ref ) {
-			return WPFactory_WC_PROCM_Uploads::dir() . '/history-' . strtolower( $ref ) . '.json';
+			return self::private_file( $ref, 'json' );
+		}
+
+		/**
+		 * File kept for an import, with a long name nobody can work out from its reference: the reference is shown on the
+		 * screen and given to support, the name is made with a random key only this site has. A file earlier versions
+		 * named after the reference is renamed the first time it is needed.
+		 *
+		 * @param string $ref Reference.
+		 * @param string $ext Extension (json; Pro: backup).
+		 * @return string
+		 */
+		public static function private_file( $ref, $ext ) {
+			$key = (string) get_option( self::KEY, '' );
+			if ( '' === $key ) {
+				add_option( self::KEY, wp_generate_password( 64, false, false ), '', false );
+				$key = (string) get_option( self::KEY, '' );
+			}
+			$ref  = strtolower( (string) $ref );
+			$file = WPFactory_WC_PROCM_Uploads::dir() . '/history-' . hash_hmac( 'sha256', $ref, $key ) . '.' . $ext;
+			$old  = WPFactory_WC_PROCM_Uploads::dir() . '/history-' . $ref . '.' . $ext;
+			if ( preg_match( '/^smx-[a-z0-9]{1,8}$/', $ref ) && ! file_exists( $file ) && file_exists( $old ) ) {
+				rename( $old, $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- both names are in the plugin's own folder in uploads.
+			}
+			return $file;
 		}
 
 		/**
@@ -317,6 +346,7 @@ if ( ! class_exists( 'WPFactory_WC_PROCM_History' ) ) :
 			foreach ( (array) get_option( self::OPTION, array() ) as $e ) {
 				if ( is_array( $e ) && (int) $e['ended'] > time() - self::DAYS * DAY_IN_SECONDS ) {
 					$keep[] = $e;
+					self::entry_file( $e['ref'] ); // Renames a file an earlier version named after the reference.
 				} elseif ( is_array( $e ) ) {
 					wp_delete_file( self::entry_file( $e['ref'] ) );
 				}
