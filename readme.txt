@@ -4,7 +4,7 @@ Tags: excel, migrate, import orders, product export, order export
 Requires at least: 6.6
 Requires PHP: 8.1
 Tested up to: 7.2
-Stable tag: 4.0.3
+Stable tag: 4.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,13 @@ This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFact
 After that, data is sent only when a user clicks an AI button. For product, coupon and review files: the column names and up to 3 sample rows, each cell cut to 60 characters; columns that look personal (email, phone, name, address, IP, note, password) are sent as a description of their shape only. For customer, order and subscription files: the column names and a description of each column's shape (for example "email" or "date"), never a cell value. Value matching sends the distinct values of columns that are not personal. Product text sends that product's own name, categories, attributes and existing text. WPFactory AI passes the request to its AI provider, Anthropic, to produce the answer. WPFactory AI keeps only numbers about each request (credits, time), never the text. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
 
 == Changelog ==
+
+= 4.0.4 - 28/12/2026 =
+* Security - Imported descriptions keep safe HTML only; scripts, frames and event code are removed.
+* Security - Customer imports check the role of every row: only administrators can give roles that can do more than read, and accounts the user may not edit stay as they are.
+* Security - CSV exports keep cells that start with =, +, - or @ as text in Excel, and the import reads them back as they were.
+* Security - Import history files have names that cannot be guessed.
+* Dev - The import request is sanitized before it is stored, and WordPress admin files are loaded only when needed.
 
 = 4.0.3 - 27/12/2026 =
 * Fix - "Match your columns": the names of the fields show again in every list (they were blank).
